@@ -20,7 +20,7 @@ Client-side anti-automation assumes that a bot runs inside, or instruments, the 
 
 Client-side anti-automation terminology is fractured. "Bot detection" may mean a point-in-time VM executing encrypted bytecode (Google Botguard), a long-term behavioral scoring engine (reCAPTCHA v3), or a hardware-attestation protocol (Apple Private Access Tokens) [1, 2]. "Fingerprinting" can denote passive environmental introspection, active behavioral telemetry, or cryptographic token issuance [3, 4]. This imprecision obstructs comparative analysis.
 
-Since 2024, computer-use agents such as OpenAI's Operator [5] and research agents such as WebVoyager [6] drive an unmodified browser from outside it, using screenshots. We call this attack vector *Operator Synthesis*. It is not new in kind (xdotool-style OS input predates VLMs), but VLMs remove the per-site script, so where input enters becomes the organising lens. We first analyse what probabilistic client-side defenses were built to detect (Section 3), then ask which of their properties survive when the attacker never touches the browser runtime (Sections 4–6).
+Since 2024, computer-use agents such as OpenAI's Operator [5] and research agents such as WebVoyager [6] drive an unmodified browser from outside it, using screenshots. We call this attack vector *Operator Synthesis*. OS-level input predates VLMs (xdotool, AutoHotKey), but VLMs remove the per-site script, so where input enters becomes the organising lens. We first analyse what probabilistic client-side defenses were built to detect (Section 3), then ask which of their properties survive when the attacker never touches the browser runtime (Sections 4–6).
 
 ### 1.2 Contributions
 
@@ -221,7 +221,7 @@ At scale, deployment constraints partially re-open detection surfaces.
 
 Table: Idealized Operator Synthesis assumptions versus industrial-scale constraints.
 
-**The containerization gap.** A stock Chrome browser in a Linux container, the cheapest way to run VLM operators at scale, still leaks fonts inconsistent with the declared OS, WebGL artifacts inconsistent with the expected GPU driver stack [87], and characteristic AudioContext output. L1a environmental introspection therefore retains leverage against containers. Driving real consumer devices closes the gap at the price of hardware acquisition and lower density per operator. The gap is a cost lever, not a detection guarantee.
+**The containerization gap.** A stock Chrome browser in a Linux container still leaks fonts inconsistent with the declared OS, WebGL artifacts inconsistent with the expected GPU driver stack [87], and characteristic AudioContext output. Containers are the cheapest deployment at scale (authors' assessment), but these artifacts give L1a environmental introspection residual leverage. Driving real consumer devices closes the gap at the price of hardware acquisition and lower density per operator. The gap is a cost lever, not a detection guarantee.
 
 OS-level input synthesis predates VLMs (xdotool, PyAutoGUI). The VLM adds perception and cross-site generalisation without per-site scripting. Operator Synthesis removes the instrumentation forgery cost paid by anti-detect-browser adversaries (§1.3), but not the IP-reputation cost (§5.3).
 
@@ -269,7 +269,7 @@ Farmed or relayed attestations are valid and indistinguishable at the attestatio
 
 PATs plus DBSC do not solve anti-automation, for three reasons.
 
-**1. PATs require platform coordination.** RFC 9576 [4] separates the *attester* and *issuer* roles so that, absent collusion, the party that learns the client's identity does not learn which origin requested the token. For deployed PATs, Apple is the only attester and Cloudflare and Fastly are issuers, so this privacy property comes with a deployment dependency: origins cannot obtain attestation for clients whose platform vendor runs no attester, and we found no deployed PAT attester for Android or Windows.
+**1. PATs require platform coordination.** RFC 9576 [4] separates the *attester* and *issuer* roles. Absent collusion, the party that learns the client's identity does not learn which origin requested the token. For deployed PATs, Apple is the only attester and Cloudflare and Fastly are issuers. This privacy property therefore comes with a deployment dependency: origins cannot obtain attestation for clients whose platform vendor runs no attester, and we found no deployed PAT attester for Android or Windows.
 
 **2. PATs shift the trust problem.** The defender must trust the attester's device and account checks and the issuer's policy over probabilistic detection. That is an economic and political judgment, not a technical guarantee. The attester is a single vendor whose incentives may diverge from the origin's.
 
@@ -370,7 +370,7 @@ Operator Synthesis still needs residential IPs from a tiered supply [89]. Commod
 Cost_bypass_OS = Cost_residential_proxy + Cost_session_isolation + Cost_VLM_inference
 ```
 
-`Cost_session_isolation` covers per-session browser containers, storage persistence, and profile rotation. Net savings are plausibly positive, but no public pricing permits a direct comparison (§7.1).
+`Cost_session_isolation` covers per-session browser containers, storage persistence, and profile rotation. Whether net cost rises or falls depends on license prices versus orchestration overhead; no public pricing permits a direct comparison (§7.1).
 
 ### 5.4 Human Labor as a Cost Reference
 
@@ -410,7 +410,7 @@ Table: Table 5.3 — Tier 1 (PAT) cost per clearance token vs. per-device rate l
 
 At `R` = 1 a farmed token costs $0.45–$2.46, above most Table 5.2 costs per success and far above the measured small-VLM costs (§5.7). At `R` ≥ 100 it drops below one cent, comparable to CAPTCHA-farm labor (§5.4). A strict limit also caps legitimate high-frequency users.
 
-**Alternative acquisition paths.** Pay-per-install cost $7–$180 per 1,000 installs, i.e. $0.007–$0.18 per install [73], at 2011 Windows prices; PAT-capable Apple installs are likely far dearer. Where the issuer admits on account standing (PACT-style anchors, §6.4), bulk fraudulent accounts sold for $10–$200 per 1,000, i.e. $0.01–$0.20 per account [44] (Twitter, 2012–13). In every path the ceiling is a market price divided by an issuer-controlled rate limit.
+**Alternative acquisition paths.** Pay-per-install cost $7–$180 per 1,000 installs, i.e. $0.007–$0.18 per install [73], at 2011 Windows prices; no comparable public prices exist for PAT-capable Apple devices. Where the issuer admits on account standing (PACT-style anchors, §6.4), bulk fraudulent accounts sold for $10–$200 per 1,000, i.e. $0.01–$0.20 per account [44] (Twitter, 2012–13). In every path the ceiling is a market price divided by an issuer-controlled rate limit.
 
 ### 5.7 Measured Costs on a Self-Hosted Testbed
 

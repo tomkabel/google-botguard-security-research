@@ -15,6 +15,7 @@ paper.pdf
 .code-review-graph/
 _bmad/
 _bmad-output/
+skills-lock.json
 
 # Generated agent-rule mirrors (canonical copy lives in AGENTS.md)
 CLAUDE.md
