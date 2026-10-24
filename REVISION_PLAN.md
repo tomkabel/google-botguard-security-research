@@ -145,7 +145,7 @@ Status: 1 DONE (single screener; κ OPEN) · 2 DONE · 3 DONE · 4 DONE · 5b N/
 ## Phase 6 — Length, prose, format (F13, F18) — DONE 2026-09-24
 
 Status: body cut 19.3k → ≈10.9k words; IEEEtran compsoc build (`make paper.pdf`, `ieee/`), body = 13 pages,
-17 total, References start p.14 (`ieee/pages.py` prints this). References renumbered in citation order,
+18 total, References start p.14 (`ieee/pages.py` prints this). References renumbered in citation order,
 5 uncited dropped (`analysis/check_refs.py`). Ethics / Open Science / AI use moved to appendices after the
 references. Anonymity: `make artifact` exports HEAD^{tree} (no commit id/history). OPEN (author): anonymized
 repository URL; BibTeX conversion not done (pandoc emits the reference list as text, IEEE-style numbering).
@@ -178,22 +178,12 @@ Round-2 mock reviews (all five boards; verdicts reject/weak reject): consensus i
 1. Re-run all five `sok-review-*` agents on the final PDF/markdown; every remaining "fatal/high" item
    must be fixed or explicitly argued in the paper.
 2. Automated checks: reference script (every cite ↔ entry, no placeholders), `cost_model.py` self-check,
-   link check on all URLs, spell-check. The last two are recorded as commands, rerun on the baseline
-   commit `31d2dd6` (2026-10-24), and their scope is settled in the scripts themselves:
-   - `python3 analysis/check_links.py` — every link `paper.md` holds (body, reference list, appendices,
-     archive.org snapshots and code spans included, one local figure link); 403/429 tolerated as a
-     blocked automated client; a first-pass failure rechecked once after 5 s before it counts.
-     Prints: `link check OK: 61 links in paper.md - 59 answered, 1 tolerated, 1 documented exception,
-     0 unexpected failures`. The one link whose address is intermittent — `[96]`'s archived Gemini
-     pricing snapshot, which archive.org serves when its replay cache is warm and otherwise bounces
-     through Google's sign-in — is carried in `analysis/links-exceptions.txt` with the states it is
-     observed in and why, not excluded: a record that answers when the record does not say it does,
-     answers with another status, or names a link `paper.md` no longer holds fails the check.
-   - `python3 analysis/check_spelling.py` — dictionary spell check of the prose (body and appendices;
-     the reference list is the reference script's scope), against `/usr/share/dict/american-english`
-     plus `analysis/spelling-words.txt`, which lists every project term, product name, surname the
-     prose cites and British spelling the manuscript uses; nothing else is accepted.
-     Prints: `spell check OK: 0 unknown of 9565 prose words checked`.
+   link check on all URLs, spell-check. The two link and spell checks, the line each prints and the
+   dependencies each needs are recorded once in `README.md`'s Build section, which is the authoritative
+   gate list — this item names them rather than restating the list. Both were recorded and rerun on the
+   baseline commit `31d2dd6` (2026-10-24); their scope, the tolerated statuses and the documented
+   exception live in `analysis/check_links.py`, `analysis/check_spelling.py`,
+   `analysis/links-exceptions.txt` and `analysis/spelling-words.txt`.
 3. Final read by a human outside the project (catches jargon the agents normalize).
 4. Tag `submission-<venue>-2027`, push.
 

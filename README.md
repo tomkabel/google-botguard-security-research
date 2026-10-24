@@ -10,7 +10,7 @@
 
 ## Abstract
 
-Client-side anti-automation has evolved through five architecturally distinct paradigms, culminating in a landscape where Vision-Language Models (VLMs) and agentic AI systems challenge the foundational assumptions behind probabilistic client-side defenses. This Systematization of Knowledge (SoK) is organized in two parts. **Part I (2010–2024)** systematizes the five architectural paradigms — Point-in-Time VM Attestation, Stateful Behavioral Telemetry, Behavioral Biometrics & Sensor Telemetry, Platform/OS-level Anonymous Attestation, and Hardware-Anchored Determinism — and reframes the L1–L4 defense-in-depth stack as a *historical diagnostic* lens rather than a prescriptive architecture, alongside a case study of the obfuscation-versus-symbolic-execution temporal arms race. **Part II** analyzes which architectural properties survive the VLM "Operator Synthesis" attack vector and which structurally degrade, an initial cost-accounting framework grounded in observable data (VLM inference pricing, proxy supply elasticity, state-orchestration overhead) with explicit empirical caveats, and an analysis of attestation-market centralization around the Apple/Google/Microsoft root-of-trust oligopoly. The paper contributes a taxonomy, a diagnostic framework, a cost model with acknowledged empirical gaps, and identifies the centralization problem as the defining open question — analytical clarity rather than empirical breakthroughs.
+Client-side anti-automation assumes that a bot runs inside, or instruments, the browser it drives. We argue that the property that decides detection is where input enters: inside the browser runtime (Environmental Forgery) or at the operating system, into an unmodified browser (Operator Synthesis). OS-level input is old; vision-language-model (VLM) agents make it cheap on every site. We systematize five defense paradigms along this axis, give a caveated cost-accounting exercise, and test it on a self-hosted testbed. In-runtime and kinematic signals separated how input was injected, not whether a VLM chose it: a straightness rule flagged scripted and VLM pointer jumps alike and missed a textbook smoothed path. What the agent added was generalisation: on nine unseen form variants it passed 50 of 54 runs where base-form scripts passed at most 18, and a text-only LLM reading the accessibility tree did as well, so vision matters mainly because it lets the agent act from outside the runtime. Two small open-weights VLMs acted in 1–2 s per call, and the cheaper one finished a five-field flow for about the price of one human CAPTCHA solve. Hardware-anchored attestation is indifferent to input modality; it moves attacker cost to real devices and accounts and concentrates trust in a few vendors and issuers.
 
 ---
 
@@ -104,6 +104,9 @@ Pitfalls a rerunner hits:
 | `paper.md` | Full self-contained manuscript (8 sections, inline 128-reference bibliography) |
 | `README.md` | This file |
 | `Makefile` | Builds `paper.pdf` from `paper.md` (pandoc, pdflatex) |
+| `analysis/` | The §5 cost model (`params.json`), the figure script and the check scripts `README.md`'s Build section lists |
+| `measurement/` | The self-hosted testbed harness and the recorded runs behind §5.7, re-read from the committed logs by the `numbers` target |
+| `ieee/` | The pandoc filter, the IEEEtran template and the page-line script behind the `paper.pdf` build |
 | `AGENTS.md` | Working conventions for AI agents operating on this repo |
 
 ---
