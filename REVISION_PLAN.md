@@ -166,7 +166,8 @@ Round-2 mock reviews (all five boards; verdicts reject/weak reject): consensus i
   per-origin caveat; DMA Art. 6(7) scope; §3.1 singular-author leak; App. A dual-use vs harness; §2.5
   challenged claim attributed to Types I–III design; EUR/USD ratio stated as a rate band.
 - Automated: `make numbers` (cost model + measured tables), `analysis/check_refs.py` (113/113, citation
-  order), link check (38/39 OK; Bright Data unreachable = known TODO), dictionary spell check (clean).
+  order), and the two item 2 checks below, now recorded and green on the baseline commit: link check 59
+  of 61 links answering with one documented exception, dictionary spell check clean.
 - OPEN (new work): F8 screening + κ; F12 detector-bearing measurement (frontier CU model, kinematic
   classifier, cross-site generalisation: scripted vs VLM on unseen forms); F10 re-sourcing.
 - OPEN (author): TODO(author) placeholders (Table 5.1 proxy, §5.6 device price, App. B URL), App. C AI-use
@@ -177,7 +178,22 @@ Round-2 mock reviews (all five boards; verdicts reject/weak reject): consensus i
 1. Re-run all five `sok-review-*` agents on the final PDF/markdown; every remaining "fatal/high" item
    must be fixed or explicitly argued in the paper.
 2. Automated checks: reference script (every cite ↔ entry, no placeholders), `cost_model.py` self-check,
-   link check on all URLs, spell-check.
+   link check on all URLs, spell-check. The last two are recorded as commands, rerun on the baseline
+   commit `31d2dd6` (2026-10-24), and their scope is settled in the scripts themselves:
+   - `python3 analysis/check_links.py` — every link `paper.md` holds (body, reference list, appendices,
+     archive.org snapshots and code spans included, one local figure link); 403/429 tolerated as a
+     blocked automated client; a first-pass failure rechecked once after 5 s before it counts.
+     Prints: `link check OK: 61 links in paper.md - 59 answered, 1 tolerated, 1 documented exception,
+     0 unexpected failures`. The one link whose address is intermittent — `[96]`'s archived Gemini
+     pricing snapshot, which archive.org serves when its replay cache is warm and otherwise bounces
+     through Google's sign-in — is carried in `analysis/links-exceptions.txt` with the states it is
+     observed in and why, not excluded: a record that answers when the record does not say it does,
+     answers with another status, or names a link `paper.md` no longer holds fails the check.
+   - `python3 analysis/check_spelling.py` — dictionary spell check of the prose (body and appendices;
+     the reference list is the reference script's scope), against `/usr/share/dict/american-english`
+     plus `analysis/spelling-words.txt`, which lists every project term, product name, surname the
+     prose cites and British spelling the manuscript uses; nothing else is accepted.
+     Prints: `spell check OK: 0 unknown of 9565 prose words checked`.
 3. Final read by a human outside the project (catches jargon the agents normalize).
 4. Tag `submission-<venue>-2027`, push.
 

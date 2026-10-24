@@ -1,0 +1,55 @@
+# paper.md word list — the vocabulary the system dictionary does not carry.
+# Read by analysis/check_spelling.py (REVISION_PLAN.md Phase 7 item 2).
+#
+# Words are whitespace-separated, wrapped freely; `#` starts a comment. Matching is case-insensitive,
+# so entries are written the way the manuscript writes them. This list is the only place a word is
+# added to make the spell check pass, and every entry is one of:
+#   (a) an acronym, product, model or project the manuscript names,
+#   (b) a term or coinage it uses technically,
+#   (c) the surname of a work its prose cites,
+#   (d) a British spelling it uses (the venue is US; these are recorded here, not silently accepted
+#       by widening the dictionary — the mix is the manuscript's own and paper.md is not this
+#       ticket's to edit), or
+#   (e) an ordinary English word the system dictionary happens to lack.
+# Nothing here silences a typo: a word that fails the check is a word to fix in the prose.
+#
+# A word also passes without an entry when the dictionary holds it, holds its `'s` form, or holds
+# every part of a hyphenated compound — `VLM-aware` needs only VLM and aware. Plurals are not
+# assumed: a plural the dictionary lacks has its own line (APIs, LLMs, VLMs, iPhones, redemptions).
+#
+# Recorded 2026-10-24 on the baseline commit (31d2dd6). It covers the prose — the body and the
+# appendices. The reference list is out of scope (analysis/check_refs.py's job), so no bibliography
+# surname, venue abbreviation or DOI string belongs here.
+
+# --- Acronyms and initialisms ---
+ACM APB APBs API APIs ASN ATO AUC BH CAPTCHA CDP CUA DBSC DMA DOM EDPB EF ETP GAN GDPR GL GPT
+IETF ITP JS JSON LLM LLMs NIST OWASP PPI ROC RSA RSS TLS TODO TPM UA USD VLM VM WAF XR
+
+# --- Systems, vendors, models and projects ---
+Arkose AudioContext AutoHotkey Balabit BehavePassDB BGUtils Botguard Cloudflare CogAgent DataDome
+Datatracker dblp Fastly GLM Hola honeysite iCloud iPhone iPhones issuerhide Kasada Keychain Kimi macOS
+MCA Melious OpenAI OpSyn OSWorld PerimeterX Prisma PyAutoGUI Qwen reCAPTCHA SeeAct Shopify SDK SoK
+SoKs Swappa Ventura WebAuthn WebDriver WebGL WebVoyager xdotool Xplore
+
+# --- Technical terms and coinages the manuscript uses ---
+attester attesters auth authenticator authenticators automatable biometrics bytecode captchas
+cardinality caveated chronometric config cryptographic cryptographically cybercrime deobfuscation
+deployability devtools exfiltrated exportability fingerprinter getters infostealer IPs keystream
+kinematically linkability liveness localhost logpoints microarchitectural mitigations personhood
+phishable plaintext PoCs polymorphism proxying pre redemptions replicable screener screeners
+scriptable stateful substitutability testbed undeployed unevaluated unlinkable unobservable
+unvalidated unreviewed verifier VLMs VMs VOPRF WAFs
+
+# --- Names the prose cites ---
+Bonneau Florêncio Guerar Herley Kuchhal Laperdrix Rokicki Rudis Searles Sivakorn Tarrach
+
+# --- British spellings the manuscript uses ---
+amortisation amortised analyse behavioural centralisation characterise characterising containerised
+defences generalisation generalises judgement labelled licences minimising organising prioritise
+randomised synthesised synchronisers unrecognised useable
+
+# --- Standard English the system dictionary does not carry ---
+accelerometer agentic anonymized arXiv benchmarking ePrivacy incentivized
+
+# --- Symbols ---
+κ

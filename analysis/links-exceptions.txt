@@ -1,0 +1,22 @@
+# Documented exceptions for analysis/check_links.py — what does not answer plainly in paper.md, and
+# the one host the manuscript itself calls unreachable.
+#
+# One record per line:  <kind> <TAB> <target> <TAB> <values> <TAB> <why>
+#   kind `link` — a link paper.md holds. `values` is what the address is observed to do: status
+#     codes it fails with, and the word `answered` when serving is also a state it passes through.
+#     Checked on every run: the target must still be a link paper.md holds, and must still behave as
+#     recorded. A record whose link answers when `answered` is not recorded, fails with a status not
+#     recorded, or names a link paper.md no longer holds, fails the check — so this file cannot
+#     outlive its reason.
+#   kind `host` — a host the manuscript names as unreachable without linking it. Not probed: the
+#     check's scope is the links the file holds, and a probe's result would depend on one third
+#     party's TLS configuration. `values` is `-`. Printed with every run so the record stays visible.
+#
+# Neither kind is an exclude list: nothing leaves the check's scope. A recorded link is still
+# fetched, still printed, and still counted in the run's total.
+#
+# Recorded 2026-10-24 on the baseline commit (31d2dd6), lychee 0.24.2, from this network.
+
+link	https://web.archive.org/web/20260924054733/https://ai.google.dev/gemini-api/docs/pricing	302,answered	paper.md [96] archives the Gemini pricing page at a snapshot whose replay is intermittent: archive.org serves the page when its replay cache is warm (verified 2026-10-24: HTTP 200, 272,468 bytes, title "Gemini Developer API pricing | Gemini API | Google AI for Developers") and otherwise bounces to accounts.google.com's sign-in, ten redirects deep (HTTP 302, repeatedly). Neither state is this citation's fault, and both are recorded so a burst of archive.org redirects is not reported as a dead source. The live URL in the same entry (https://ai.google.dev/gemini-api/docs/pricing) answers 200.
+
+host	brightdata.com	-	paper.md [98] carries only the archived page and says in its own words that the live page is unreachable from our network. Verified so: https://brightdata.com/pricing/proxy-network/residential-proxies fails the TLS handshake here with "invalid peer certificate: UnknownIssuer" (curl and lychee both). The file links no such URL, so the check cannot fetch it; the archived page it does link answers 200 (https://web.archive.org/web/20260924054801/https://brightdata.com/pricing/proxy-network/residential-proxies).
