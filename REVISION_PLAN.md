@@ -165,7 +165,7 @@ Round-2 mock reviews (all five boards; verdicts reject/weak reject): consensus i
   models; small-model cost near human-solver price); §4.4 attester/issuer privacy rationale; §5.6 `R`
   per-origin caveat; DMA Art. 6(7) scope; §3.1 singular-author leak; App. A dual-use vs harness; §2.5
   challenged claim attributed to Types I–III design; EUR/USD ratio stated as a rate band.
-- Automated: `make numbers` (cost model + measured tables), `analysis/check_refs.py` (113/113, citation
+- Automated: `make numbers` (cost model + measured tables), `analysis/check_refs.py` (128/128, citation
   order), and the two item 2 checks below, now recorded and green on the baseline commit: link check 59
   of 61 links answering with one documented exception, dictionary spell check clean.
 - OPEN (new work): F8 screening + κ; F12 detector-bearing measurement (frontier CU model, kinematic

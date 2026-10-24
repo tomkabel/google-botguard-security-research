@@ -4,7 +4,7 @@
 
 **Repository:** https://github.com/tomkabel/google-botguard-security-research
 
-**Status:** Systematization of Knowledge (SoK) manuscript — analytical, no empirical measurements.
+**Status:** Systematization of Knowledge (SoK) manuscript — analytical, with one measured component: §5.7 reports what the self-hosted testbed in `measurement/` logged — cost, kinematic detection, and the unseen-form runs of 23–24 September 2026 — and every number it reports is regenerated from the committed inputs by the gates recorded under Build. No live production system was measured and no vendor detection result is claimed.
 
 ---
 
@@ -16,7 +16,7 @@ Client-side anti-automation has evolved through five architecturally distinct pa
 
 ## Manuscript
 
-The complete, self-contained manuscript — including its inline 85-reference bibliography — is in **`paper.md`** (8 sections across two parts).
+The complete, self-contained manuscript — including its inline 128-reference bibliography — is in **`paper.md`** (8 sections across two parts).
 
 ## Build
 
@@ -101,7 +101,7 @@ Pitfalls a rerunner hits:
 
 | Path | Description |
 |---|---|
-| `paper.md` | Full self-contained manuscript (8 sections, inline 85-reference bibliography) |
+| `paper.md` | Full self-contained manuscript (8 sections, inline 128-reference bibliography) |
 | `README.md` | This file |
 | `Makefile` | Builds `paper.pdf` from `paper.md` (pandoc, pdflatex) |
 | `AGENTS.md` | Working conventions for AI agents operating on this repo |
@@ -144,4 +144,4 @@ The repository started as my 2021 BotGuard token-portability write-up, on an ear
 
 ---
 
-*This repository hosts an academic Systematization of Knowledge (SoK) paper. The work is purely analytical and comparative. It contains no empirical measurements of live production systems, no reverse-engineered proprietary code, and no novel attacks or defenses.*
+*This repository hosts an academic Systematization of Knowledge (SoK) paper. The work is analytical and comparative, with its own measurements taken on a self-hosted testbed (§5.7). It contains no empirical measurements of live production systems, no reverse-engineered proprietary code, and no novel attacks or defenses.*
