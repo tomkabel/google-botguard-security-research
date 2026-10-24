@@ -1,6 +1,10 @@
 """Link check for paper.md (REVISION_PLAN.md Phase 7 item 2).
 
-  python3 analysis/check_links.py [--verbose]
+  python3 analysis/check_links.py [--verbose] [--selfcheck]
+
+`--selfcheck` runs the script's own self-test — the record parser, the record audit, the tolerated
+codes and the spaced second pass's merge against a stub engine — and exits 0; it is a separate entry
+because the run below fetches every link `paper.md` holds.
 
 Scope: every link `paper.md` holds, wherever it appears — body, reference list and appendices,
 `web.archive.org` snapshots included (six sources have no other durable address, reference [98]
@@ -18,9 +22,15 @@ printed with the run so neither is silent:
     still name a link `paper.md` holds and must still behave as recorded; a record that outlives its
     reason fails the check.
 
-The links a first pass fails are checked again, once, five seconds later, and count as failures only
-if that spaced second attempt fails too: archive.org refuses bursts from one client, so a bare
-refusal in a single pass says nothing durable about the link. The run prints how many links that
+Every link a pass fails, other than a tolerated refusal, is checked again, once, five seconds later,
+and that spaced second attempt is the verdict: a link that answers then is not a failure, whatever
+the first pass saw. archive.org refuses bursts from one client, so a bare refusal in a single pass
+says nothing durable about the link. Recorded links take that second pass too — an intermittent
+address is the reason a record exists — so a recorded link that answers on the second attempt is
+reported as its record's `answered` state, while one that fails both attempts with a status its
+record does not list is still a failure, and a link that was not retried, a tolerated refusal, keeps
+what the first pass saw. A second pass lychee answers with no JSON gives no verdict and clears
+nothing, so a broken attempt cannot turn a failure into an answer. The run prints how many links that
 second pass took and how many of them answered.
 
 Exit status 1 when a link fails, a record is stale, or the exception file is malformed; 0 when every
@@ -116,15 +126,40 @@ def check(paper=PAPER):
     return result, failures, proc.stderr.strip()
 
 
-def retry(failures):
-    """A second, spaced pass over the failed links; a link that answers now is dropped."""
+def merge(failures, pending, again):
+    """`failures` with the second pass's verdict in place of every retried link's first-pass one.
+
+    A retried link that is missing from `again` answered, so it stops being a failure and comes back
+    in `answered`; one that is present still fails and carries the status it failed with there; a
+    link that was not retried keeps what the first pass saw. `again` is None when the second pass
+    did not run — lychee answered with no JSON — and then nothing is cleared on no evidence: every
+    retried link keeps its first-pass failure."""
+    if again is None:
+        return [], dict(failures)
+    answered = [url for url in pending if url not in again]
+    merged = {url: status for url, status in failures.items() if url not in pending}
+    merged.update((url, again[url]) for url in pending if url in again)
+    return answered, merged
+
+
+def retry(failures, pending, engine=check, wait=time.sleep):
+    """Check every link in `pending` again, spaced, and merge the two passes with `merge()` — so the
+    second attempt is the verdict and a link that answers now is dropped from the failure map.
+
+    Returns the links that answered, the merged failure map, and whether the second pass ran at all:
+    a pass lychee answered with no JSON gives no verdict, and then every first-pass failure stands
+    rather than being cleared by an empty result.
+
+    `engine` and `wait` stand in for lychee's pass and for the spacing, so the self-test can drive
+    this whole path — the listing written, the second pass parsed, the merge — with no request and
+    no delay."""
     with tempfile.TemporaryDirectory() as d:
         listing = pathlib.Path(d) / "links.txt"
-        listing.write_text("".join(f"{url}\n" for url in sorted(failures)), encoding="utf-8")
-        time.sleep(SECOND_PASS_WAIT)
-        _, again, _ = check(str(listing))
-    answered = [url for url in failures if url not in again]
-    return answered, {url: again.get(url, failures[url]) for url in failures}
+        listing.write_text("".join(f"{url}\n" for url in sorted(pending)), encoding="utf-8")
+        wait(SECOND_PASS_WAIT)
+        result, again, _ = engine(str(listing))
+    answered, merged = merge(failures, pending, None if result is None else again)
+    return answered, merged, result is not None
 
 
 def triage(failures, records, scope):
@@ -162,8 +197,19 @@ def triage(failures, records, scope):
     return exceptions, tolerated, unexpected
 
 
+def answered_count(total, failures, exceptions):
+    """The links that answered: the scope's whole total, less every link still failing, less the
+    recorded links that answered — a recorded link that answered is reported as an exception, not as
+    an answer — so the four printed counts add up to the total."""
+    from_failures = sum(1 for url, _, _ in exceptions if url in failures)
+    return total - len(failures) - (len(exceptions) - from_failures)
+
+
 def selfcheck():
-    """The record parser, the record audit and the tolerated codes, without touching the network."""
+    """The record parser, the record audit, the tolerated codes and the spaced second pass's merge,
+    without touching the network: the merge is driven by a stub engine in place of lychee, so a link
+    that fails the first pass and answers the second, and a recorded link on both paths, are pinned
+    by every invocation."""
     with tempfile.TemporaryDirectory() as d:
         p = pathlib.Path(d) / "e.txt"
         p.write_text("# comment\n\nlink\thttps://x\t302,answered\twhy\nhost\texample.com\t-\twhy\n"
@@ -188,8 +234,64 @@ def selfcheck():
     assert "no longer needed" in said["https://live"] and "recorded to fail" in said["https://wrong"]
     assert "names no link" in said["https://gone"], said
 
+    # The spaced second pass, on a stub engine: no request, no delay. A link that fails the first
+    # pass and answers the second must not be a failure, and must not reach the verdict as one; a
+    # recorded link takes the same pass — answered on the second attempt it is its record's
+    # `answered` exception, and a link that fails both attempts with a status its record does not
+    # list is still an unexpected failure.
+    first = {"https://flaps": (404, "Not Found"),
+             "https://dead": (500, "boom"),
+             "https://recorded-flaps": (404, "Not Found"),
+             "https://recorded-dead": (302, "Found"),
+             "https://recorded-moved": (404, "Not Found"),
+             "https://blocked": (403, "Forbidden")}
+    records = [("link", "https://recorded-flaps", [302, ANSWERED], "flaps"),
+               ("link", "https://recorded-dead", [302, ANSWERED], "flaps"),
+               ("link", "https://recorded-moved", [302, ANSWERED], "flaps")]
+    scope, asked = sorted(first), {}
+    second = {"https://dead": (500, "boom"), "https://recorded-dead": (302, "Found"),
+              "https://recorded-moved": (404, "Not Found")}
+
+    def engine(path):
+        """lychee's second pass, stubbed: what the listing holds, and what failed there."""
+        asked["links"] = pathlib.Path(path).read_text(encoding="utf-8").split()
+        return {"total": len(asked["links"])}, dict(second), ""
+
+    pending = [url for url in first if first[url][0] not in TOLERATED]
+    assert "https://blocked" not in pending, pending  # a tolerated refusal is not retried
+    answered, merged, ran = retry(first, pending, engine=engine, wait=lambda _: None)
+    assert ran is True, "the stub answered with JSON, so the second pass ran"
+    assert asked["links"] == sorted(pending), asked  # the recorded links are asked about too
+    assert answered == ["https://flaps", "https://recorded-flaps"], answered
+    assert merged == {"https://blocked": (403, "Forbidden"), "https://dead": (500, "boom"),
+                      "https://recorded-dead": (302, "Found"),
+                      "https://recorded-moved": (404, "Not Found")}, merged
+    exceptions, tolerated, unexpected = triage(merged, records, scope)
+    assert [(u, c) for u, c, _ in exceptions] == [("https://recorded-dead", 302),
+                                                 ("https://recorded-flaps", ANSWERED)], exceptions
+    assert [u for u, _, _ in tolerated] == ["https://blocked"], tolerated
+    assert [(u, c) for u, c, _ in unexpected] == [("https://dead", 500),
+                                                 ("https://recorded-moved", 404)], unexpected
+    assert "recorded to fail" in dict((u, w) for u, _, w in unexpected)["https://recorded-moved"]
+    total = len(first)
+    assert answered_count(total, merged, exceptions) == 1, answered_count(total, merged, exceptions)
+    assert (answered_count(total, merged, exceptions) + len(tolerated) + len(exceptions)
+            + len(unexpected)) == total, (merged, exceptions, tolerated, unexpected)
+
+    # A second pass lychee answered with no JSON gives no verdict: nothing is cleared on no evidence,
+    # so every first-pass failure stands and the run reports it that way.
+    blind = lambda path: (None, {}, "lychee: not json")
+    answered, merged, ran = retry(first, pending, engine=blind, wait=lambda _: None)
+    assert (answered, ran) == ([], False), (answered, ran)
+    assert merged == first, merged
+
 
 def main():
+    if "--selfcheck" in sys.argv:
+        selfcheck()
+        print("link check self-test OK: the record parser, the record audit, the tolerated codes and "
+              "the spaced second pass's merge")
+        return 0
     selfcheck()
     if shutil.which("lychee") is None:
         print("link check FAILED: `lychee` is not on PATH (install it, e.g. `pacman -S lychee`)")
@@ -207,20 +309,19 @@ def main():
         return 1
 
     retried = []
-    recorded_links = {target for kind, target, _, _ in records if kind == "link"}
-    pending = [url for url in failures
-               if url not in recorded_links and failures[url][0] not in TOLERATED]
+    # every failure that is not a tolerated refusal takes the spaced second pass, recorded links
+    # included: an intermittent address is the one a record exists for, so the record is what the
+    # second pass's verdict is audited against rather than a reason to skip the attempt.
+    pending = [url for url in failures if failures[url][0] not in TOLERATED]
     if pending:
-        answered, failures = retry(failures)
-        retried = [answered, pending]
+        answered_then, failures, ran = retry(failures, pending)
+        retried = [answered_then, pending, ran]
 
     exceptions, tolerated, unexpected = triage(failures, records, scope)
     hosts = [(target, why) for kind, target, _, why in records if kind == "host"]
 
     plural = lambda n, word: f"{n} {word}" + ("s" if n != 1 else "")
-    # a recorded link that answered is an exception, not an answer: keep the four counts adding to total
-    from_failures = sum(1 for url, _, _ in exceptions if url in failures)
-    answered = result["total"] - len(failures) - (len(exceptions) - from_failures)
+    answered = answered_count(result["total"], failures, exceptions)
     print(f"link check {'OK' if not unexpected else 'FAILED'}: {result['total']} links in paper.md - "
           f"{answered} answered, {len(tolerated)} tolerated, "
           f"{plural(len(exceptions), 'documented exception')}, "
@@ -230,9 +331,10 @@ def main():
           f"{sum(1 for u in scope if u.startswith('http'))} remote URLs "
           f"(web.archive.org snapshots among them) and {sum(1 for u in scope if not u.startswith('http'))} local file")
     if retried:
-        answered, pending = retried
+        answered_then, pending, ran = retried
+        stand = "" if ran else "; it did not answer with a result, so their first-pass failures stand"
         print(f"  retried    {plural(len(pending), 'link')} failed a first pass and were checked again "
-              f"{SECOND_PASS_WAIT}s later; {len(answered)} answered then")
+              f"{SECOND_PASS_WAIT}s later; {len(answered_then)} answered then{stand}")
     for url, code, why in tolerated:
         print(f"  tolerated  [{code}] {url} - {why}")
     for url, code, why in exceptions:

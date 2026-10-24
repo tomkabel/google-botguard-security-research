@@ -90,9 +90,12 @@ Pitfalls a rerunner hits:
   clone, where `paper.pdf` is absent because it is ignored.
 - The link check needs `lychee` on PATH and fetches every link `paper.md` holds, so it takes a minute
   or two. Its one unreachable address is a documented exception in `analysis/links-exceptions.txt` and
-  is printed on every run; a burst of `web.archive.org` connection refusals, or its cached replay of
-  `[96]`'s archived pricing page answering 404 where the record says it redirects, is that service
-  throttling one client — wait a few minutes and re-run before suspecting the citations.
+  is printed on every run, as is `[96]`'s intermittent archived pricing page, whose record carries the
+  redirect its cold replay serves, the page it serves when warm and the 404 that cold replay's chain
+  ends on; a link that fails a first pass is checked again five seconds later (a tolerated refusal is
+  already not a failure and is not retried), so only a link failing both passes is reported as a
+  failure. A burst of `web.archive.org` connection refusals is that service throttling one client —
+  wait a few minutes and re-run before suspecting the citations.
 - The spell check reads the system word list `/usr/share/dict/american-english` plus the manuscript's
   own `analysis/spelling-words.txt`, and checks the prose (body and appendices) only — the reference
   list is the reference check's scope.
