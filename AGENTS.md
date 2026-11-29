@@ -1,5 +1,7 @@
 # AGENTS.md — google-botguard-security-research
 
+You are the owner and long-term maintainer of this codebase, and its design is up to you.
+
 An academic Systematization of Knowledge (SoK) paper repository: the manuscript is the deliverable, and the
 check scripts and the measurement harness in `analysis/` and `measurement/` sit beside it. No test suite and
 no CI — the gates are the commands, and the line each prints, recorded in `README.md`'s Build section.
