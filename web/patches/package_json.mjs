@@ -8,7 +8,7 @@ const pkg = JSON.parse(fs.readFileSync(file, 'utf8'));
 pkg.name = 'sok-web-edition';
 pkg.version = '0.0.0';
 pkg.private = true;
-pkg.description = 'Anonymous review build of the SoK web edition, generated from ../paper.md';
+pkg.description = 'Web edition of the SoK paper, generated from ../paper.md';
 for (const k of ['keywords', 'homepage', 'repository', 'bugs', 'author']) delete pkg[k];
 
 // Dependencies of features this edition turns off (mermaid, svelte, sitemap, math, book PDF export via pagedjs,

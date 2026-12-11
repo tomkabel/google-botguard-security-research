@@ -179,7 +179,7 @@ Round-2 mock reviews (all five boards; verdicts reject/weak reject): consensus i
    must be fixed or explicitly argued in the paper.
 2. Automated checks: reference script (every cite ↔ entry, no placeholders), `cost_model.py` self-check,
    link check on all URLs, spell-check. The two link and spell checks, the line each prints and the
-   dependencies each needs are recorded once in `README.md`'s Build section, which is the authoritative
+   dependencies each needs are recorded once in `docs/BUILD.md`'s Build section, which is the authoritative
    gate list — this item names them rather than restating the list. Both were recorded and rerun on the
    baseline commit `31d2dd6` (2026-10-24); their scope, the tolerated statuses and the documented
    exception live in `analysis/check_links.py`, `analysis/check_spelling.py`,

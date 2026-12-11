@@ -1,5 +1,10 @@
 # Web edition: analysis and decisions (phase 1)
 
+> **Status update, 2026-12-11.** The owner decided to publish this web edition now, fully public and under their
+> name, as the primary edition of the paper. Everything below that says "anonymous", "local branch only, never
+> pushed" or "after acceptance" describes the plan as written before that decision; section 11 records what was
+> changed and marks the section 8 checklist item by item. Where section 11 contradicts earlier text, section 11 wins.
+
 Scope: an interactive web edition of `paper.md`, built with `tfrere/research-article-template`
 (local clone `/home/notroot/Documents/research-article-template`, HEAD `5313a10`, Astro 4.16, MDX, D3 7.9).
 This file is the brief for the scaffold and converter phases. Nothing here has been built or executed; every
@@ -741,3 +746,86 @@ the playwright pin, the `vendor`/`convert` scripts). Patched files: `_base.css`,
 9. `web/Dockerfile` and `entrypoint.sh` are the unbuilt template files (after-acceptance only). Their `ENABLE_NOTION_IMPORT` default would `cd scripts/notion-importer`, which `post_sync.sh`
    deleted; build with `--build-arg ENABLE_NOTION_IMPORT=false ENABLE_LATEX_CONVERSION=false` (already the section 8 recommendation) and run `tools/paper_to_mdx.py` first.
 10. Two ignore files named in section 2.4 (`.graphifyignore`, `.code-review-graphignore`) were not edited: they are pre-existing untracked files outside this change set.
+
+## 11. Publication as built (2026-12-11)
+
+### 11.1 Decision
+
+On 2026-12-11 the owner chose, after being shown the IEEE S&P call-for-papers anonymity risk (a public, attributed
+web edition of a manuscript under double-blind review), to publish the web edition immediately, fully public, under
+their name, as the PRIMARY edition of the paper. This was an explicit, informed choice; the risk is accepted by the
+owner and is not mitigated in this repository. `paper.md` itself is unchanged: its `**Authors:**` line still reads
+"Anonymous submission", so the IEEE-built `paper.pdf` shipped next to the web edition carries that line, and the
+sentence "We release an anonymized artifact (link given in submission form ...)" in Appendix B reads as before.
+Resolving those two manuscript lines is the owner's call and was not done here.
+
+### 11.2 Hosting
+
+The deployable output is `web/app/dist/`. It is hosted by copying that directory's contents into the site repo
+(`/home/notroot/Documents/tomabel.ee`, GitHub Pages behind Cloudflare) at
+`https://tomabel.ee/disclosures/why-vlms-break-client-side-anti-fraud/`; another agent does that copy. Rebuild:
+
+```sh
+make web         # converter, paper.pdf (pandoc build, only when stale), copy to the public dir, astro build
+make web-check   # parity gate (128/128 citations, 52/52 headings, 0 unsourced numbers)
+make web-verify  # serves dist under the base path (GitHub Pages layout) in headless Chromium and checks it
+```
+
+Astro is configured with `site: 'https://tomabel.ee'`, `base: '/disclosures/why-vlms-break-client-side-anti-fraud'`
+and `trailingSlash: 'always'`. The build output is flat (`dist/index.html`, `dist/_astro/`, `dist/data/`, ...): the
+base path is a prefix in every URL, not a directory in `dist/`, so the copy is `dist/*` into the site repo's
+`disclosures/why-vlms-break-client-side-anti-fraud/`. Without the trailing slash GitHub Pages answers with a 301 to the
+slash form, which is the canonical URL. Root-absolute paths were replaced: `index.astro` builds public-file URLs from
+`import.meta.env.BASE_URL` (favicon, `scripts/`, `vendor/d3.min.js`); `embed-runtime.js` derives its site root from its
+own `<script>` location, so the D3 URL and the `data/*.json` fetches follow the base; the converter writes the
+`<noscript>` figure fallback with `BASE_URL`. `check:embed` serves at the host root and still passes because the
+runtime is location-relative; the base-path behavior is covered by `make web-verify` (`web/tools/check_base_path.mjs`,
+`serve_mirror.mjs`).
+
+### 11.3 What was de-anonymized (section 8, item by item)
+
+| 8.x | Status | What |
+|---|---|---|
+| 1 authors | done | `authors` in the generated front matter come from the `publication` block of `web/tools/components.json`: name `Abel, T. K.` (README.md line 3, verbatim) with the GitHub profile URL of the handle in README.md line 5. No email. |
+| 1 affiliations | not applicable | README.md shows none; the field is omitted. |
+| 1 `published` | done | `2026-12-11`, the publication date of this web edition, fixed in `components.json` so the build is deterministic. |
+| 1 `doi` | not applicable | None exists. |
+| 1 `licence` | done | CC BY 4.0, because the repository's own `LICENSE` file (tracked at the root) is CC BY 4.0; the footer "Reuse" block says so and links the licence. |
+| 1 `links` | done | GitHub repository (README.md line 5) in the hero resources; the PDF is the hero button and a footer block. |
+| 1 template `LICENSE` | done | Restored as `web/LICENSE` (CC BY 4.0, with its author's credit); `post_sync.sh` no longer deletes it. |
+| 2 template credit | done | Footer credit names the template, its author and CC BY 4.0, with one outbound link (a hyperlink, not a load). |
+| 2 `showPdf` | done, differently | `showPdf: true`, but the PDF is the IEEE build, not a web-typeset export: `make web` copies the pandoc output `paper.pdf` (built by the existing rule, rebuilt only when stale) to `web/app/public/paper.pdf`, never re-typeset. The Astro `export:pdf` script remains an unused convenience. |
+| 3 Space README frontmatter | not applicable | No Hugging Face Space. |
+| 4 thumbnail | done, differently | `web/app/public/social-preview.png` (1200x630), a Playwright screenshot of the built page's top (title, author, date, resources) from `web/tools/make_preview.mjs`; committed; `make web-preview` regenerates it, `node web/tools/make_preview.mjs --check` compares it. No `og:sync` (HF only). |
+| 5 Docker build args | not applicable | `web/Dockerfile`, `entrypoint.sh`, `nginx.conf` stay unbuilt template files. |
+| 6 Space creation and push | not applicable | Hosting is the site repo copy of 11.2. |
+| 7 analytics | none | No analytics, telemetry or external CDN; Astro telemetry stays disabled. |
+| 8 re-run gates | done | See 11.5. The anonymity grep list now excludes the author's handle and surname and permits the single credit link and `web/LICENSE`; it still forbids `jsdelivr|googleapis|gstatic|plot\.ly|unpkg|cdnjs` and every Hugging Face string other than that one link. |
+
+Also changed from sections 1 to 10: `robots` meta `noindex,nofollow` removed; `public/robots.txt` is now `Allow: /` plus a
+`Sitemap:` line (crawlers read only the host root `robots.txt`, so the site repo should carry that line in its own
+file); `src/pages/sitemap.xml.ts` (hand-written, not template-owned) emits a one-URL sitemap from `site` and `base`; the
+`MetaColumns` PDF link no longer carries the HF Pro text or a `download` attribute and points at `<base>/paper.pdf`.
+
+### 11.4 Metadata
+
+`Seo.astro` (patched, template-owned) now writes: `<link rel="canonical">` and `og:url` (site + base + trailing slash),
+Open Graph (`og:type=article`, title, description, image 1200x630 with alt, locale, site name = the host,
+`article:published_time`, `article:author`, `article:tag`), Twitter `summary_large_image` with the same image,
+Highwire Press tags (`citation_title`, `citation_author`, `citation_publication_date` as `2026/12/11`,
+`citation_pdf_url`, `citation_abstract_html_url`, `citation_language`, `citation_keywords`) and JSON-LD
+`ScholarlyArticle` (headline, description, `datePublished`, author `Person` with URL, keywords, canonical URL,
+image, licence URL, PDF `encoding`). No `citation_journal_title` or conference field: there is no venue to name.
+The Cite popover and footer BibTeX now read `Abel, T. K. (2026). "..."` and key `abel2026_...`.
+Patched files (see `web/patches/`): `index.astro`, `embed-runtime.js`, `Footer.astro`, `Seo.astro`, `MetaColumns.astro`,
+`robots.txt`, `astro.config.mjs`; regenerated with the same diff command as `make_patches.sh`, one file at a time, and
+checked by applying each patch to the pristine template tree and comparing byte for byte.
+
+### 11.5 Gates
+
+Unchanged lines, from `docs/BUILD.md` (the build and gate list moved there from `README.md`, which is now the landing
+page): `make web-check` still ends `web check OK: 128/128 citations matched, 52/52 section headings matched, 0 unsourced numbers`;
+the author name and the date are not prose numbers and did not trip the number gate (front matter is compared on title,
+description, authors and tags only), so no exclusion was added. `npm run check:embed -- --all` passes 3/3. `make web-verify`
+reports 0 console errors, 0 failed requests, every request under the base path on 127.0.0.1, three embeds ready,
+`paper.pdf` served as `application/pdf`, and the metadata above.

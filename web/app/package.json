@@ -1,7 +1,7 @@
 {
   "name": "sok-web-edition",
   "version": "0.0.0",
-  "description": "Anonymous review build of the SoK web edition, generated from ../paper.md",
+  "description": "Web edition of the SoK paper, generated from ../paper.md",
   "license": "CC-BY-4.0",
   "private": true,
   "type": "module",

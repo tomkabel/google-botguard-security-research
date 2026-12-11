@@ -1,32 +1,132 @@
 --- a/app/src/components/Seo.astro
 +++ b/app/src/components/Seo.astro
-@@ -42,25 +42,21 @@
+@@ -3,71 +3,90 @@
+   title: string;
+   description?: string;
+   authors?: string[];
++  authorUrls?: Array<string | undefined>;
+   published?: string;
+   modified?: string;
+   tags?: string[];
+-  image?: string; // Preferred absolute URL
++  image?: string; // root-relative or absolute URL
++  pdf?: string; // root-relative or absolute URL of the PDF edition
++  licenceUrl?: string;
+ }
+-
+ const {
+   title,
+   description = "",
+   authors = [],
++  authorUrls = [],
+   published,
+   modified,
+   tags = [],
+   image,
++  pdf,
++  licenceUrl,
+ } = Astro.props as Props;
+ 
+-const url = Astro.url?.toString?.() ?? "";
+-const site = (Astro.site ? String(Astro.site) : "") as string;
+-
+-// Build base URL: prefer Astro.site, fallback to origin from Astro.url
+-const baseUrl = site || (Astro.url ? `${Astro.url.protocol}//${Astro.url.host}` : "");
+-
+-const ogImage =
+-  image && image.length > 0
+-    ? image.startsWith("http")
+-      ? image
+-      : baseUrl
+-        ? new URL(image, baseUrl).toString()
+-        : image
++// Public build: `site` and `base` are set in astro.config.mjs; the canonical URL is the site plus the
++// base path with a trailing slash (GitHub Pages serves <base>/index.html there).
++const site = Astro.site ? String(Astro.site) : "";
++const siteRoot = `${import.meta.env.BASE_URL.replace(/\/+$/, "")}/`;
++const canonical = site ? new URL(siteRoot, site).toString() : "";
++const absolute = (u?: string) =>
++  u && u.length > 0
++    ? u.startsWith("http")
++      ? u
++      : site
++        ? new URL(u, site).toString()
++        : u
+     : undefined;
++const ogImage = absolute(image);
++const pdfUrl = absolute(pdf);
++const siteName = site ? new URL(site).host : "";
++// Highwire Press (Google Scholar) wants YYYY/MM/DD.
++const citationDate = published ? String(published).slice(0, 10).replace(/-/g, "/") : undefined;
+ 
+ const jsonLd = {
+   "@context": "https://schema.org",
+-  "@type": "Article",
++  "@type": "ScholarlyArticle",
+   headline: title,
++  name: title,
+   description: description || undefined,
    datePublished: published || undefined,
    dateModified: modified || published || undefined,
-   author: authors.map((name) => ({ "@type": "Person", name })),
+-  author: authors.map((name) => ({ "@type": "Person", name })),
 -  publisher: {
 -    "@type": "Organization",
 -    name: "Hugging Face",
 -    url: "https://huggingface.co",
 -  },
++  inLanguage: "en",
++  isAccessibleForFree: true,
++  author: authors.map((name, i) => ({
++    "@type": "Person",
++    name,
++    url: authorUrls[i] || undefined,
++  })),
    keywords: tags.length ? tags.join(", ") : undefined,
 -  mainEntityOfPage: url || undefined,
-+  mainEntityOfPage: site ? url || undefined : undefined,
++  url: canonical || undefined,
++  mainEntityOfPage: canonical || undefined,
    image: ogImage ? [ogImage] : undefined,
++  license: licenceUrl || undefined,
++  encoding: pdfUrl
++    ? [{ "@type": "MediaObject", contentUrl: pdfUrl, encodingFormat: "application/pdf" }]
++    : undefined,
  };
  ---
  
  <title>{title}</title>
-+<meta name="robots" content="noindex,nofollow" />
  <meta name="description" content={description} />
 -<link rel="canonical" href={url} />
-+{site && <link rel="canonical" href={url} />}
++{canonical && <link rel="canonical" href={canonical} />}
  
  <meta property="og:type" content="article" />
  <meta property="og:title" content={title} />
  {description && <meta property="og:description" content={description} />}
 -<meta property="og:url" content={url} />
-+{site && <meta property="og:url" content={url} />}
++{canonical && <meta property="og:url" content={canonical} />}
  <meta property="og:locale" content="en_US" />
- {baseUrl && <meta property="og:site_name" content={title} />}
+-{baseUrl && <meta property="og:site_name" content={title} />}
++{siteName && <meta property="og:site_name" content={siteName} />}
  {ogImage && <meta property="og:image" content={ogImage} />}
++{ogImage && <meta property="og:image:width" content="1200" />}
++{ogImage && <meta property="og:image:height" content="630" />}
+ {ogImage && <meta property="og:image:alt" content={title} />}
+ {published && <meta property="article:published_time" content={published} />}
+ {modified && <meta property="article:modified_time" content={modified} />}
+ {authors.map((a) => <meta property="article:author" content={a} />)}
++{tags.map((t) => <meta property="article:tag" content={t} />)}
+ 
+ <meta
+   name="twitter:card"
+@@ -78,4 +97,12 @@
+ {ogImage && <meta name="twitter:image" content={ogImage} />}
+ {ogImage && <meta name="twitter:image:alt" content={title} />}
+ 
++<meta name="citation_title" content={title} />
++{authors.map((a) => <meta name="citation_author" content={a} />)}
++{citationDate && <meta name="citation_publication_date" content={citationDate} />}
++{pdfUrl && <meta name="citation_pdf_url" content={pdfUrl} />}
++{canonical && <meta name="citation_abstract_html_url" content={canonical} />}
++<meta name="citation_language" content="en" />
++{tags.length > 0 && <meta name="citation_keywords" content={tags.join("; ")} />}
++
+ <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

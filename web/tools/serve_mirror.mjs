@@ -1,0 +1,47 @@
+// Serves web/app/dist/ the way GitHub Pages serves it once copied into the site repo: the build is placed
+// under <tmp>/<base>/ and nothing is served outside that directory (a root-absolute URL that ignores the
+// base path therefore answers 404), a directory request without a trailing slash is redirected, and a
+// directory answers with its index.html. Used by check_base_path.mjs and make_preview.mjs.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import http from 'node:http';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+export const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'app');
+export const DIST = path.join(APP, 'dist');
+export const SITE = 'https://tomabel.ee';
+export const BASE = '/disclosures/why-vlms-break-client-side-anti-fraud';
+// playwright lives in web/app/node_modules (pinned 1.64.0, chromium 1248 installed).
+export const { chromium } = createRequire(path.join(APP, 'package.json'))('playwright');
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
+  '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.pdf': 'application/pdf',
+  '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.woff2': 'font/woff2',
+};
+
+export async function startMirror() {
+  if (!fs.existsSync(path.join(DIST, 'index.html'))) throw new Error('web/app/dist is absent: run make web first');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'web-mirror-'));
+  fs.cpSync(DIST, path.join(root, BASE), { recursive: true });
+  const server = http.createServer((req, res) => {
+    const url = new URL(req.url, 'http://localhost');
+    let file = path.join(root, decodeURIComponent(url.pathname));
+    if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
+    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) {
+      if (!url.pathname.endsWith('/')) { res.writeHead(301, { location: url.pathname + '/' + url.search }).end(); return; }
+      file = path.join(file, 'index.html');
+    }
+    if (!fs.existsSync(file)) { res.writeHead(404, { 'content-type': 'text/plain' }).end('Not found'); return; }
+    res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
+    fs.createReadStream(file).pipe(res);
+  });
+  await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  return {
+    origin, root, url: `${origin}${BASE}/`,
+    close: () => new Promise((ok) => server.close(() => { fs.rmSync(root, { recursive: true, force: true }); ok(); })),
+  };
+}

@@ -11,6 +11,7 @@ interface Props {
   showPdf?: boolean;
   pdfProOnly?: boolean;
   pdfFilename: string;
+  pdfHref?: string;
   citationText: string;
   bibtex: string;
   links?: Array<{ label: string; url: string }>;
@@ -24,6 +25,7 @@ const {
   showPdf = true,
   pdfProOnly = false,
   pdfFilename,
+  pdfHref,
   citationText,
   bibtex,
   links = [],
@@ -204,9 +206,8 @@ const ICON = {
                   class="meta-btn meta-btn--pdf"
                   id="download-pdf-btn"
                   data-pdf-filename={pdfFilename}
-                  href={`/${pdfFilename}`}
-                  download={pdfFilename}
-                  aria-label={`Download PDF ${pdfFilename}`}
+                  href={pdfHref ?? pdfFilename}
+                  aria-label="PDF of the paper (IEEE format)"
                 >
                   <Fragment set:html={ICON.pdf} />
                   PDF

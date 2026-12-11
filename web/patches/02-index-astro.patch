@@ -38,7 +38,7 @@
  const articleFM = (ArticleMod as any).frontmatter ?? {};
  const Article = (ArticleMod as any).default;
  // Helper to strip HTML tags
-@@ -140,14 +117,8 @@
+@@ -140,14 +117,14 @@
  const published = articleFM?.published ?? undefined;
  const template: string = (articleFM as any)?.template ?? "article";
  const tags = articleFM?.tags ?? [];
@@ -50,23 +50,65 @@
 -    : Astro.site
 -      ? new URL(fmOg ?? ogDefaultUrl, Astro.site).toString()
 -      : (fmOg ?? ogDefaultUrl);
-+// Review build: no social preview image.
-+const imageAbs: string | undefined = undefined;
++// Site root below the base path ("/disclosures/<slug>/"): public/ files are not rewritten by Astro.
++const siteRoot = `${import.meta.env.BASE_URL.replace(/\/+$/, "")}/`;
++const withBase = (p: string) => `${siteRoot}${String(p).replace(/^\/+/, "")}`;
++// Social preview image (a source asset in public/), as a root-relative URL that Seo makes absolute.
++const seoThumb = (articleFM as any)?.seoThumbImage;
++const imageAbs: string | undefined = seoThumb ? withBase(seoThumb) : undefined;
++const pdfFile: string | undefined = (articleFM as any)?.pdfFile;
++const pdfHref = pdfFile ? withBase(pdfFile) : undefined;
  
  // ---- Build citation text & BibTeX from frontmatter ----
  const rawTitle = articleFM?.title ?? "Untitled article";
-@@ -219,8 +190,6 @@
+@@ -169,7 +146,9 @@
+ const citationText = `${citationAuthorsText}${year ? ` (${year})` : ""}. "${titleFlat}".`;
+ 
+ const authorsBib = authorNames.join(" and ");
++// "Family, G." or "G. Family"
+ const keyAuthor = (authorNames[0] || "article")
++  .split(",")[0]
+   .split(/\s+/)
+   .slice(-1)[0]
+   .toLowerCase();
+@@ -194,7 +173,7 @@
+   (articleFM as any)?.banner === false
+     ? false
+     : String((articleFM as any)?.banner || "banner.html");
+-const pdfFilename = `${slugify(docTitle)}.pdf`;
++const pdfFilename = pdfFile ?? `${slugify(docTitle)}.pdf`;
+ // Licence note (HTML allowed)
+ const licence =
+   (articleFM as any)?.licence ??
+@@ -218,16 +197,17 @@
+   <head>
      <meta charset="utf-8" />
      <meta name="viewport" content="width=device-width, initial-scale=1" />
-     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 -    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 -    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
++    <link rel="icon" type="image/svg+xml" href={withBase("favicon.svg")} />
      <Seo
        title={docTitle}
        description={description}
-@@ -267,104 +236,7 @@
-     <script type="module" src="/scripts/color-palettes.js"></script>
-     <script is:inline src="/scripts/embed-runtime.js"></script>
+       authors={authorNames}
++      authorUrls={normalizedAuthors.map((a) => a.url)}
+       published={published}
+       tags={tags}
+       image={imageAbs}
++      pdf={pdfHref}
++      licenceUrl={(articleFM as any)?.licenceUrl}
+     />
+     <script is:inline>
+       (() => {
+@@ -264,107 +244,10 @@
+         };
+       })();
+     </script>
+-    <script type="module" src="/scripts/color-palettes.js"></script>
+-    <script is:inline src="/scripts/embed-runtime.js"></script>
++    <script type="module" src={withBase("scripts/color-palettes.js")}></script>
++    <script is:inline src={withBase("scripts/embed-runtime.js")}></script>
  
 -    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 -    <script
@@ -166,7 +208,23 @@
 -        } catch {}
 -      })();
 -    </script>
-+    <script is:inline src="/vendor/d3.min.js"></script>
++    <script is:inline src={withBase("vendor/d3.min.js")}></script>
    </head>
    <body>
      <ThemeToggle />
+@@ -395,6 +278,7 @@
+           showPdf={articleFM?.showPdf ?? true}
+           pdfProOnly={articleFM?.pdfProOnly ?? false}
+           pdfFilename={pdfFilename}
++          pdfHref={pdfHref}
+           citationText={citationText}
+           bibtex={bibtex}
+           links={links}
+@@ -419,6 +303,7 @@
+       citationText={citationText}
+       bibtex={bibtex}
+       licence={licence}
++      pdfHref={pdfHref}
+       doi={doi}
+       template={template}
+     />

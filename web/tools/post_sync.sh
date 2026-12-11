@@ -1,5 +1,5 @@
 #!/bin/sh
-# Removes template-owned files the anonymous review build never ships. Idempotent.
+# Removes template-owned files the public build never ships. Idempotent.
 # Run after every scaffold or `sync:template` (sync_local.sh does it), before apply_patches.sh.
 set -eu
 WEB=$(cd "$(dirname "$0")/.." && pwd)
@@ -7,9 +7,8 @@ cd "$WEB"
 
 # Template-repo root files and agent folders (HF deploy, release, importers, agent docs).
 rm -rf .ai .cursor create-research-article scripts
-rm -f CONTRIBUTING.md CLAUDE.md GEMINI.md LICENSE .gitattributes
-# The template LICENSE names its author; the anonymity strip list covers that name.
-# Attribution is restored at de-anonymization (docs/web-edition.md, section 8).
+rm -f CONTRIBUTING.md CLAUDE.md GEMINI.md .gitattributes
+# LICENSE (template, CC BY 4.0, with its author's credit) stays: it must ship with any redistribution of the template.
 cp tools/AGENTS.web.md AGENTS.md
 
 # Demo-only and Hugging Face-only app files.

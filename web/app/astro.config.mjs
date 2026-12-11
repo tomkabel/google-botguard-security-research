@@ -18,9 +18,16 @@ import rehypeWrapOutput from './plugins/rehype/wrap-outputs.mjs';
 
 // Plugins moved to app/plugins/*
 
-// Review build: `site` is never set (no SPACE_ID), no sitemap, no llms.txt, no math, no mermaid.
+// Public build: hosted by copying dist/ into the site repo at SITE + BASE (GitHub Pages directory
+// index.html, hence trailingSlash 'always'). No SPACE_ID, no llms.txt, no math, no mermaid. The
+// sitemap is a static endpoint (src/pages/sitemap.xml.ts), not an integration.
+const SITE = 'https://tomabel.ee';
+const BASE = '/disclosures/why-vlms-break-client-side-anti-fraud';
 
 export default defineConfig({
+  site: SITE,
+  base: BASE,
+  trailingSlash: 'always',
   output: 'static',
   integrations: [
     mdx(),

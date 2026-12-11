@@ -1,11 +1,29 @@
 --- a/app/public/scripts/embed-runtime.js
 +++ b/app/public/scripts/embed-runtime.js
-@@ -22,7 +22,7 @@
+@@ -22,7 +22,16 @@
    if (window.Embed && window.Embed.version) return;
  
    const VERSION = '1.0.0';
 -  const D3_URL = 'https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js';
-+  const D3_URL = '/vendor/d3.min.js';
++  // The site may be hosted below a base path: every URL the runtime builds is relative to this
++  // script's own location (<base>/scripts/embed-runtime.js), never to the host root.
++  const SITE_ROOT = (() => {
++    try {
++      const src = document.currentScript && document.currentScript.src;
++      if (src) return new URL('../', src).pathname;
++    } catch (_e) { /* fall through */ }
++    return '/';
++  })();
++  const D3_URL = `${SITE_ROOT}vendor/d3.min.js`;
    const D3_TIMEOUT_MS = 15000;
    const LAZY_ROOT_MARGIN = '400px 0px';
    const LABEL_TINT = 0.4;
+@@ -391,7 +400,7 @@
+   const Embed = {
+     version: VERSION,
+     d3Url: D3_URL,
+-    dataBase: '/data/',
++    dataBase: `${SITE_ROOT}data/`,
+     mount,
+     whenReady,
+     instances: () => Array.from(instances),

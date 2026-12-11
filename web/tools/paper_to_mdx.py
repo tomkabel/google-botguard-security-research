@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""paper.md -> MDX for the web edition (anonymous review build). Python 3 stdlib only.
+"""paper.md -> MDX for the web edition (public build). Python 3 stdlib only.
 
 Run (from anywhere):  python3 -I web/tools/paper_to_mdx.py
 Reads:   paper.md, web/tools/components.json, figures/cost_shift.svg, analysis/figure_cost_shift.py (via export_embed_data.py)
@@ -161,7 +161,7 @@ def parse_frontmatter(lines):
     if not (authors and keywords and abstract):
         die("front matter (Authors, Keywords, Abstract) not found")
     if authors != "Anonymous submission":
-        die(f"paper.md Authors line is not the anonymous placeholder: {authors!r}")
+        die(f"paper.md Authors line is not the expected placeholder: {authors!r}")
     return {"title": title, "authors": authors, "keywords": [k.strip() for k in keywords.split(",")],
             "abstract": strip_md(abstract)}, i
 
@@ -787,7 +787,7 @@ def render_chapter(path, sec, blocks, ctx, cfg, all_blocks, gloss_entries, refs,
                 f'  title={{{jstr(title)}}}',
                 f'  desc={{{jstr(desc_html)}}} />',
                 "",
-                f'<noscript><img src={{{jstr("/assets/figures/" + fig["asset"])}}} alt={{{jstr(alt)}}} className="web-figure-fallback" /></noscript>',
+                f'<noscript><img src={{import.meta.env.BASE_URL.replace(/\\/+$/, "") + {jstr("/assets/figures/" + fig["asset"])}}} alt={{{jstr(alt)}}} className="web-figure-fallback" /></noscript>',
                 "",
             ]
             stats["figure"] = True
@@ -915,15 +915,27 @@ def make_bib(refs):
 # article.mdx
 # --------------------------------------------------------------------------------------
 
-def make_article(fm, plan_paths):
+def make_article(fm, plan_paths, pub):
+    """Front matter. The title, abstract and keywords are paper.md's; the author, date, licence, links, PDF
+    and preview image are the publication block of components.json (paper.md keeps its own Authors line)."""
+    author = pub["author"]
     lines = ["---", GEN_YAML,
              f"title: {jstr(fm['title'])}",
              f"description: {jstr(fm['abstract'])}",
              "authors:",
-             f"  - name: {jstr(fm['authors'])}",
-             "tags:"]
+             f"  - name: {jstr(author['name'])}",
+             f"    url: {jstr(author['url'])}",
+             f"published: {jstr(pub['published'])}",
+             f"licence: {jstr(pub['licence_html'])}",
+             f"licenceUrl: {jstr(pub['licence_url'])}",
+             "links:"]
+    for l in pub["links"]:
+        lines += [f"  - label: {jstr(l['label'])}", f"    url: {jstr(l['url'])}"]
+    lines += [f"pdfFile: {jstr(pub['pdf_file'])}",
+              f"seoThumbImage: {jstr(pub['social_image'])}",
+              "tags:"]
     lines += [f"  - {jstr(k)}" for k in fm["keywords"]]
-    lines += ["template: article", "banner: false", "showPdf: false", "pdfProOnly: false", "tocExpanded: false", "---", "",
+    lines += ["template: article", "banner: false", "showPdf: true", "pdfProOnly: false", "tocExpanded: false", "---", "",
               GEN_JSX, "", "import '../styles/web-edition.css';"]
     names = []
     for p in plan_paths:
@@ -1008,7 +1020,7 @@ def main():
     for root, dirs, files in os.walk(chapters_dir, topdown=False):
         if not os.listdir(root) and root != chapters_dir:
             os.rmdir(root)
-    changed += write_if_changed(os.path.join(CONTENT, "_article.mdx"), make_article(fm, [p for p, _ in plan]))
+    changed += write_if_changed(os.path.join(CONTENT, "_article.mdx"), make_article(fm, [p for p, _ in plan], cfg["publication"]))
     changed += write_if_changed(os.path.join(CONTENT, "bibliography.bib"), make_bib(refs))
     changed += copy_if_changed(os.path.join(REPO, "figures", cfg["figure"]["asset"]),
                                os.path.join(PUBLIC, "assets", "figures", cfg["figure"]["asset"]))

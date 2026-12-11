@@ -21,7 +21,7 @@
  import remarkDirective from 'remark-directive';
  import remarkOutputContainer from './plugins/remark/output-container.mjs';
  import rehypeRestoreAtInCode from './plugins/rehype/restore-at-in-code.mjs';
-@@ -25,21 +18,12 @@
+@@ -25,21 +18,19 @@
  
  // Plugins moved to app/plugins/*
  
@@ -30,10 +30,17 @@
 -const siteUrl = spaceId
 -  ? `https://${spaceId.replace('/', '-').toLowerCase()}.hf.space`
 -  : undefined;
-+// Review build: `site` is never set (no SPACE_ID), no sitemap, no llms.txt, no math, no mermaid.
++// Public build: hosted by copying dist/ into the site repo at SITE + BASE (GitHub Pages directory
++// index.html, hence trailingSlash 'always'). No SPACE_ID, no llms.txt, no math, no mermaid. The
++// sitemap is a static endpoint (src/pages/sitemap.xml.ts), not an integration.
++const SITE = 'https://tomabel.ee';
++const BASE = '/disclosures/why-vlms-break-client-side-anti-fraud';
  
  export default defineConfig({
 -  ...(siteUrl ? { site: siteUrl } : {}),
++  site: SITE,
++  base: BASE,
++  trailingSlash: 'always',
    output: 'static',
    integrations: [
 -    mermaid({ theme: 'neutral', autoTheme: true }),
@@ -44,7 +51,7 @@
      // Precompress output with Gzip only (Brotli disabled due to server module mismatch)
      compressor({ brotli: false, gzip: true })
    ],
-@@ -60,9 +44,7 @@
+@@ -60,9 +51,7 @@
        }
      },
      remarkPlugins: [
@@ -54,7 +61,7 @@
        [remarkFootnotes, { inlineNotes: true }],
        remarkDirective,
        remarkOutputContainer
-@@ -70,9 +52,6 @@
+@@ -70,9 +59,6 @@
      rehypePlugins: [
        rehypeSlug,
        [rehypeAutolinkHeadings, headingAnchorOptions],

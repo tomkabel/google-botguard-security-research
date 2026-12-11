@@ -3,10 +3,11 @@ interface Props {
   citationText: string;
   bibtex: string;
   licence?: string;
+  pdfHref?: string;
   doi?: string;
   template?: string;
 }
-const { citationText, bibtex, licence, doi, template = "article" } = Astro.props as Props;
+const { citationText, bibtex, licence, pdfHref, doi, template = "article" } = Astro.props as Props;
 const isPaper = template === "paper";
 // Styles in src/styles/layout/_footer.css
 ---
@@ -50,8 +51,19 @@ const isPaper = template === "paper";
     <section class="references-block">
       <slot />
     </section>
+    {
+      pdfHref && (
+        <section class="reuse-block pdf-block">
+          <p class="footer-heading" role="heading" aria-level="2">PDF</p>
+          <p><a href={pdfHref}>The paper as a PDF (IEEE format)</a></p>
+        </section>
+      )
+    }
     <div class="template-credit">
-      <p>Built with the research-article template (CC BY 4.0), Astro and D3.</p>
+      <p>
+        Built with the <a href="https://huggingface.co/spaces/tfrere/research-article-template" target="_blank" rel="noopener noreferrer">research-article template</a>
+        by Thibaud Frere (CC BY 4.0), Astro and D3.
+      </p>
     </div>
   </div>
 </footer>

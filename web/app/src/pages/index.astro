@@ -117,8 +117,14 @@ const authorNames: string[] = normalizedAuthors.map((a) => a.name);
 const published = articleFM?.published ?? undefined;
 const template: string = (articleFM as any)?.template ?? "article";
 const tags = articleFM?.tags ?? [];
-// Review build: no social preview image.
-const imageAbs: string | undefined = undefined;
+// Site root below the base path ("/disclosures/<slug>/"): public/ files are not rewritten by Astro.
+const siteRoot = `${import.meta.env.BASE_URL.replace(/\/+$/, "")}/`;
+const withBase = (p: string) => `${siteRoot}${String(p).replace(/^\/+/, "")}`;
+// Social preview image (a source asset in public/), as a root-relative URL that Seo makes absolute.
+const seoThumb = (articleFM as any)?.seoThumbImage;
+const imageAbs: string | undefined = seoThumb ? withBase(seoThumb) : undefined;
+const pdfFile: string | undefined = (articleFM as any)?.pdfFile;
+const pdfHref = pdfFile ? withBase(pdfFile) : undefined;
 
 // ---- Build citation text & BibTeX from frontmatter ----
 const rawTitle = articleFM?.title ?? "Untitled article";
@@ -140,7 +146,9 @@ const citationAuthorsText = authorNames.join(", ");
 const citationText = `${citationAuthorsText}${year ? ` (${year})` : ""}. "${titleFlat}".`;
 
 const authorsBib = authorNames.join(" and ");
+// "Family, G." or "G. Family"
 const keyAuthor = (authorNames[0] || "article")
+  .split(",")[0]
   .split(/\s+/)
   .slice(-1)[0]
   .toLowerCase();
@@ -165,7 +173,7 @@ const banner: string | false =
   (articleFM as any)?.banner === false
     ? false
     : String((articleFM as any)?.banner || "banner.html");
-const pdfFilename = `${slugify(docTitle)}.pdf`;
+const pdfFilename = pdfFile ?? `${slugify(docTitle)}.pdf`;
 // Licence note (HTML allowed)
 const licence =
   (articleFM as any)?.licence ??
@@ -189,14 +197,17 @@ const links: Array<{ label: string; url: string; icon?: string }> =
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={withBase("favicon.svg")} />
     <Seo
       title={docTitle}
       description={description}
       authors={authorNames}
+      authorUrls={normalizedAuthors.map((a) => a.url)}
       published={published}
       tags={tags}
       image={imageAbs}
+      pdf={pdfHref}
+      licenceUrl={(articleFM as any)?.licenceUrl}
     />
     <script is:inline>
       (() => {
@@ -233,10 +244,10 @@ const links: Array<{ label: string; url: string; icon?: string }> =
         };
       })();
     </script>
-    <script type="module" src="/scripts/color-palettes.js"></script>
-    <script is:inline src="/scripts/embed-runtime.js"></script>
+    <script type="module" src={withBase("scripts/color-palettes.js")}></script>
+    <script is:inline src={withBase("scripts/embed-runtime.js")}></script>
 
-    <script is:inline src="/vendor/d3.min.js"></script>
+    <script is:inline src={withBase("vendor/d3.min.js")}></script>
   </head>
   <body>
     <ThemeToggle />
@@ -267,6 +278,7 @@ const links: Array<{ label: string; url: string; icon?: string }> =
           showPdf={articleFM?.showPdf ?? true}
           pdfProOnly={articleFM?.pdfProOnly ?? false}
           pdfFilename={pdfFilename}
+          pdfHref={pdfHref}
           citationText={citationText}
           bibtex={bibtex}
           links={links}
@@ -291,6 +303,7 @@ const links: Array<{ label: string; url: string; icon?: string }> =
       citationText={citationText}
       bibtex={bibtex}
       licence={licence}
+      pdfHref={pdfHref}
       doi={doi}
       template={template}
     />

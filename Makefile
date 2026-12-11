@@ -21,18 +21,23 @@ artifact:
 	mkdir -p build
 	git archive --format=zip -o build/artifact.zip HEAD^{tree} analysis measurement figures ieee docs/corpus.csv paper.md Makefile
 
-# Web edition (anonymous review build, local branch only; see docs/web-edition.md). Generated from paper.md,
-# never hand-edited. No telemetry: every npm invocation runs with ASTRO_TELEMETRY_DISABLED=1.
+# Web edition (public build, published at https://tomabel.ee/disclosures/why-vlms-break-client-side-anti-fraud/ by
+# copying web/app/dist/ into the site repo; see docs/web-edition.md). Generated from paper.md, never hand-edited.
+# No telemetry: every npm invocation runs with ASTRO_TELEMETRY_DISABLED=1.
 WEB_ENV := env ASTRO_TELEMETRY_DISABLED=1 DO_NOT_TRACK=1 PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 NODE_OPTIONS=--disable-warning=DEP0040 BROWSERSLIST_IGNORE_OLD_DATA=1
 
-.PHONY: web web-dev web-check web-convert
+.PHONY: web web-dev web-check web-convert web-verify web-preview
 web-convert:
 	python3 -I web/tools/paper_to_mdx.py
 
 web/app/node_modules/.package-lock.json: web/app/package-lock.json web/app/package.json
 	cd web/app && $(WEB_ENV) npm ci --ignore-scripts --no-audit --no-fund
 
-web: web-convert web/app/node_modules/.package-lock.json
+# The PDF edition shipped next to the web build is the IEEE build above, copied unchanged (never re-typeset).
+web/app/public/paper.pdf: paper.pdf
+	cp paper.pdf web/app/public/paper.pdf
+
+web: web-convert web/app/node_modules/.package-lock.json web/app/public/paper.pdf
 	cd web/app && $(WEB_ENV) npm run build
 
 web-dev: web-convert web/app/node_modules/.package-lock.json
@@ -43,3 +48,12 @@ web-dev: web-convert web/app/node_modules/.package-lock.json
 web-check:
 	@test -f web/app/src/content/_article.mdx -a -f web/app/src/content/bibliography.bib -a -d web/app/src/content/chapters || { echo "web-check: generated web content is absent; run make web first"; exit 1; }
 	python3 -I web/tools/check_parity.py
+
+# Serves web/app/dist under its public base path (GitHub Pages semantics) and checks it in headless Chromium:
+# no console error or failed request, every URL under the base path, embeds rendered, paper.pdf served, metadata.
+web-verify:
+	node web/tools/check_base_path.mjs
+
+# Regenerates the committed social preview image web/app/public/social-preview.png from the built page.
+web-preview:
+	node web/tools/make_preview.mjs
