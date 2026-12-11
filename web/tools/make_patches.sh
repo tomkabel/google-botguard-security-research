@@ -29,7 +29,8 @@ app/src/components/ThemeToggle.astro
 app/src/scripts/layout/heading-anchors.ts
 app/src/scripts/layout/meta.ts
 app/src/scripts/layout/toc.ts
-app/src/components/Glossary.astro"
+app/src/components/Glossary.astro
+app/src/components/HtmlEmbed.astro"
 i=0
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT HUP INT TERM

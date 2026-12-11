@@ -115,6 +115,8 @@
     });
 
     function build() {
+      // A rebuild (compact <-> full layout on resize) replaces the table; keep the keyboard user's place in it.
+      const hadFocus = body.node().contains(document.activeElement);
       body.html('');
       const compact = layout === 'compact';
       root.classList.toggle('is-compact', compact);
@@ -132,6 +134,13 @@
         .attr('tabindex', (d) => (d.i === focus[0] && d.j === focus[1] ? 0 : -1))
         .attr('aria-label', (d) => label(d.i, d.j))
         .text((d) => (compact ? codes[d.v] : costs[d.v]));
+      if (hadFocus) {
+        // after the paint that follows this build, so the tooltip the focus opens already has its colours
+        requestAnimationFrame(() => {
+          const c = body.select(`.cell[data-i="${focus[0]}"][data-j="${focus[1]}"]`).node();
+          if (c) c.focus({ preventScroll: true });
+        });
+      }
     }
 
     function clearHover() {

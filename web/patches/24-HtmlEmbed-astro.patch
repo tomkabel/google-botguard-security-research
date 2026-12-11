@@ -1,0 +1,27 @@
+--- a/app/src/components/HtmlEmbed.astro
++++ b/app/src/components/HtmlEmbed.astro
+@@ -308,6 +308,7 @@
+           
+         } else {
+           // HTML: use Screen Capture API for pixel-perfect screenshot
++          let captureStream: MediaStream | null = null;
+           try {
+             // 1. Scroll element into view and center it
+             contentDiv.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'center' });
+@@ -327,6 +328,7 @@
+               },
+               preferCurrentTab: true,
+             } as any);
++            captureStream = stream;
+             
+             const [track] = stream.getVideoTracks();
+             const settings = track.getSettings();
+@@ -366,6 +368,8 @@
+             dataUrl = exportCanvas.toDataURL('image/png');
+             
+           } catch (captureErr) {
++            // A stream acquired before the failure (for example video.play() rejecting) must not stay open
++            captureStream?.getTracks().forEach(t => t.stop());
+             // Fallback to html2canvas if user denies or API unavailable
+             console.log('Screen Capture failed, falling back to html2canvas:', captureErr);
+             const { default: html2canvas } = await import('html2canvas');

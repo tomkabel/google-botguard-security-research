@@ -68,6 +68,7 @@
       }, { once: true });
       tag.addEventListener('error', () => {
         clearTimeout(timer);
+        tag.remove();   // a failed tag would be found again by the next attempt, which would never get a load event
         reject(new Error(`Could not load D3 (${tag.src}).`));
       }, { once: true });
     }).catch((err) => {

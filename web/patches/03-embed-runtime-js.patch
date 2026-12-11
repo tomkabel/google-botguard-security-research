@@ -18,7 +18,15 @@
    const D3_TIMEOUT_MS = 15000;
    const LAZY_ROOT_MARGIN = '400px 0px';
    const LABEL_TINT = 0.4;
-@@ -391,11 +400,23 @@
+@@ -59,6 +68,7 @@
+       }, { once: true });
+       tag.addEventListener('error', () => {
+         clearTimeout(timer);
++        tag.remove();   // a failed tag would be found again by the next attempt, which would never get a load event
+         reject(new Error(`Could not load D3 (${tag.src}).`));
+       }, { once: true });
+     }).catch((err) => {
+@@ -391,11 +401,23 @@
    const Embed = {
      version: VERSION,
      d3Url: D3_URL,
