@@ -142,7 +142,10 @@ Table 5.x" in their `desc` (web-only chrome text, not manuscript prose).
 `ThemeToggle` stores `theme` in `localStorage` (first party) and falls back to `prefers-color-scheme`; the head
 inline script sets `data-theme`. Embeds re-render on theme change. Keep. TOC is built at runtime from `h2`/`h3`
 of `main` by `toc.ts`, shows a reading-time estimate computed in the browser, and becomes a top bar below
-1100 px. Keep.
+1100 px. Keep. The estimate is the visible prose of the article column (code blocks, KaTeX, SVG and embeds
+excluded; 11,925 words on 2026-12-11) divided by 230 words per minute, rounded: 52 min. The listing card on
+tomabel.ee carries that figure, not words / 200 of `paper.md` (which gave 76 and was wrong); after a paper
+change, copy the page's figure into the card's `meta` in the site repo's `src/content/site.ts`.
 
 ### 1.9 Layout tokens
 
