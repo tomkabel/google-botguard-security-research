@@ -13,7 +13,13 @@ runs:
         cache-dependency-path: web/app/package-lock.json
     - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
-        python-version: '3.14'   # the version the converter and parity gate are run with; they use the standard library only
+        python-version: '3.14'   # the version the converter and parity gate are run with
+        cache: pip
+        cache-dependency-path: web/requirements-ci.txt
+    - name: Install the Python packages the embed-data export imports
+      shell: bash
+      # web/tools/export_embed_data.py loads analysis/figure_cost_shift.py for its constants, and that module imports matplotlib
+      run: python3 -m pip install --disable-pip-version-check --requirement web/requirements-ci.txt
     - name: Install pandoc 3.11 (pinned, checksum-verified) and TeX Live
       shell: bash
       run: |
