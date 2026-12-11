@@ -4,13 +4,14 @@ You are the owner and long-term maintainer of this codebase, and its design is u
 
 An academic Systematization of Knowledge (SoK) paper repository: the manuscript is the deliverable, and the
 check scripts and the measurement harness in `analysis/` and `measurement/` sit beside it. No test suite and
-no CI — the gates are the commands, and the line each prints, recorded in `README.md`'s Build section.
+no CI — the gates are the commands, and the line each prints, recorded in `docs/BUILD.md`'s Build section.
 
 ## Structure
 
 - `paper.md` — the complete, self-contained manuscript (8 sections in two parts, with the full 128-reference
   bibliography inlined at the end). Canonical deliverable.
-- `README.md` — abstract, the build and gate list, changelog.
+- `README.md` — landing page of the web edition (badge, PDF link). `docs/BUILD.md` — the build and gate list,
+  repository layout, abstract and changelog.
 - `Makefile` — builds `paper.pdf` from `paper.md` via pandoc + pdflatex (see Build).
 - `analysis/` — the check scripts (`check_refs.py`, `check_links.py`, `check_spelling.py`) and the cost model
   (`cost_model.py`, `params.json`).
@@ -27,7 +28,7 @@ no CI — the gates are the commands, and the line each prints, recorded in `REA
   pdflatex twice in `build/`, then `ieee/pages.py` — and `make clean` removes its output. `paper.pdf` is a
   git-ignored build artifact — do not commit it.
 - The gate list — the `Makefile` targets and the two check scripts, each with the line it prints — is recorded
-  in `README.md`'s Build section, and that section is the authoritative record. Do not add a second copy of it
+  in `docs/BUILD.md`'s Build section, and that section is the authoritative record. Do not add a second copy of it
   in another document.
 
 ## Editing rules

@@ -1,0 +1,234 @@
+---
+interface Props {
+  citationText: string;
+  bibtex: string;
+  licence?: string;
+  pdfHref?: string;
+  doi?: string;
+  template?: string;
+}
+const { citationText, bibtex, licence, pdfHref, doi, template = "article" } = Astro.props as Props;
+const isPaper = template === "paper";
+// Styles in src/styles/layout/_footer.css
+---
+
+<footer class="footer">
+  <div class="footer-inner">
+    {!isPaper && (
+      <section class="citation-block">
+        <p class="footer-heading" role="heading" aria-level="2">Citation</p>
+        <p>For attribution in academic contexts, please cite this work as</p>
+        <pre class="citation short">{citationText}</pre>
+
+        <p>BibTeX citation</p>
+        <pre class="citation long">{bibtex}</pre>
+      </section>
+    )}
+    {!isPaper &&
+      doi && (
+        <section class="doi-block">
+          <p class="footer-heading" role="heading" aria-level="2">DOI</p>
+          <p>
+            <a
+              href={`https://doi.org/${doi}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {doi}
+            </a>
+          </p>
+        </section>
+      )
+    }
+    {
+      licence && (
+        <section class="reuse-block">
+          <p class="footer-heading" role="heading" aria-level="2">Reuse</p>
+          <p set:html={licence} />
+        </section>
+      )
+    }
+    <section class="references-block">
+      <slot />
+    </section>
+    {
+      pdfHref && (
+        <section class="reuse-block pdf-block">
+          <p class="footer-heading" role="heading" aria-level="2">PDF</p>
+          <p><a href={pdfHref}>The paper as a PDF (IEEE format)</a></p>
+        </section>
+      )
+    }
+    <div class="template-credit">
+      <p>
+        Built with the <a href="https://huggingface.co/spaces/tfrere/research-article-template" target="_blank" rel="noopener noreferrer">research-article template</a>
+        by Thibaud Frere (CC BY 4.0), Astro and D3.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script is:inline>
+  (() => {
+    const getFooter = () =>
+      document.currentScript?.closest("footer") ||
+      document.querySelector("footer.footer");
+    const footer = getFooter();
+    if (!footer) return;
+    const target = footer.querySelector(".references-block");
+    if (!target) return;
+
+    const contentRoot =
+      document.querySelector("section.content-grid main") ||
+      document.querySelector("main") ||
+      document.body;
+
+    const ensureHeading = (text) => {
+      const exists = Array.from(target.children).some(
+        (c) =>
+          c.classList.contains("footer-heading") &&
+          c.textContent.trim().toLowerCase() === text.toLowerCase(),
+      );
+      if (!exists) {
+        const h = document.createElement("p");
+        h.className = "footer-heading";
+        h.setAttribute("role", "heading");
+        h.setAttribute("aria-level", "2");
+        h.textContent = text;
+        target.appendChild(h);
+      }
+    };
+
+    const moveIntoFooter = (element, headingText) => {
+      if (!element) return false;
+
+      // Remove an eventual heading already included inside the block (avoid duplicates)
+      const firstHeading = element.querySelector(
+        ":scope > h1, :scope > h2, :scope > h3, :scope > .footer-heading",
+      );
+      if (firstHeading) {
+        const txt = (firstHeading.textContent || "").trim().toLowerCase();
+        const targetTxt = headingText.trim().toLowerCase();
+        if (
+          txt === targetTxt ||
+          txt.includes("reference") ||
+          txt.includes("bibliograph")
+        ) {
+          firstHeading.remove();
+        }
+      }
+
+      // Move footnote backref links inside paragraphs BEFORE moving element
+      if (element.classList && element.classList.contains("footnotes")) {
+        const footnoteItems = element.querySelectorAll("li");
+        footnoteItems.forEach((item) => {
+          const backrefContainer = item.querySelector("small.backrefs");
+          const lastP = item.querySelector("p:last-of-type");
+          if (backrefContainer && lastP && !lastP.contains(backrefContainer)) {
+            lastP.appendChild(document.createTextNode(" "));
+            lastP.appendChild(backrefContainer);
+          }
+        });
+      }
+
+      ensureHeading(headingText);
+
+      // Move element directly - this preserves KaTeX DOM structure and inline styles
+      // KaTeX is already rendered at build-time, so we just need to preserve the HTML
+      target.appendChild(element);
+
+      return true;
+    };
+    const run = () => {
+      // Prevent multiple runs
+      if (footer.dataset.processed === "true") return false;
+
+      const findAllOutsideFooter = (selectors) => {
+        // Find ALL matching elements outside the footer (not just the first)
+        const results = [];
+        const searchRoots = [contentRoot, document.body].filter(Boolean);
+
+        for (const root of searchRoots) {
+          for (const sel of selectors) {
+            const elements = root.querySelectorAll(sel);
+            elements.forEach((el) => {
+              if (el && !footer.contains(el) && !results.includes(el)) {
+                results.push(el);
+              }
+            });
+          }
+        }
+        return results;
+      };
+
+      const findFirstOutsideFooter = (selectors) => {
+        const all = findAllOutsideFooter(selectors);
+        return all.length > 0 ? all[0] : null;
+      };
+
+      // Move ALL references from content to footer (handles duplicate bibliography issue)
+      const allRefsEls = findAllOutsideFooter([
+        "#bibliography-references-list",
+        "[data-bibliography-block]",
+        "#references",
+        "#refs",
+        ".references:not(ol.references)", // Avoid selecting normalized <ol> inside the container
+        ".bibliography",
+      ]);
+
+      // Try multiple selectors for footnotes
+      const footnotesEl = findFirstOutsideFooter([
+        "[data-built-footnotes]",
+        ".footnotes",
+        "section.footnotes",
+        "div.footnotes",
+      ]);
+
+      // Move all reference blocks found outside the footer
+      let movedRefs = false;
+      allRefsEls.forEach((el) => {
+        if (moveIntoFooter(el, "References")) {
+          movedRefs = true;
+        }
+      });
+
+      const movedNotes = moveIntoFooter(footnotesEl, "Footnotes");
+
+      if (movedRefs || movedNotes) {
+        footer.dataset.processed = "true";
+      }
+
+      return movedRefs || movedNotes;
+    };
+
+    // Try multiple times to catch footnotes at different stages
+    const attemptMove = () => {
+      run();
+    };
+
+    // Try immediately
+    attemptMove();
+
+    // Try on DOMContentLoaded
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", attemptMove, {
+        once: true,
+      });
+    }
+
+    // Try on window load
+    window.addEventListener(
+      "load",
+      () => {
+        setTimeout(attemptMove, 100);
+      },
+      { once: true },
+    );
+
+    // Final attempt after a short delay
+    setTimeout(attemptMove, 300);
+
+    // Resize on window changes (e.g., fonts, layout)
+    // No textarea auto-resize needed for <pre> blocks
+  })();
+</script>

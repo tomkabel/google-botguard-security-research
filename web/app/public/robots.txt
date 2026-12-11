@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tomabel.ee/disclosures/why-vlms-break-client-side-anti-fraud/sitemap.xml

@@ -1,0 +1,29 @@
+# Generated from ../paper.md by tools/paper_to_mdx.py (never edit, never commit)
+app/src/content/_article.mdx
+app/src/content/bibliography.bib
+app/src/content/chapters/
+app/src/content/assets/data/cost_shift.json
+app/src/content/assets/data/pass_intervals.json
+app/src/content/assets/data/tier1_token_cost.json
+app/public/assets/figures/
+# Vendored from node_modules by tools/vendor_d3.mjs
+app/public/vendor/
+# Build and tool output
+node_modules/
+app/node_modules/
+app/dist/
+app/.astro/
+app/.embed-check/
+.temp-*/
+.backup-*/
+.template-sync/
+# Exports (npm run export:pdf / export:latex write here)
+app/public/*.pdf
+app/public/*.tex
+app/public/*.zip
+app/public/thumb.auto.*
+app/dist/*.pdf
+app/dist/*.tex
+export/
+*.log
+.DS_Store

@@ -48,8 +48,10 @@ function Pandoc(doc)
       meta.title = b.content
     elseif b.t == "HorizontalRule" then
       -- drop
-    elseif b.t == "Para" and stringify(b):match("^Authors:") then
-      -- anonymous author block comes from the template
+    elseif b.t == "Para" and stringify(b):match("^Author:") then
+      -- the name after "Author:" is the template's author block
+      local a = stringify(b):gsub("^Author:%s*", "")
+      meta.author = pandoc.MetaInlines({pandoc.Str(a)})
     elseif b.t == "Para" and stringify(b):match("^Keywords:") then
       local kw = {}
       for k in stringify(b):gsub("^Keywords:%s*", ""):gmatch("[^,]+") do kw[#kw + 1] = pandoc.MetaString((k:gsub("^%s+", ""))) end

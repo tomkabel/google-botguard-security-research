@@ -1,0 +1,53 @@
+--- a/app/public/scripts/embed-runtime.js
++++ b/app/public/scripts/embed-runtime.js
+@@ -22,7 +22,16 @@
+   if (window.Embed && window.Embed.version) return;
+ 
+   const VERSION = '1.0.0';
+-  const D3_URL = 'https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js';
++  // The site may be hosted below a base path: every URL the runtime builds is relative to this
++  // script's own location (<base>/scripts/embed-runtime.js), never to the host root.
++  const SITE_ROOT = (() => {
++    try {
++      const src = document.currentScript && document.currentScript.src;
++      if (src) return new URL('../', src).pathname;
++    } catch (_e) { /* fall through */ }
++    return '/';
++  })();
++  const D3_URL = `${SITE_ROOT}vendor/d3.min.js`;
+   const D3_TIMEOUT_MS = 15000;
+   const LAZY_ROOT_MARGIN = '400px 0px';
+   const LABEL_TINT = 0.4;
+@@ -59,6 +68,7 @@
+       }, { once: true });
+       tag.addEventListener('error', () => {
+         clearTimeout(timer);
++        tag.remove();   // a failed tag would be found again by the next attempt, which would never get a load event
+         reject(new Error(`Could not load D3 (${tag.src}).`));
+       }, { once: true });
+     }).catch((err) => {
+@@ -391,11 +401,23 @@
+   const Embed = {
+     version: VERSION,
+     d3Url: D3_URL,
+-    dataBase: '/data/',
++    dataBase: `${SITE_ROOT}data/`,
+     mount,
+     whenReady,
+     instances: () => Array.from(instances),
+   };
+ 
++  // The page loads this file deferred and queues early Embed.mount / whenReady calls on a stub (see index.astro): replay them.
++  const stub = window.Embed;
+   window.Embed = Embed;
++  if (stub && !stub.version && Array.isArray(stub.queue)) {
++    for (const [method, args, resolve] of stub.queue) {
++      try {
++        const result = Embed[method](...args);
++        if (resolve) resolve(result);
++      } catch (err) {
++        console.error(err);
++      }
++    }
++  }
+ })();

@@ -1,0 +1,16 @@
+--- a/app/src/scripts/layout/meta.ts
++++ b/app/src/scripts/layout/meta.ts
+@@ -135,9 +135,10 @@
+   box.querySelectorAll<HTMLButtonElement>(".meta-copy[data-copy-value], .meta-copy[data-copy-from]").forEach((btn) =>
+     btn.addEventListener("click", async () => {
+       const text = btn.dataset.copyValue ?? document.getElementById(btn.dataset.copyFrom || "")?.textContent ?? "";
+-      await copyText(text);
+-      btn.textContent = "Copied";
+-      if (live) live.textContent = btn.dataset.copyDone || "Copied";
++      const ok = await copyText(text);
++      // confirm only a copy that happened; a blocked clipboard says so
++      btn.textContent = ok ? "Copied" : "Copy failed";
++      if (live) live.textContent = ok ? btn.dataset.copyDone || "Copied" : "Copy failed";
+       setTimeout(() => (btn.textContent = "Copy"), 1400);
+     }),
+   );

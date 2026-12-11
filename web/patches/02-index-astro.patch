@@ -1,0 +1,357 @@
+--- a/app/src/pages/index.astro
++++ b/app/src/pages/index.astro
+@@ -1,5 +1,5 @@
+ ---
+-import * as ArticleMod from "../content/article.mdx";
++import * as ArticleMod from "../content/_article.mdx";
+ 
+ import Hero from "../components/Hero.astro";
+ import MetaColumns from "../components/MetaColumns.astro";
+@@ -11,30 +11,7 @@
+ import DebugGrid from "../components/DebugGrid.astro";
+ import HtmlEmbed from "../components/HtmlEmbed.astro";
+ import { slugify } from "../components/heroUtils";
+-import "katex/dist/katex.min.css";
+ import "../styles/global.css";
+-import { readFileSync } from "node:fs";
+-import { createHash } from "node:crypto";
+-import { resolve as resolvePath } from "node:path";
+-// Default OG image served from public/. The URL is fingerprinted with a short
+-// content hash of the article source so social platforms (X/Twitter, LinkedIn,
+-// Slack, …) re-fetch the preview automatically whenever the article changes,
+-// instead of serving a stale cached card. The same hash is mirrored into the
+-// README `thumbnail:` field (used by the huggingface.co Space card) via
+-// `npm run og:sync`. Build/dev always run from the app/ root, so resolve the
+-// source from process.cwd() (import.meta.url points to compiled output).
+-let ogVersion = "";
+-try {
+-  const articleSource = readFileSync(
+-    resolvePath(process.cwd(), "src/content/article.mdx"),
+-    "utf8",
+-  );
+-  ogVersion = createHash("sha256")
+-    .update(articleSource)
+-    .digest("hex")
+-    .slice(0, 10);
+-} catch {}
+-const ogDefaultUrl = `/thumb.auto.jpg${ogVersion ? `?v=${ogVersion}` : ""}`;
+ const articleFM = (ArticleMod as any).frontmatter ?? {};
+ const Article = (ArticleMod as any).default;
+ // Helper to strip HTML tags
+@@ -47,6 +24,19 @@
+   .replace(/\n/g, "<br/>");
+ const subtitle = articleFM?.subtitle ?? "";
+ const description = articleFM?.description ?? "";
++// Meta description (description, og:, twitter:): the abstract's own first sentence(s), whole sentences quoted
++// verbatim, as many as fit in 200 characters. The full abstract stays on the page and in the JSON-LD.
++const META_DESCRIPTION_MAX = 200;
++const metaDescription = (() => {
++  const sentences = String(description).match(/[^.!?]+[.!?]+(?=\s|$)/g) ?? [];
++  let out = "";
++  for (const raw of sentences) {
++    const next = out ? `${out} ${raw.trim()}` : raw.trim();
++    if (next.length > META_DESCRIPTION_MAX) break;
++    out = next;
++  }
++  return out || String(description).slice(0, META_DESCRIPTION_MAX);
++})();
+ // Accept authors as string[] or array of objects { name, url, affiliations? }
+ const rawAuthors = (articleFM as any)?.authors ?? [];
+ type Affiliation = { id: number; name: string; url?: string };
+@@ -140,14 +130,14 @@
+ const published = articleFM?.published ?? undefined;
+ const template: string = (articleFM as any)?.template ?? "article";
+ const tags = articleFM?.tags ?? [];
+-// Prefer seoThumbImage from frontmatter if provided
+-const fmOg = articleFM?.seoThumbImage as string | undefined;
+-const imageAbs: string =
+-  fmOg && fmOg.startsWith("http")
+-    ? fmOg
+-    : Astro.site
+-      ? new URL(fmOg ?? ogDefaultUrl, Astro.site).toString()
+-      : (fmOg ?? ogDefaultUrl);
++// Site root below the base path ("/disclosures/<slug>/"): public/ files are not rewritten by Astro.
++const siteRoot = `${import.meta.env.BASE_URL.replace(/\/+$/, "")}/`;
++const withBase = (p: string) => `${siteRoot}${String(p).replace(/^\/+/, "")}`;
++// Social preview image (a source asset in public/), as a root-relative URL that Seo makes absolute.
++const seoThumb = (articleFM as any)?.seoThumbImage;
++const imageAbs: string | undefined = seoThumb ? withBase(seoThumb) : undefined;
++const pdfFile: string | undefined = (articleFM as any)?.pdfFile;
++const pdfHref = pdfFile ? withBase(pdfFile) : undefined;
+ 
+ // ---- Build citation text & BibTeX from frontmatter ----
+ const rawTitle = articleFM?.title ?? "Untitled article";
+@@ -169,7 +159,9 @@
+ const citationText = `${citationAuthorsText}${year ? ` (${year})` : ""}. "${titleFlat}".`;
+ 
+ const authorsBib = authorNames.join(" and ");
++// "Family, G." or "G. Family"
+ const keyAuthor = (authorNames[0] || "article")
++  .split(",")[0]
+   .split(/\s+/)
+   .slice(-1)[0]
+   .toLowerCase();
+@@ -194,7 +186,7 @@
+   (articleFM as any)?.banner === false
+     ? false
+     : String((articleFM as any)?.banner || "banner.html");
+-const pdfFilename = `${slugify(docTitle)}.pdf`;
++const pdfFilename = pdfFile ?? `${slugify(docTitle)}.pdf`;
+ // Licence note (HTML allowed)
+ const licence =
+   (articleFM as any)?.licence ??
+@@ -218,18 +210,23 @@
+   <head>
+     <meta charset="utf-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1" />
+-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
++    <link rel="icon" type="image/svg+xml" href={withBase("favicon.svg")} />
+     <Seo
+       title={docTitle}
+-      description={description}
++      description={metaDescription}
++      abstract={description}
+       authors={authorNames}
++      authorUrls={normalizedAuthors.map((a) => a.url)}
+       published={published}
+       tags={tags}
+       image={imageAbs}
++      pdf={pdfHref}
++      licenceUrl={(articleFM as any)?.licenceUrl}
+     />
+     <script is:inline>
++      // One head script (one request once the site build moves inline scripts out): theme before first paint, a
++      // debounced ResizeObserver, and the Embed queue that lets embed scripts call Embed.mount before the deferred
++      // runtime (scripts/embed-runtime.js) has loaded; the runtime replays the queue.
+       (() => {
+         try {
+           const saved = localStorage.getItem("theme");
+@@ -240,8 +237,6 @@
+           document.documentElement.setAttribute("data-theme", theme);
+         } catch {}
+       })();
+-    </script>
+-    <script is:inline>
+       // Debounce all ResizeObserver callbacks to prevent layout thrashing
+       // during window resize (10+ D3 embeds re-render simultaneously otherwise)
+       (() => {
+@@ -263,110 +258,22 @@
+           disconnect() { this._ro.disconnect(); clearTimeout(this._timer); }
+         };
+       })();
+-    </script>
+-    <script type="module" src="/scripts/color-palettes.js"></script>
+-    <script is:inline src="/scripts/embed-runtime.js"></script>
+-
+-    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+-    <script
+-      src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js"
+-    ></script>
+-    <script src="/src/scripts/mermaid-zoom.js"></script>
+-    <script>
+-      // Debug and global zoom initialization
+-
+-      function initializeZoom() {
+-        const zoomableImages = document.querySelectorAll(
+-          'img[data-zoomable="1"]',
+-        );
+-
+-        if ((window as any).mediumZoom && zoomableImages.length > 0) {
+-          zoomableImages.forEach((img, index) => {
+-            // Check if already initialized
+-            if (!img.classList.contains("medium-zoom-image")) {
+-              try {
+-                const instance = (window as any).mediumZoom(img, {
+-                  background: "rgba(0,0,0,.85)",
+-                  margin: 24,
+-                  scrollOffset: 0,
+-                });
+-              } catch (error) {
+-                console.error(
+-                  `Global script: Error initializing zoom for image ${index}:`,
+-                  error,
+-                );
+-              }
+-            } else {
+-              console.log(`Global script: Image ${index} already has zoom`);
+-            }
+-          });
+-        } else {
+-          console.log(
+-            "Global script: mediumZoom not available or no images found",
+-          );
+-        }
+-      }
+-
+-      // Try to initialize immediately
+-      if (document.readyState === "loading") {
+-        document.addEventListener("DOMContentLoaded", initializeZoom);
+-      } else {
+-        initializeZoom();
+-      }
+-
+-      // Also try after complete loading
+-      window.addEventListener("load", () => {
+-        setTimeout(initializeZoom, 100);
+-      });
+-    </script>
+-    <script>
+-      // Refresh HF Space iframes on theme change
+-      (function () {
+-        try {
+-          let reloadTimer: number | null = null;
+-          const isTargetIframe = (el) => {
+-            if (!el || el.tagName !== "IFRAME") return false;
+-            const src = el.getAttribute("src") || "";
+-            return src.includes(".hf.space");
+-          };
+-          const reloadIframes = () => {
+-            const iframes = Array.from(
+-              document.querySelectorAll("iframe"),
+-            ).filter(isTargetIframe);
+-            const theme =
+-              document.documentElement.getAttribute("data-theme") || "light";
+-            iframes.forEach((iframe) => {
+-              try {
+-                const currentSrc = iframe.getAttribute("src");
+-                if (!currentSrc) return;
+-                const url = new URL(currentSrc, window.location.href);
+-                url.searchParams.set("_theme", theme);
+-                url.searchParams.set("_ts", Date.now().toString());
+-                iframe.setAttribute("src", url.toString());
+-              } catch {}
+-            });
+-          };
+-          const scheduleReload = () => {
+-            if (reloadTimer) clearTimeout(reloadTimer);
+-            reloadTimer = window.setTimeout(reloadIframes, 120);
+-          };
+-          const observer = new MutationObserver((mutations) => {
+-            for (const m of mutations) {
+-              if (m.type === "attributes" && m.attributeName === "data-theme") {
+-                scheduleReload();
+-                break;
+-              }
+-            }
+-          });
+-          observer.observe(document.documentElement, {
+-            attributes: true,
+-            attributeFilter: ["data-theme"],
+-          });
+-        } catch {}
++      (() => {
++        if (window.Embed) return;
++        const queue = [];
++        window.Embed = {
++          queue,
++          mount: (...args) => { queue.push(["mount", args]); },
++          whenReady: (...args) => new Promise((resolve) => queue.push(["whenReady", args, resolve])),
++        };
+       })();
+     </script>
++    <script type="module" src={withBase("scripts/color-palettes.js")}></script>
++    <script is:inline defer src={withBase("scripts/embed-runtime.js")}></script>
++    <!-- vendor/d3.min.js is not loaded here: the embed runtime fetches it when the first figure nears the viewport -->
+   </head>
+   <body>
++    <a class="skip-link" href="#main">Skip to content</a>
+     <ThemeToggle />
+     {template === "paper" ? (
+       <HeroPaper
+@@ -384,7 +291,7 @@
+         <Hero
+           title={docTitleHtml}
+           titleRaw={docTitle}
+-          description={subtitle || description}
++          description={subtitle}
+           banner={banner}
+         />
+         <MetaColumns
+@@ -395,6 +302,7 @@
+           showPdf={articleFM?.showPdf ?? true}
+           pdfProOnly={articleFM?.pdfProOnly ?? false}
+           pdfFilename={pdfFilename}
++          pdfHref={pdfHref}
+           citationText={citationText}
+           bibtex={bibtex}
+           links={links}
+@@ -410,7 +318,13 @@
+ 
+     <section class="content-grid">
+       <Toc expanded={tocExpanded} />
+-      <main>
++      <main id="main" tabindex="-1">
++        {description && (
++          <section class="abstract" aria-labelledby="abstract-heading">
++            <h2 id="abstract-heading" class="abstract__label">Abstract</h2>
++            <p class="abstract__text">{description}</p>
++          </section>
++        )}
+         <Article />
+       </main>
+     </section>
+@@ -419,6 +333,7 @@
+       citationText={citationText}
+       bibtex={bibtex}
+       licence={licence}
++      pdfHref={pdfHref}
+       doi={doi}
+       template={template}
+     />
+@@ -426,6 +341,10 @@
+     <DebugGrid />
+ 
+     <script>
++      import "../scripts/web-edition/table-scroll";
++    </script>
++
++    <script>
+       // Open external links in a new tab; keep internal anchors in-page
+       const setExternalTargets = () => {
+         const isExternal = (href) => {
+@@ -457,7 +376,19 @@
+     </script>
+ 
+     <script>
+-      // Delegate copy clicks for code blocks injected by rehypeCodeCopy
++      // Delegate copy clicks for code blocks injected by rehypeCodeCopy.
++      // Each button keeps its idle markup and one feedback timer, so repeated clicks cannot save the check mark as idle.
++      const idleHtml = new WeakMap<Element, string>();
++      const feedbackTimer = new WeakMap<Element, number>();
++      const showFeedback = (btn: Element, html: string | null, text: string | null) => {
++        window.clearTimeout(feedbackTimer.get(btn));
++        if (html !== null) btn.innerHTML = html;
++        else btn.textContent = text;
++        feedbackTimer.set(
++          btn,
++          window.setTimeout(() => (btn.innerHTML = idleHtml.get(btn) ?? "Copy"), 1200),
++        );
++      };
+       document.addEventListener("click", async (e) => {
+         const target = e.target instanceof Element ? e.target : null;
+         const btn = target ? target.closest(".code-copy") : null;
+@@ -466,15 +397,16 @@
+         const pre = card && card.querySelector("pre");
+         if (!pre) return;
+         const text = pre.textContent || "";
++        if (!idleHtml.has(btn)) idleHtml.set(btn, btn.innerHTML);
+         try {
+           await navigator.clipboard.writeText(text.trim());
+-          const old = btn.innerHTML;
+-          btn.innerHTML =
+-            '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 16.2l-3.5-3.5-1.4 1.4L9 19 20.3 7.7l-1.4-1.4z"/></svg>';
+-          setTimeout(() => (btn.innerHTML = old), 1200);
++          showFeedback(
++            btn,
++            '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 16.2l-3.5-3.5-1.4 1.4L9 19 20.3 7.7l-1.4-1.4z"/></svg>',
++            null,
++          );
+         } catch {
+-          btn.textContent = "Error";
+-          setTimeout(() => (btn.textContent = "Copy"), 1200);
++          showFeedback(btn, null, "Error");
+         }
+       });
+     </script>

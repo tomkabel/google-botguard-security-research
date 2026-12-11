@@ -1,0 +1,11 @@
+--- a/app/src/components/Toc.astro
++++ b/app/src/components/Toc.astro
+@@ -30,7 +30,7 @@
+   </div>
+ </nav>
+ 
+-<div class="toc-topbar" data-toc-topbar>
++<div class="toc-topbar" data-toc-topbar role="region" aria-label="Reading position">
+   <button
+     class="toc-topbar__btn"
+     type="button"

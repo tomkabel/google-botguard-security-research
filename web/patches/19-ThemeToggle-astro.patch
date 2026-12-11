@@ -1,0 +1,45 @@
+--- a/app/src/components/ThemeToggle.astro
++++ b/app/src/components/ThemeToggle.astro
+@@ -48,7 +48,13 @@
+     const media =
+       window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
+     const prefersDark = media && media.matches;
+-    const saved = localStorage.getItem("theme");
++    let saved = null;
++    try {
++      saved = localStorage.getItem("theme");
++    } catch {
++      // storage blocked (SecurityError): the toggle still works for this page view
++    }
++    let followSystem = !saved;
+ 
+     function apply(mode) {
+       document.documentElement.dataset.theme = mode;
+@@ -61,8 +67,11 @@
+     apply(saved || (prefersDark ? "dark" : "light"));
+     requestAnimationFrame(() => wrapper?.classList.add("animated"));
+ 
+-    if (!saved && media) {
+-      const syncWithSystem = (e) => apply(e.matches ? "dark" : "light");
++    if (media) {
++      // follows the system until the reader picks a theme by hand; after that the pick stays
++      const syncWithSystem = (e) => {
++        if (followSystem) apply(e.matches ? "dark" : "light");
++      };
+       if (media.addEventListener)
+         media.addEventListener("change", syncWithSystem);
+       else if (media.addListener) media.addListener(syncWithSystem);
+@@ -72,7 +81,12 @@
+       btn.addEventListener("click", () => {
+         const next =
+           document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+-        localStorage.setItem("theme", next);
++        followSystem = false;
++        try {
++          localStorage.setItem("theme", next);
++        } catch {
++          // not persisted; the pick below still applies
++        }
+ 
+         if (wrapper) {
+           const cls = next === "dark" ? "spin-cw" : "spin-ccw";

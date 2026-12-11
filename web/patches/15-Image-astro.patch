@@ -1,0 +1,74 @@
+--- a/app/src/components/Image.astro
++++ b/app/src/components/Image.astro
+@@ -133,7 +133,7 @@
+                   format={resolvedFormat}
+                   width={resolvedWidth}
+                   {...imgProps}
+-                  data-zoomable={dataZoomable}
++                  data-zoomable={dataZoomable ? "true" : undefined}
+                   data-downloadable={dataDownloadable}
+                   data-download-name={downloadName}
+                   data-download-src={resolvedDownloadSrc}
+@@ -145,7 +145,7 @@
+                 format={resolvedFormat}
+                 width={resolvedWidth}
+                 {...imgProps}
+-                data-zoomable={dataZoomable}
++                data-zoomable={dataZoomable ? "true" : undefined}
+                 data-downloadable={dataDownloadable}
+                 data-download-name={downloadName}
+                 data-download-src={resolvedDownloadSrc}
+@@ -176,7 +176,7 @@
+               format={resolvedFormat}
+               width={resolvedWidth}
+               {...imgProps}
+-              data-zoomable={dataZoomable}
++              data-zoomable={dataZoomable ? "true" : undefined}
+             />
+           </a>
+         ) : (
+@@ -185,7 +185,7 @@
+             format={resolvedFormat}
+             width={resolvedWidth}
+             {...imgProps}
+-            data-zoomable={dataZoomable}
++            data-zoomable={dataZoomable ? "true" : undefined}
+           />
+         )}
+         <figcaption>
+@@ -210,7 +210,7 @@
+               format={resolvedFormat}
+               width={resolvedWidth}
+               {...imgProps}
+-              data-zoomable={dataZoomable}
++              data-zoomable={dataZoomable ? "true" : undefined}
+               data-downloadable={dataDownloadable}
+               data-download-name={downloadName}
+               data-download-src={resolvedDownloadSrc}
+@@ -222,7 +222,7 @@
+             format={resolvedFormat}
+             width={resolvedWidth}
+             {...imgProps}
+-            data-zoomable={dataZoomable}
++            data-zoomable={dataZoomable ? "true" : undefined}
+             data-downloadable={dataDownloadable}
+             data-download-name={downloadName}
+             data-download-src={resolvedDownloadSrc}
+@@ -251,7 +251,7 @@
+           format={resolvedFormat}
+           width={resolvedWidth}
+           {...imgProps}
+-          data-zoomable={dataZoomable}
++          data-zoomable={dataZoomable ? "true" : undefined}
+           class={fullWidth ? "full" : ""}
+         />
+       </a>
+@@ -261,7 +261,7 @@
+         format={resolvedFormat}
+         width={resolvedWidth}
+         {...imgProps}
+-        data-zoomable={dataZoomable}
++        data-zoomable={dataZoomable ? "true" : undefined}
+         class={fullWidth ? "full" : ""}
+       />
+     )

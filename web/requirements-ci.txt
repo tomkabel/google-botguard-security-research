@@ -1,0 +1,4 @@
+# Python packages the web build imports in CI (the converter and parity gate themselves use the standard library).
+# analysis/figure_cost_shift.py imports matplotlib at module level; web/tools/export_embed_data.py loads it for its constants.
+matplotlib==3.11.2
+numpy==2.5.5

@@ -1,0 +1,9 @@
+--- a/app/public/robots.txt
++++ b/app/public/robots.txt
+@@ -1,5 +1,4 @@
+ User-agent: *
+ Allow: /
+ 
+-Sitemap: /sitemap-index.xml
+-LLMs-Txt: /llms.txt
++Sitemap: https://tomabel.ee/disclosures/why-vlms-break-client-side-anti-fraud/sitemap.xml

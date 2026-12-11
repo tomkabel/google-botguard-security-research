@@ -1,0 +1,56 @@
+{
+  "name": "sok-web-edition",
+  "version": "0.0.0",
+  "description": "Web edition of the SoK paper, generated from ../paper.md",
+  "license": "CC-BY-4.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "astro build",
+    "check:embed": "node ./scripts/check-embed.mjs",
+    "convert": "python3 -I ../tools/paper_to_mdx.py",
+    "dev": "astro dev",
+    "export:latex": "node ./scripts/export-latex.mjs",
+    "export:pdf": "node ./scripts/export-pdf.mjs",
+    "prebuild": "npm run vendor",
+    "precheck:embed": "npm run vendor",
+    "predev": "npm run vendor",
+    "preview": "astro preview --port 8080 --host 127.0.0.1",
+    "sync:template": "node ./scripts/sync-template.mjs",
+    "sync:template:dry": "node ./scripts/sync-template.mjs --dry-run",
+    "sync:template:force": "node ./scripts/sync-template.mjs --force",
+    "vendor": "node ../tools/vendor_d3.mjs"
+  },
+  "devDependencies": {
+    "@astrojs/mdx": "^3.1.9",
+    "astro": "^4.10.0",
+    "astro-compressor": "^0.4.1",
+    "playwright": "1.64.0",
+    "playwright-core": "1.64.0",
+    "postcss": "^8.5.6",
+    "postcss-custom-media": "^11.0.6",
+    "postcss-preset-env": "^10.3.1",
+    "rehype-autolink-headings": "^7.1.0",
+    "rehype-citation": "^2.3.1",
+    "rehype-slug": "^6.0.0",
+    "remark-directive": "^3.0.0",
+    "remark-footnotes": "^4.0.1"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@zumer/snapdom": "^2.0.1",
+    "buffer": "^6.0.3",
+    "d3": "^7.9.0",
+    "docx": "^9.5.1",
+    "fonteditor-core": "^2.6.3",
+    "html2canvas": "^1.4.1",
+    "jszip": "^3.10.1",
+    "looks-same": "^10.0.1",
+    "opentype.js": "^1.3.4",
+    "prism-themes": "^1.9.0",
+    "sharp": "^0.33.5",
+    "stream-browserify": "^3.0.0"
+  }
+}
