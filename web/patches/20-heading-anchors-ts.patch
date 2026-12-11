@@ -1,0 +1,16 @@
+--- a/app/src/scripts/layout/heading-anchors.ts
++++ b/app/src/scripts/layout/heading-anchors.ts
+@@ -24,7 +24,12 @@
+ }
+ 
+ function settleInitialScroll() {
+-  const id = decodeURIComponent(location.hash.slice(1));
++  let id: string;
++  try {
++    id = decodeURIComponent(location.hash.slice(1));
++  } catch {
++    return; // a malformed fragment such as "#%" has no target; leave the scroll position and the rest of init alone
++  }
+   let settled = false;
+   const stop = () => {
+     settled = true;

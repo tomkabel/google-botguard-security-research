@@ -50,11 +50,12 @@ const affName = (id: number) =>
   affiliations.find((a) => a.id === id)?.name ?? "";
 const affCollapsible = affiliations.length > AFFILIATIONS_MAX;
 
+// a date-only string parses as UTC midnight, so read it back in UTC: the build timezone must not shift the day
 const publishedDate = published ? new Date(published) : null;
 const pad = (v: number) => String(v).padStart(2, "0");
 const publishedIso =
   publishedDate && !Number.isNaN(publishedDate.getTime())
-    ? `${publishedDate.getFullYear()}-${pad(publishedDate.getMonth() + 1)}-${pad(publishedDate.getDate())}`
+    ? `${publishedDate.getUTCFullYear()}-${pad(publishedDate.getUTCMonth() + 1)}-${pad(publishedDate.getUTCDate())}`
     : undefined;
 
 const doiUrl = doi ? `https://doi.org/${doi}` : undefined;

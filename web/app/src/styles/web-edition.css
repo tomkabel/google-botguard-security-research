@@ -81,6 +81,28 @@
   outline: 2px solid var(--link-color);
   outline-offset: 3px;
 }
+/* The template removes the outline from buttons and from the headings the contents rail moves focus to; both
+   keep a visible ring here (:root raises the specificity above the template rules). */
+:root button:focus-visible,
+:root .button:focus-visible {
+  outline: 2px solid var(--link-color);
+  outline-offset: 2px;
+}
+:root .content-grid main :is(h2, h3, h4)[tabindex]:focus-visible {
+  outline: 2px solid var(--link-color);
+  outline-offset: 4px;
+}
+/* The code copy button stays in the tab order: hidden by opacity, not display, until hover or focus. */
+:root .code-card .code-copy {
+  display: block;
+  opacity: 0;
+  pointer-events: none;
+}
+:root .code-card:hover .code-copy,
+:root .code-card:focus-within .code-copy {
+  opacity: 1;
+  pointer-events: auto;
+}
 
 /* Skip link: first tab stop, visible only while focused. */
 .skip-link {

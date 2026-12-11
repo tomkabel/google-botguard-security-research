@@ -235,8 +235,11 @@ export function initToc() {
   }
   function closeDrawer() {
     if (!root.classList.contains("toc-open")) return;
+    // focus inside the drawer would be lost when it hides: hand it back to the button that opened it
+    const hadFocus = nav!.contains(document.activeElement);
     root.classList.remove("toc-open");
     openBtn?.setAttribute("aria-expanded", "false");
+    if (hadFocus) openBtn?.focus({ preventScroll: true });
   }
   openBtn?.addEventListener("click", openDrawer);
   backdrop?.addEventListener("click", closeDrawer);

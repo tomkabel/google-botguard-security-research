@@ -15,6 +15,9 @@ ARG ENABLE_LATEX_CONVERSION=false
 ARG ENABLE_LATEX_EXPORT=true
 ARG ENABLE_NOTION_IMPORT=true
 
+# No telemetry from any npm/astro command run in the image (build or entrypoint)
+ENV ASTRO_TELEMETRY_DISABLED=1
+
 # Persist build flags for entrypoint runtime decisions
 ENV ENABLE_PDF_EXPORT=${ENABLE_PDF_EXPORT}
 ENV ENABLE_LATEX_EXPORT=${ENABLE_LATEX_EXPORT}

@@ -24,7 +24,12 @@ app/src/components/Accordion.astro
 app/src/components/Image.astro
 Dockerfile
 entrypoint.sh
-app/src/components/Toc.astro"
+app/src/components/Toc.astro
+app/src/components/ThemeToggle.astro
+app/src/scripts/layout/heading-anchors.ts
+app/src/scripts/layout/meta.ts
+app/src/scripts/layout/toc.ts
+app/src/components/Glossary.astro"
 i=0
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT HUP INT TERM

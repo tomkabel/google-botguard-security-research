@@ -82,26 +82,46 @@ const tooltipId = `glossary-${Math.random().toString(36).slice(2)}`;
 
         if (!term || !definition) return;
 
-        // Fonction pour afficher le tooltip au niveau de la souris
-        const showTooltip = (event) => {
+        // Show the tooltip at (x, y), then clamp it into the viewport once its size is known
+        const showTooltipAt = (x, y) => {
           tooltipElement.style.display = "block";
           tooltipElement.style.opacity = "1";
           tooltipElement.style.position = "fixed";
-          tooltipElement.style.top = event.clientY + 10 + "px";
-          tooltipElement.style.left = event.clientX + 10 + "px";
           tooltipElement.style.zIndex = "9999";
           tooltipElement.style.pointerEvents = "none";
+          tooltipElement.setAttribute("aria-hidden", "false");
+          const margin = 8;
+          const maxLeft = window.innerWidth - tooltipElement.offsetWidth - margin;
+          const maxTop = window.innerHeight - tooltipElement.offsetHeight - margin;
+          tooltipElement.style.left = Math.max(margin, Math.min(x, maxLeft)) + "px";
+          tooltipElement.style.top = Math.max(margin, Math.min(y, maxTop)) + "px";
+        };
+
+        // Pointer: next to the mouse
+        const showTooltip = (event) =>
+          showTooltipAt(event.clientX + 10, event.clientY + 10);
+
+        // Keyboard focus: under the term itself
+        const showTooltipAtTerm = () => {
+          const r = termElement.getBoundingClientRect();
+          showTooltipAt(r.left, r.bottom + 6);
         };
 
         const hideTooltip = () => {
           tooltipElement.style.display = "none";
           tooltipElement.style.opacity = "0";
+          tooltipElement.setAttribute("aria-hidden", "true");
         };
 
         // Add events
         termElement.addEventListener("mouseenter", showTooltip);
         termElement.addEventListener("mouseleave", hideTooltip);
         termElement.addEventListener("mousemove", showTooltip);
+        termElement.addEventListener("focus", showTooltipAtTerm);
+        termElement.addEventListener("blur", hideTooltip);
+        termElement.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") hideTooltip();
+        });
       });
     }
 

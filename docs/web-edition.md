@@ -873,3 +873,9 @@ An outside QA report on the published edition (screenshots, Lighthouse and axe-c
   that fit in 200 characters; the JSON-LD carries the full abstract in `abstract`.
 - **Patches.** `web/patches/` gained `18-Toc-astro.patch`; `02`, `03`, `06`, `07` and `09` were regenerated against the pristine
   template (`5313a10`) and all 18 patched files reproduce byte for byte from a pristine tree.
+- **Review round 2 (2026-12-11).** `web/patches/` gained `19` to `23` (`ThemeToggle.astro`, `heading-anchors.ts`, `meta.ts`,
+  `toc.ts`, `Glossary.astro`); `02`, `07`, `10` and `16` were regenerated. All 23 patched files reproduce byte for byte from the
+  pristine template tree (`tools/make_patches.sh` regenerates the set). The patches: a malformed `#` fragment no longer stops the
+  contents rail from starting; the theme toggle survives blocked storage and leaves a manual pick alone; "Copied" shows only after a
+  copy that worked; the contents drawer hands focus back to its button on close; glossary terms open on keyboard focus and stay
+  inside the viewport; the publication date is read in UTC. Button, heading and code-copy focus rings are in `web-edition.css`.

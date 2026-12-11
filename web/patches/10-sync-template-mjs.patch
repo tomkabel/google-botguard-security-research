@@ -40,6 +40,15 @@
          }
      }
  
+@@ -242,7 +242,7 @@
+     }
+ 
+     // Clone template repo (even in dry-run to be able to compare)
+-    await executeCommand(`git clone ${TEMPLATE_REPO} "${TEMP_DIR}"`, { allowInDryRun: true });
++    await executeCommand(`git clone "${TEMPLATE_REPO}" "${TEMP_DIR}"`, { allowInDryRun: true });
+ 
+     return TEMP_DIR;
+ }
 @@ -275,6 +275,10 @@
      // Recreate symlink
      if (!isDryRun) {

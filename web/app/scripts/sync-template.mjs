@@ -242,7 +242,7 @@ async function cloneOrUpdateTemplate() {
     }
 
     // Clone template repo (even in dry-run to be able to compare)
-    await executeCommand(`git clone ${TEMPLATE_REPO} "${TEMP_DIR}"`, { allowInDryRun: true });
+    await executeCommand(`git clone "${TEMPLATE_REPO}" "${TEMP_DIR}"`, { allowInDryRun: true });
 
     return TEMP_DIR;
 }

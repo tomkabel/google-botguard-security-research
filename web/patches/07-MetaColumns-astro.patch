@@ -16,7 +16,21 @@
    citationText,
    bibtex,
    links = [],
-@@ -77,120 +79,48 @@
+@@ -48,11 +50,12 @@
+   affiliations.find((a) => a.id === id)?.name ?? "";
+ const affCollapsible = affiliations.length > AFFILIATIONS_MAX;
+ 
++// a date-only string parses as UTC midnight, so read it back in UTC: the build timezone must not shift the day
+ const publishedDate = published ? new Date(published) : null;
+ const pad = (v: number) => String(v).padStart(2, "0");
+ const publishedIso =
+   publishedDate && !Number.isNaN(publishedDate.getTime())
+-    ? `${publishedDate.getFullYear()}-${pad(publishedDate.getMonth() + 1)}-${pad(publishedDate.getDate())}`
++    ? `${publishedDate.getUTCFullYear()}-${pad(publishedDate.getUTCMonth() + 1)}-${pad(publishedDate.getUTCDate())}`
+     : undefined;
+ 
+ const doiUrl = doi ? `https://doi.org/${doi}` : undefined;
+@@ -77,120 +80,48 @@
  ---
  
  <header class="meta" aria-label="Article information">
@@ -176,7 +190,7 @@
        <div class="meta-actions">
          <div class="meta-actions__btns">
            {
-@@ -204,21 +134,12 @@
+@@ -204,21 +135,12 @@
                    class="meta-btn meta-btn--pdf"
                    id="download-pdf-btn"
                    data-pdf-filename={pdfFilename}
@@ -200,7 +214,7 @@
                </span>
              )
            }
-@@ -252,21 +173,15 @@
+@@ -252,21 +174,15 @@
                )}
              </div>
            </span>
