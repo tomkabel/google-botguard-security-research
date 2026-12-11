@@ -151,7 +151,7 @@ MD_ESCAPE = re.compile(r"\\([!-/:-@\[-`{-~])")
 LINK = re.compile(r"(?<!\\)\[([^\[\]]*)\]\(([^)\s]+)\)")
 IMAGE = re.compile(r"!\[((?:[^\[\]]|\[[^\]]*\])*)\]\([^)]*\)(?:\{[^}]*\})?")
 REF_LABEL = re.compile(r"^\*\*\[\d+\]\*\* ", re.M)
-BIB_MARK = re.compile(r"⟪A:#bib-r(\d{3})⟫(.*?)⟪/A⟫", re.S)
+BIB_MARK = re.compile(r"⟪A:#bib-r([0-9]{3})⟫(.*?)⟪/A⟫", re.S)
 ANY_MARK = re.compile(r"⟪A:([^⟫]*)⟫(.*?)⟪/A⟫", re.S)
 ITEM = r"(?:⟦\d+:\d+⟧|\d+)"
 SEP = r"(?:[–-]|[,;]\s*(?:see also\s+)?)"
@@ -165,7 +165,7 @@ def md_norm(text):
     """Markdown-level normalisation shared by both sides: images -> alt text (path and pandoc attributes are
     markup), links -> link text (internal #bib links become ⟦key:text⟧ markers), backslash escapes removed."""
     text = IMAGE.sub(lambda m: m.group(1), text)
-    text = re.sub(r"(?<!\\)\[([^\[\]]*)\]\(#bib-r(\d{3})\)", lambda m: f"⟦{int(m.group(2))}:{m.group(1)}⟧", text)
+    text = re.sub(r"(?<!\\)\[([^\[\]]*)\]\(#bib-r([0-9]{3})\)", lambda m: f"⟦{int(m.group(2))}:{m.group(1)}⟧", text)
     text = LINK.sub(lambda m: m.group(1) if m.group(2).startswith("#") else f"{m.group(1)} {m.group(2)}", text)
     text = BIB_MARK.sub(lambda m: f"⟦{int(m.group(1))}:{m.group(2)}⟧", text)
     text = ANY_MARK.sub(lambda m: m.group(2), text)
@@ -545,7 +545,7 @@ def norm_ref(s):
 def parse_bib():
     src = read(os.path.join(CONTENT, "bibliography.bib"))
     entries = {}
-    for m in re.finditer(r"@misc\{(r\d{3}),\n(.*?)\n\}\n", src, re.S):
+    for m in re.finditer(r"@misc\{(r[0-9]{3}),\n(.*?)\n\}\n", src, re.S):
         fields = {}
         for l in m.group(2).split("\n"):
             f = re.match(r"^  (\w+) = \{(.*)\},?$", l)
