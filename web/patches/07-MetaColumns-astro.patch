@@ -1,0 +1,17 @@
+--- a/app/src/components/MetaColumns.astro
++++ b/app/src/components/MetaColumns.astro
+@@ -211,14 +211,6 @@
+                   <Fragment set:html={ICON.pdf} />
+                   PDF
+                 </a>
+-                <a
+-                  class="meta-btn meta-btn--locked"
+-                  href="https://huggingface.co/subscribe/pro"
+-                  aria-label="PDF for Pro users: subscribe to Pro"
+-                >
+-                  <Fragment set:html={ICON.lock} />
+-                  PDF (Pro)
+-                </a>
+               </span>
+             )
+           }

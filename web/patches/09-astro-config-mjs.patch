@@ -1,0 +1,66 @@
+--- a/app/astro.config.mjs
++++ b/app/astro.config.mjs
+@@ -1,12 +1,6 @@
+ import { defineConfig } from 'astro/config';
+ import mdx from '@astrojs/mdx';
+-import svelte from '@astrojs/svelte';
+-import sitemap from '@astrojs/sitemap';
+-import mermaid from 'astro-mermaid';
+ import compressor from 'astro-compressor';
+-import generateLlmsTxt from './plugins/astro/generate-llms-txt.mjs';
+-import remarkMath from 'remark-math';
+-import rehypeKatex from 'rehype-katex';
+ import remarkFootnotes from 'remark-footnotes';
+ import rehypeSlug from 'rehype-slug';
+ import rehypeAutolinkHeadings from 'rehype-autolink-headings';
+@@ -15,7 +9,6 @@
+ import { headingAnchorOptions } from './plugins/rehype/heading-anchors.mjs';
+ import rehypeReferencesAndFootnotes from './plugins/rehype/post-citation.mjs';
+ import remarkIgnoreCitationsInCode from './plugins/remark/ignore-citations-in-code.mjs';
+-import remarkUnwrapCitationLinks from './plugins/remark/unwrap-citation-links.mjs';
+ import remarkDirective from 'remark-directive';
+ import remarkOutputContainer from './plugins/remark/output-container.mjs';
+ import rehypeRestoreAtInCode from './plugins/rehype/restore-at-in-code.mjs';
+@@ -25,21 +18,12 @@
+ 
+ // Plugins moved to app/plugins/*
+ 
+-// Auto-detect HF Space URL for SEO (og:image needs absolute URLs)
+-const spaceId = process.env.SPACE_ID; // e.g. "tfrere/research-article-template"
+-const siteUrl = spaceId
+-  ? `https://${spaceId.replace('/', '-').toLowerCase()}.hf.space`
+-  : undefined;
++// Review build: `site` is never set (no SPACE_ID), no sitemap, no llms.txt, no math, no mermaid.
+ 
+ export default defineConfig({
+-  ...(siteUrl ? { site: siteUrl } : {}),
+   output: 'static',
+   integrations: [
+-    mermaid({ theme: 'neutral', autoTheme: true }),
+     mdx(),
+-    svelte(),
+-    sitemap(),
+-    generateLlmsTxt(),
+     // Precompress output with Gzip only (Brotli disabled due to server module mismatch)
+     compressor({ brotli: false, gzip: true })
+   ],
+@@ -60,9 +44,7 @@
+       }
+     },
+     remarkPlugins: [
+-      remarkUnwrapCitationLinks,
+       remarkIgnoreCitationsInCode,
+-      remarkMath,
+       [remarkFootnotes, { inlineNotes: true }],
+       remarkDirective,
+       remarkOutputContainer
+@@ -70,9 +52,6 @@
+     rehypePlugins: [
+       rehypeSlug,
+       [rehypeAutolinkHeadings, headingAnchorOptions],
+-      [rehypeKatex, {
+-        trust: true,
+-      }],
+       [rehypeCitation, {
+         bibliography: 'src/content/bibliography.bib',
+         linkCitations: true,

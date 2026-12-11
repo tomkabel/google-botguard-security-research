@@ -1,0 +1,9 @@
+--- a/app/public/robots.txt
++++ b/app/public/robots.txt
+@@ -1,5 +1,2 @@
+ User-agent: *
+-Allow: /
+-
+-Sitemap: /sitemap-index.xml
+-LLMs-Txt: /llms.txt
++Disallow: /

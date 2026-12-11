@@ -1,0 +1,49 @@
+{
+  "_note": "Selects which verbatim passages of paper.md the converter wraps in template components. Every anchor is a text prefix of a paper.md block (not a line number); a missing anchor or regex fails the conversion. No new prose: wrapped text and glossary definitions are sliced from paper.md (regex group 1). See docs/web-edition.md section 3.5.",
+  "notes": [
+    {"anchor": "The original search is not PRISMA-replicable", "variant": "info"},
+    {"anchor": "*Our equations are accounting identities", "variant": "neutral"},
+    {"anchor": "*Terminology.*", "variant": "neutral"},
+    {"anchor": "**Limits.** The flows are synthetic forms on localhost", "variant": "info"}
+  ],
+  "sidenotes": [
+    {
+      "after_table": "5.2",
+      "source_anchor": "We release an anonymized artifact",
+      "regex": "(`analysis/cost_model\\.py`, which regenerates every §5 number and asserts that each appears verbatim in the paper)"
+    },
+    {
+      "after_table": "5.3",
+      "source_anchor": "We release an anonymized artifact",
+      "regex": "(`analysis/cost_model\\.py`, which regenerates every §5 number and asserts that each appears verbatim in the paper)"
+    },
+    {
+      "after_table": "5.4",
+      "source_anchor": "**Limits.** The flows are synthetic forms on localhost",
+      "regex": "(its `--check-paper` mode checks every row of Tables 5\\.4–5\\.7 against the logs)"
+    }
+  ],
+  "glossary": [
+    {"term": "APB", "anchor": "**Adversary tiers and the APB.**", "regex": "\\*\\*Advanced Persistent Bot \\(APB\\):\\*\\* (highly-resourced adversaries using VLMs, custom orchestration, and industrial-scale proxy infrastructure, whose costs are dominated by VLM inference)"},
+    {"term": "Environmental Forgery", "anchor": "- **Axis C", "regex": "\\*\\*Environmental Forgery\\*\\* (injects input and forges signals \\*inside\\* the browser runtime \\(DOM APIs, synthesized JavaScript events, CDP/WebDriver, patched builds\\))"},
+    {"term": "Operator Synthesis", "anchor": "- **Axis C", "regex": "\\*\\*Operator Synthesis\\*\\* (injects OS-level input into an \\*unmodified\\* browser, with a VLM or agent choosing actions from the rendered screen)"},
+    {"term": "EF", "anchor": "Cost-type shift per L1–L4 layer.", "regex": "EF = (Environmental Forgery)"},
+    {"term": "OpSyn", "anchor": "Cost-type shift per L1–L4 layer.", "regex": "OpSyn = (Operator Synthesis)"},
+    {"term": "input synthesis", "anchor": "We define **input synthesis**", "regex": "We define \\*\\*input synthesis\\*\\* as (the translation of a VLM's output into OS-level input events)"},
+    {"term": "PPI", "anchor": "**PATs (Type IV)", "regex": "(pay-per-install) \\(PPI\\)"},
+    {"term": "GL", "anchor": "L1–L4 is this paper's analytical model", "regex": "(grey-literature) \\(GL\\)"},
+    {"term": "Attester", "anchor": "**Where trust concentrates.**", "regex": "the \\*Attester\\* (vouches for the client), the \\*Issuer\\* signs the token, the \\*Origin\\* redeems it"},
+    {"term": "Issuer", "anchor": "**Where trust concentrates.**", "regex": "the \\*Attester\\* vouches for the client, the \\*Issuer\\* (signs the token), the \\*Origin\\* redeems it"},
+    {"term": "Origin", "anchor": "**Where trust concentrates.**", "regex": "the \\*Attester\\* vouches for the client, the \\*Issuer\\* signs the token, the \\*Origin\\* (redeems it)"}
+  ],
+  "accordions": [
+    {"anchor": "**Query.**", "title": "Search query"}
+  ],
+  "wide_rule": {"min_columns": 6, "min_cell_chars": 100},
+  "figure": {
+    "anchor": "![Where the attacker's marginal cost lands",
+    "embed": "d3-cost-shift.html",
+    "data": "cost_shift.json",
+    "asset": "cost_shift.svg"
+  }
+}

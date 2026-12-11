@@ -1,0 +1,32 @@
+--- a/app/src/components/Seo.astro
++++ b/app/src/components/Seo.astro
+@@ -42,25 +42,21 @@
+   datePublished: published || undefined,
+   dateModified: modified || published || undefined,
+   author: authors.map((name) => ({ "@type": "Person", name })),
+-  publisher: {
+-    "@type": "Organization",
+-    name: "Hugging Face",
+-    url: "https://huggingface.co",
+-  },
+   keywords: tags.length ? tags.join(", ") : undefined,
+-  mainEntityOfPage: url || undefined,
++  mainEntityOfPage: site ? url || undefined : undefined,
+   image: ogImage ? [ogImage] : undefined,
+ };
+ ---
+ 
+ <title>{title}</title>
++<meta name="robots" content="noindex,nofollow" />
+ <meta name="description" content={description} />
+-<link rel="canonical" href={url} />
++{site && <link rel="canonical" href={url} />}
+ 
+ <meta property="og:type" content="article" />
+ <meta property="og:title" content={title} />
+ {description && <meta property="og:description" content={description} />}
+-<meta property="og:url" content={url} />
++{site && <meta property="og:url" content={url} />}
+ <meta property="og:locale" content="en_US" />
+ {baseUrl && <meta property="og:site_name" content={title} />}
+ {ogImage && <meta property="og:image" content={ogImage} />}

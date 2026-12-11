@@ -1,0 +1,13 @@
+--- a/app/scripts/sync-template.mjs
++++ b/app/scripts/sync-template.mjs
+@@ -21,7 +21,9 @@
+ const APP_ROOT = path.resolve(__dirname, '..');
+ const PROJECT_ROOT = path.resolve(APP_ROOT, '..');
+ const TEMP_DIR = path.join(PROJECT_ROOT, '.temp-template-sync');
+-const TEMPLATE_REPO = 'https://huggingface.co/spaces/tfrere/research-article-template';
++// Local patch: the template source is a local clone given through TEMPLATE_REPO (see web/tools/sync_local.sh).
++const TEMPLATE_REPO = process.env.TEMPLATE_REPO || '';
++if (!TEMPLATE_REPO) { console.error('Set TEMPLATE_REPO to the path of a local template clone.'); process.exit(1); }
+ 
+ // Files and directories to PRESERVE (do not overwrite)
+ const PRESERVE_PATHS = [

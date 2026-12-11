@@ -1,0 +1,11 @@
+--- a/app/scripts/export-pdf.mjs
++++ b/app/scripts/export-pdf.mjs
+@@ -301,7 +301,7 @@
+ 
+   console.log('> Starting Astro preview…');
+   // Start preview in its own process group so we can terminate all children reliably
+-  const preview = spawn('npx', ['astro', 'preview', '--port', String(port), '--host'], { cwd, stdio: 'inherit', detached: true });
++  const preview = spawn('npx', ['astro', 'preview', '--port', String(port), '--host', '127.0.0.1'], { cwd, stdio: 'inherit', detached: true });
+   const previewExit = new Promise((resolvePreview) => {
+     preview.on('close', (code, signal) => resolvePreview({ code, signal }));
+   });

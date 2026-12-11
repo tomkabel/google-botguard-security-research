@@ -1,0 +1,17 @@
+--- a/app/src/components/Footer.astro
++++ b/app/src/components/Footer.astro
+@@ -51,13 +51,7 @@
+       <slot />
+     </section>
+     <div class="template-credit">
+-      <p>
+-        Made with ❤️ with <a
+-          href="https://huggingface.co/spaces/tfrere/research-article-template"
+-          target="_blank"
+-          rel="noopener noreferrer">research article template</a
+-        >
+-      </p>
++      <p>Built with the research-article template (CC BY 4.0), Astro and D3.</p>
+     </div>
+   </div>
+ </footer>

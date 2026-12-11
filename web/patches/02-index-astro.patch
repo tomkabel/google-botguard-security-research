@@ -1,0 +1,172 @@
+--- a/app/src/pages/index.astro
++++ b/app/src/pages/index.astro
+@@ -1,5 +1,5 @@
+ ---
+-import * as ArticleMod from "../content/article.mdx";
++import * as ArticleMod from "../content/_article.mdx";
+ 
+ import Hero from "../components/Hero.astro";
+ import MetaColumns from "../components/MetaColumns.astro";
+@@ -11,30 +11,7 @@
+ import DebugGrid from "../components/DebugGrid.astro";
+ import HtmlEmbed from "../components/HtmlEmbed.astro";
+ import { slugify } from "../components/heroUtils";
+-import "katex/dist/katex.min.css";
+ import "../styles/global.css";
+-import { readFileSync } from "node:fs";
+-import { createHash } from "node:crypto";
+-import { resolve as resolvePath } from "node:path";
+-// Default OG image served from public/. The URL is fingerprinted with a short
+-// content hash of the article source so social platforms (X/Twitter, LinkedIn,
+-// Slack, …) re-fetch the preview automatically whenever the article changes,
+-// instead of serving a stale cached card. The same hash is mirrored into the
+-// README `thumbnail:` field (used by the huggingface.co Space card) via
+-// `npm run og:sync`. Build/dev always run from the app/ root, so resolve the
+-// source from process.cwd() (import.meta.url points to compiled output).
+-let ogVersion = "";
+-try {
+-  const articleSource = readFileSync(
+-    resolvePath(process.cwd(), "src/content/article.mdx"),
+-    "utf8",
+-  );
+-  ogVersion = createHash("sha256")
+-    .update(articleSource)
+-    .digest("hex")
+-    .slice(0, 10);
+-} catch {}
+-const ogDefaultUrl = `/thumb.auto.jpg${ogVersion ? `?v=${ogVersion}` : ""}`;
+ const articleFM = (ArticleMod as any).frontmatter ?? {};
+ const Article = (ArticleMod as any).default;
+ // Helper to strip HTML tags
+@@ -140,14 +117,8 @@
+ const published = articleFM?.published ?? undefined;
+ const template: string = (articleFM as any)?.template ?? "article";
+ const tags = articleFM?.tags ?? [];
+-// Prefer seoThumbImage from frontmatter if provided
+-const fmOg = articleFM?.seoThumbImage as string | undefined;
+-const imageAbs: string =
+-  fmOg && fmOg.startsWith("http")
+-    ? fmOg
+-    : Astro.site
+-      ? new URL(fmOg ?? ogDefaultUrl, Astro.site).toString()
+-      : (fmOg ?? ogDefaultUrl);
++// Review build: no social preview image.
++const imageAbs: string | undefined = undefined;
+ 
+ // ---- Build citation text & BibTeX from frontmatter ----
+ const rawTitle = articleFM?.title ?? "Untitled article";
+@@ -219,8 +190,6 @@
+     <meta charset="utf-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1" />
+     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+     <Seo
+       title={docTitle}
+       description={description}
+@@ -267,104 +236,7 @@
+     <script type="module" src="/scripts/color-palettes.js"></script>
+     <script is:inline src="/scripts/embed-runtime.js"></script>
+ 
+-    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+-    <script
+-      src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js"
+-    ></script>
+-    <script src="/src/scripts/mermaid-zoom.js"></script>
+-    <script>
+-      // Debug and global zoom initialization
+-
+-      function initializeZoom() {
+-        const zoomableImages = document.querySelectorAll(
+-          'img[data-zoomable="1"]',
+-        );
+-
+-        if ((window as any).mediumZoom && zoomableImages.length > 0) {
+-          zoomableImages.forEach((img, index) => {
+-            // Check if already initialized
+-            if (!img.classList.contains("medium-zoom-image")) {
+-              try {
+-                const instance = (window as any).mediumZoom(img, {
+-                  background: "rgba(0,0,0,.85)",
+-                  margin: 24,
+-                  scrollOffset: 0,
+-                });
+-              } catch (error) {
+-                console.error(
+-                  `Global script: Error initializing zoom for image ${index}:`,
+-                  error,
+-                );
+-              }
+-            } else {
+-              console.log(`Global script: Image ${index} already has zoom`);
+-            }
+-          });
+-        } else {
+-          console.log(
+-            "Global script: mediumZoom not available or no images found",
+-          );
+-        }
+-      }
+-
+-      // Try to initialize immediately
+-      if (document.readyState === "loading") {
+-        document.addEventListener("DOMContentLoaded", initializeZoom);
+-      } else {
+-        initializeZoom();
+-      }
+-
+-      // Also try after complete loading
+-      window.addEventListener("load", () => {
+-        setTimeout(initializeZoom, 100);
+-      });
+-    </script>
+-    <script>
+-      // Refresh HF Space iframes on theme change
+-      (function () {
+-        try {
+-          let reloadTimer: number | null = null;
+-          const isTargetIframe = (el) => {
+-            if (!el || el.tagName !== "IFRAME") return false;
+-            const src = el.getAttribute("src") || "";
+-            return src.includes(".hf.space");
+-          };
+-          const reloadIframes = () => {
+-            const iframes = Array.from(
+-              document.querySelectorAll("iframe"),
+-            ).filter(isTargetIframe);
+-            const theme =
+-              document.documentElement.getAttribute("data-theme") || "light";
+-            iframes.forEach((iframe) => {
+-              try {
+-                const currentSrc = iframe.getAttribute("src");
+-                if (!currentSrc) return;
+-                const url = new URL(currentSrc, window.location.href);
+-                url.searchParams.set("_theme", theme);
+-                url.searchParams.set("_ts", Date.now().toString());
+-                iframe.setAttribute("src", url.toString());
+-              } catch {}
+-            });
+-          };
+-          const scheduleReload = () => {
+-            if (reloadTimer) clearTimeout(reloadTimer);
+-            reloadTimer = window.setTimeout(reloadIframes, 120);
+-          };
+-          const observer = new MutationObserver((mutations) => {
+-            for (const m of mutations) {
+-              if (m.type === "attributes" && m.attributeName === "data-theme") {
+-                scheduleReload();
+-                break;
+-              }
+-            }
+-          });
+-          observer.observe(document.documentElement, {
+-            attributes: true,
+-            attributeFilter: ["data-theme"],
+-          });
+-        } catch {}
+-      })();
+-    </script>
++    <script is:inline src="/vendor/d3.min.js"></script>
+   </head>
+   <body>
+     <ThemeToggle />

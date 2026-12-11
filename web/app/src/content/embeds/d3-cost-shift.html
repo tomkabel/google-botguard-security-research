@@ -1,0 +1,49 @@
+<div class="d3-cost-shift"></div>
+<style>
+  .d3-cost-shift { color: var(--text-color); font-size: 12px; }
+  .d3-cost-shift .grid { display: grid; gap: 2px; grid-template-columns: minmax(96px, 1.4fr) repeat(5, minmax(0, 1fr)); }
+  .d3-cost-shift .grid > div { padding: 8px 6px; line-height: 1.25; }
+  .d3-cost-shift .colhead, .d3-cost-shift .rowhead { color: var(--muted-color); font-weight: 600; }
+  .d3-cost-shift .cell { display: flex; align-items: center; justify-content: center; text-align: center; border-radius: 3px; min-height: 40px; }
+  .d3-cost-shift .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; }
+  .d3-cost-shift .legend .item { display: inline-flex; align-items: center; gap: 6px; }
+  .d3-cost-shift .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+</style>
+<script>
+  // PLACEHOLDER hook for the cost-shift figure (paper.md section 4.2). Reads cost_shift.json, which is
+  // exported from analysis/figure_cost_shift.py by web/tools/export_embed_data.py. To be replaced by the
+  // interactive version (legend highlight, hover/focus names, keyboard); default state must equal the PDF figure.
+  Embed.mount('d3-cost-shift', async (ctx) => {
+    const { root } = ctx;
+    const data = await ctx.data();
+    const { types, attackers, costs, grid } = data;
+    ctx.describe(
+      'Five by five grid of defense types (rows) against attacker classes (columns); each cell names the cost category ' +
+      'where the attacker\'s marginal cost lands. Rows: ' + types.join('; ') + '. Columns: ' + attackers.join('; ') + '.');
+
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+    const wrap = d3.select(root).append('div').attr('class', 'grid').attr('role', 'table');
+    const legend = d3.select(root).append('div').attr('class', 'legend');
+
+    return () => {
+      const palette = ctx.colors('categorical', costs.length);
+      // WCAG relative luminance; pick the text color (black or white) with the higher contrast ratio
+      const rl = (c) => { const { r, g, b } = d3.rgb(c); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+      const ink = (c) => (1.05 / (rl(c) + 0.05) > (rl(c) + 0.05) / 0.05 ? '#fff' : '#000');
+      wrap.html('');
+      wrap.append('div');
+      attackers.forEach((a) => wrap.append('div').attr('class', 'colhead').text(a));
+      grid.forEach((row, i) => {
+        wrap.append('div').attr('class', 'rowhead').text(types[i]);
+        row.forEach((v) => {
+          wrap.append('div').attr('class', 'cell')
+            .style('background', palette[v])
+            .style('color', ink(palette[v]))
+            .text(costs[v]);
+        });
+      });
+      legend.html(costs.map((c, k) =>
+        `<span class="item"><span class="swatch" style="background:${palette[k]}"></span>${esc(c)}</span>`).join(''));
+    };
+  });
+</script>

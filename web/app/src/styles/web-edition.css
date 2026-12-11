@@ -1,0 +1,19 @@
+/* Hand-written styles of the web edition (imported by the generated _article.mdx). Template files are not edited for styling. */
+.content-grid main figure.paper-table {
+  margin: var(--block-spacing-y, 16px) 0;
+}
+.content-grid main figure.paper-table > figcaption {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted-color);
+  margin: 8px 0;
+  text-align: left;
+}
+.content-grid main figure.paper-table > figcaption::before {
+  content: none;
+}
+.web-figure-fallback {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}

@@ -1,0 +1,65 @@
+--- a/app/src/utils/extract-embeds.mjs
++++ b/app/src/utils/extract-embeds.mjs
+@@ -593,7 +593,7 @@
+ }
+ 
+ /**
+- * Parse imports and chapter usage order from article.mdx
++ * Parse imports and chapter usage order from _article.mdx
+  */
+ function parseArticleChapters(articleContent, contentDir) {
+     const chapterMap = new Map(); // Component name -> file path
+@@ -635,7 +635,7 @@
+  * This allows the same generic template (e.g. d3-line-chart.html) to appear
+  * multiple times when each instance carries a different config, while still
+  * deduplicating true duplicates (same src + same config that appear in both
+- * article.mdx and a chapter).
++ * _article.mdx and a chapter).
+  */
+ function embedKey(embed) {
+     if (embed.id) return `id:${embed.id}`;
+@@ -671,7 +671,7 @@
+     }
+ 
+     const allEmbeds = [];
+-    const articleFile = join(contentDir, 'article.mdx');
++    const articleFile = join(contentDir, '_article.mdx');
+ 
+     try {
+         // Read main article file
+@@ -680,7 +680,7 @@
+         // Extract embeds from main article first
+         const articleEmbeds = extractHtmlEmbeds(articleContent);
+         articleEmbeds.forEach(embed => {
+-            embed.sourceFile = 'content/article.mdx';
++            embed.sourceFile = 'content/_article.mdx';
+         });
+         allEmbeds.push(...articleEmbeds);
+ 
+@@ -726,7 +726,7 @@
+         }
+     } catch (error) {
+         console.error('Error processing article:', error);
+-        // Fallback to old behavior if article.mdx can't be read
++        // Fallback to old behavior if _article.mdx can't be read
+         const mdxFiles = findMdxFiles(contentDir, contentDir, [], false);
+         for (const filePath of mdxFiles) {
+             try {
+@@ -1029,7 +1029,7 @@
+     }
+ 
+     const allVisuals = [];
+-    const articleFile = join(contentDir, 'article.mdx');
++    const articleFile = join(contentDir, '_article.mdx');
+ 
+     try {
+         const articleContent = readFileSync(articleFile, 'utf-8');
+@@ -1037,7 +1037,7 @@
+         // Extract all visual elements from article IN ORDER (with all props)
+         const articleVisuals = extractAllVisualsWithPosition(articleContent);
+         articleVisuals.forEach(item => {
+-            item.sourceFile = 'content/article.mdx';
++            item.sourceFile = 'content/_article.mdx';
+         });
+         allVisuals.push(...articleVisuals);
+ 

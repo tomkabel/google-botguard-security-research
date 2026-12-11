@@ -20,3 +20,24 @@ numbers:
 artifact:
 	mkdir -p build
 	git archive --format=zip -o build/artifact.zip HEAD^{tree} analysis measurement figures ieee docs/corpus.csv paper.md Makefile
+
+# Web edition (anonymous review build, local branch only; see docs/web-edition.md). Generated from paper.md,
+# never hand-edited. No telemetry: every npm invocation runs with ASTRO_TELEMETRY_DISABLED=1.
+WEB_ENV := env ASTRO_TELEMETRY_DISABLED=1 DO_NOT_TRACK=1 PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 NODE_OPTIONS=--disable-warning=DEP0040 BROWSERSLIST_IGNORE_OLD_DATA=1
+
+.PHONY: web web-dev web-check web-convert
+web-convert:
+	python3 -I web/tools/paper_to_mdx.py
+
+web/app/node_modules/.package-lock.json: web/app/package-lock.json web/app/package.json
+	cd web/app && $(WEB_ENV) npm ci --ignore-scripts --no-audit --no-fund
+
+web: web-convert web/app/node_modules/.package-lock.json
+	cd web/app && $(WEB_ENV) npm run build
+
+web-dev: web-convert web/app/node_modules/.package-lock.json
+	cd web/app && $(WEB_ENV) npm run dev -- --host 127.0.0.1
+
+# web/tools/check_parity.py is written by a separate agent; this target only wires it in.
+web-check: web-convert
+	python3 web/tools/check_parity.py

@@ -1,0 +1,20 @@
+--- a/app/scripts/check-embed.mjs
++++ b/app/scripts/check-embed.mjs
+@@ -32,7 +32,7 @@
+ const SETTLE_MS = 700;
+ const READY_SETTLE_MS = 150;
+ // Same D3 build the article pages preload synchronously.
+-const D3_URL = 'https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js';
++const D3_URL = '/vendor/d3.min.js';
+ const LOAD_TIMEOUT_MS = 20_000;
+ // Globals an embed may legitimately rely on or create.
+ const ALLOWED_GLOBALS = new Set(['d3', 'ColorPalettes', 'tf', 'THREE', 'katex', 'SVG']);
+@@ -134,7 +134,7 @@
+         res.end(state.html);
+         return;
+       }
+-      const roots = [['/data/', DATA_DIR], ['/scripts/', PUBLIC_SCRIPTS_DIR]];
++      const roots = [['/data/', DATA_DIR], ['/scripts/', PUBLIC_SCRIPTS_DIR], ['/vendor/', join(APP_DIR, 'public/vendor')]];
+       for (const [prefix, dir] of roots) {
+         if (!url.pathname.startsWith(prefix)) continue;
+         const file = resolve(dir, decodeURIComponent(url.pathname.slice(prefix.length)));

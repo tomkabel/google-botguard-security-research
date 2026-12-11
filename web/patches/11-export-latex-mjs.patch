@@ -1,0 +1,44 @@
+--- a/app/scripts/export-latex.mjs
++++ b/app/scripts/export-latex.mjs
+@@ -119,6 +119,24 @@
+   // Remove import statements
+   content = content.replace(/^import .+?;?\s*$/gm, '');
+ 
++  // web-edition: generated MDX (web/tools/paper_to_mdx.py) writes text as JSX string expressions {"..."}
++  // and uses a few HTML elements (figure, figcaption, the reference list). Flatten them to markdown first.
++  const unq = (t) => t.replace(/\{("(?:[^"\\]|\\.)*")\}/g, (m, q) => JSON.parse(q));
++  const flat = (t) => unq(t
++    .replace(/<a href=\{("(?:[^"\\]|\\.)*")\}>([\s\S]*?)<\/a>/g, (m, u, x) => `[${unq(x)}](${JSON.parse(u)})`)
++    .replace(/<a href="([^"]*)">([\s\S]*?)<\/a>/g, (m, u, x) => `[${unq(x)}](${u})`)
++    .replace(/<em>([\s\S]*?)<\/em>/g, (m, x) => `*${unq(x)}*`)
++    .replace(/<strong>([\s\S]*?)<\/strong>/g, (m, x) => `**${flat0(x)}**`)
++    .replace(/<code>([\s\S]*?)<\/code>/g, (m, x) => `\`${unq(x)}\``));
++  const flat0 = (x) => unq(x.replace(/<a href="([^"]*)">([\s\S]*?)<\/a>/g, (m, u, y) => `[${unq(y)}](${u})`));
++  content = content.replace(/<Glossary term=\{("(?:[^"\\]|\\.)*")\} definition=\{"(?:[^"\\]|\\.)*"\} \/>/g, (m, q) => JSON.parse(q));
++  content = content.replace(/<HtmlEmbed[\s\S]*?\/>/g, '*[Interactive content not available in LaTeX]*');
++  content = content.replace(/<noscript>[\s\S]*?<\/noscript>/g, '');
++  content = content.replace(/<li id="(bib-r(\d+))">([\s\S]*?)<\/li>/g, (m, id, n, inner) => `${Number(n)}. []{#${id}} ${flat(inner)}`);
++  content = content.replace(/<h2>\{("(?:[^"\\]|\\.)*")\}<\/h2>/g, (m, q) => `## ${JSON.parse(q)}`);
++  content = content.replace(/<figcaption>([\s\S]*?)<\/figcaption>/g, (m, x) => `\n\n*${flat(x)}*\n\n`);
++  content = content.replace(/<\/?(?:figure|ol|div)\b[^>]*>/g, '');
++
+   // Remove JSX component calls like <ComponentName />
+   content = content.replace(/<[A-Z][a-zA-Z0-9]*\s*\/>/g, '');
+ 
+@@ -262,13 +280,13 @@
+   }
+ 
+   const contentDir = resolve(cwd, 'src/content');
+-  const articleFile = resolve(contentDir, 'article.mdx');
++  const articleFile = resolve(contentDir, '_article.mdx');
+ 
+-  // Check if article.mdx exists
++  // Check if _article.mdx exists
+   try {
+     await fs.access(articleFile);
+   } catch {
+-    console.error(`❌ Could not find article.mdx at ${articleFile}`);
++    console.error(`❌ Could not find _article.mdx at ${articleFile}`);
+     process.exit(1);
+   }
+ 
