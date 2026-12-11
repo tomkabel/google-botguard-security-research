@@ -27,7 +27,7 @@ Hard constraints this design respects:
 3. **The template loads third parties at runtime**: Google Fonts (`_base.css` line 1), D3 and medium-zoom from
    jsDelivr (`index.astro`, `embed-runtime.js`, `check-embed.mjs`), Plotly from cdn.plot.ly (`dataviz.astro`).
    Astro also ships anonymous CLI telemetry (verify). All must be neutralized (section 5).
-4. **The GitHub remote is public** (`git@github.com:tomkabel/google-botguard-security-research.git`,
+4. **The GitHub remote is public** (`git@github.com:<owner>/google-botguard-security-research.git`,
    `gh repo view` -> `PUBLIC`) and `README.md` names the author. `web/` must never reach that remote
    (section 2).
 5. **Local template clone has no LFS objects**: `thumb.png`, `apple-touch-icon.png`, `favicon-32.png` and the demo
@@ -332,7 +332,7 @@ file parses and holds 128 keys equal to the `refs` list. Optional later: a `refe
 ### 3.5 Where Note, Sidenote, Glossary, Wide, Accordion earn their place
 
 Rule for all five: wrapped text is a verbatim paragraph or sentence of `paper.md`, selected by a text-prefix
-anchor in `web/tools/components.yml` (not a line number); a missing anchor fails the conversion. No new prose.
+anchor in `web/tools/components.json` (not a line number); a missing anchor fails the conversion. The only authored text on the web is the accordion title and the two table_embeds titles and descriptions.
 
 **Note** (caveats the paper itself sets apart from its argument):
 - line 284, "Our equations are accounting identities (quantity × price), not predictive models..." -> `Note variant="neutral"`, no `title` (the source has none).
@@ -434,6 +434,45 @@ table cells, never recomputed.
 
 The figure at line 252 is the required one; 5.3 and 5.6 are the recommended extras.
 
+### 4.4 As built (phase 3a)
+
+Files: `embeds/d3-cost-shift.html`, `embeds/d3-tier1-token-cost.html`, `embeds/d3-pass-intervals.html`; data `cost_shift.json`,
+`tier1_token_cost.json`, `pass_intervals.json` (all written by `tools/export_embed_data.py`, which `paper_to_mdx.py` calls through `write_all()`);
+the table embeds are placed by the `table_embeds` list of `tools/components.json`, right after the table and its sidenotes (the table itself stays).
+All three mount through `Embed.mount` with the vendored D3, theme through CSS variables, `ctx.colors()`, `ctx.describe()`, a per-embed
+source footnote read from the data file, and no request outside `127.0.0.1`.
+
+| Embed | Built | Source of each value | Interaction (only reveals data already in the file) |
+|---|---|---|---|
+| `d3-cost-shift` | yes (required) | `analysis/figure_cost_shift.py` constants, imported; `source` map in the JSON | Legend buttons highlight one cost category (toggle); hover/focus names row, column, category; arrow keys move between cells. Below 560 px the grid becomes five labeled lists (every cell fully labeled, so only the legend is interactive). Default state equals the PDF |
+| `d3-tier1-token-cost` | yes | printed rows of Table 5.3 in `paper.md` (line per point in `source`) | Hover or arrow keys read one rate limit: tooltip prints the table's own strings. Dashed one-cent line, source says it is the text's phrase, not a cell |
+| `d3-pass-intervals` | yes | printed rows of Table 5.6 in `paper.md` (line per row in `source`) | Hover or up/down keys read one agent: tooltip prints every printed cell of the row |
+
+Why the paper.md rows are the canonical source (checked, not assumed): `make numbers` runs `analysis/cost_model.py`, which asserts that its Table 5.3
+(from `params.json`) appears verbatim in `paper.md` section 5, and `measurement/analyze.py --check-paper`, which regenerates every Table 5.6 row
+from `measurement/results/summary.json` and the raw logs and asserts it appears verbatim. Parsing the printed rows therefore inherits both gates and
+recomputes nothing. The exporter fails when a table moves, a cell does not parse, or a printed interval does not contain passes/runs (a consistency
+assertion only; the ratio is a dot position and is never printed).
+
+Per-table justification:
+
+- **Table 5.3: built.** 12 values spanning four orders of magnitude, tied to the rate limit by division; on two log axes the three scenarios are three
+  parallel descents and the position of each against the one-cent line is readable at once, which a column of `$0.0004` to `$15.60` cannot show.
+  The embed supplements the table (which stays, with exact values). Reading it also exposes something the table hides in plain sight: at R = 100 only the
+  low owned-device line is under one cent (the high line is $0.025), and the rented Mac line stays above one cent even at R = 1000 ($0.016), while the text
+  after the table says "At `R` ≥ 100 it drops below one cent" for the farmed token generally. The embed prints only table values, so it does not contradict the table;
+  the sentence in `paper.md` should be checked by the authors (not changed here).
+- **Table 5.6: built.** The claim is about interval overlap (VLM 82 to 97 % against scripted 13 to 47 %), and intervals are read by position, not
+  as strings; the plot also makes the kimi-k3 row's width (6 runs, 61 to 100 %) visible. Dot position is passes/runs; the bar is the printed whole-percent Wilson
+  interval. Circle versus diamond (not only color) separates scripted rows from LLM or VLM agent rows; that grouping is read from the printed agent name
+  (`family` in the JSON, documented in its `fields`), nothing measured.
+- **Table 5.2 (hybrid sensitivity): not built.** Values span only 0.01 to 0.60 and the table is a two-way grid of 20 cells that a reader scans fine; a chart adds a second encoding without a new reading.
+- **Table 5.7: not built.** Two percentage columns; no claim that a plot proves faster than the rows.
+
+Deviations: the table embeds are not `wide`; an embed's automatic "Figure N" prefix (section 1.3) numbers them Figure 2 and Figure 3 on the web, with no counterpart in the PDF
+(their `desc` opens with "Plots the values of Table 5.x above"). `components.json` titles and descs for these two are new short strings (labels, no data); the only authored text
+is those, plus the accordion title; wrapped passages stay verbatim. `d3-cost-shift` titles come from the paper caption as before.
+
 ## 5. Telemetry, anonymity and HF audit
 
 Everything below is in files that `sync:template` overwrites, except where marked "protected". Implement as
@@ -469,7 +508,7 @@ no `published`, `showPdf: false`. A repo-level caution (not a web-edition item):
 and the public remote already name the author; fix that before anything from `web/` is ever shared.
 
 Verification, all on the built `dist/` and the source tree: no match for
-`huggingface|hf\.space|hf\.co|tfrere|Thibaud|Frere|jsdelivr|googleapis|gstatic|plot\.ly|unpkg|cdnjs|tomkabel|Abel`;
+`huggingface|hf\.space|hf\.co|tfrere|Thibaud|Frere|jsdelivr|googleapis|gstatic|plot\.ly|unpkg|cdnjs` plus the author's handle and surname (taken from `README.md` lines 3 and 5 and the local git user at check time; not written in this file);
 loaded resources (`script src`, `link href`, `@import`, `img src`, `fetch`) all same-origin; Playwright
 `page.on('request')` shows only `127.0.0.1`. Plain `<a href="https://doi.org/...">` links in the reference list
 are outbound hyperlinks, not loads, and are allowed.
@@ -569,7 +608,9 @@ web/
     src/content/chapters/**         GENERATED, gitignored (14 chapter files)
     src/content/bibliography.bib    GENERATED, gitignored
     src/content/assets/data/cost_shift.json   GENERATED, gitignored (served at /data/)
-    src/content/embeds/d3-cost-shift.html     hand-written, committed (placeholder hook, see 10.3)
+    src/content/embeds/d3-cost-shift.html     hand-written, committed (finished embed, see 4.4);
+    src/content/embeds/d3-tier1-token-cost.html, d3-pass-intervals.html   hand-written, committed (4.4);
+    src/content/assets/data/tier1_token_cost.json, pass_intervals.json    GENERATED, gitignored
     src/styles/web-edition.css      hand-written, committed
     public/assets/figures/          GENERATED copy of figures/cost_shift.svg, gitignored
     public/vendor/d3.min.js         copied from node_modules by tools/vendor_d3.mjs, gitignored
@@ -587,7 +628,7 @@ Committed: `web/` sources above, `Makefile`, this file. The root `.gitignore` is
 ```sh
 make web        # python3 -I web/tools/paper_to_mdx.py ; npm ci --ignore-scripts when the lockfile is newer ; npm run build
 make web-dev    # same preparation, then astro dev on 127.0.0.1:4321
-make web-check  # converter, then python3 web/tools/check_parity.py (written by a separate agent; the target only wires it)
+make web-check  # python3 web/tools/check_parity.py against the existing generated content (no regeneration; fails if absent: run make web first)
 python3 -I web/tools/paper_to_mdx.py      # converter alone (also what `npm run convert` runs from web/app)
 ```
 
@@ -640,15 +681,14 @@ Components as built: 4 Note (line 117 and 477 `info`, 284 and 286 `neutral`), 3 
 7 Wide tables (2.5, 3.2, 4.1, 4.2, 5.2, 5.4, 5.5 by the rule 3.5 gives), 7 of the 11 Glossary entries applied (first occurrence per chapter: APB in 4 chapters, Environmental Forgery in 4,
 Operator Synthesis in 8, OpSyn, input synthesis, GL and Attester in 1 each; EF, PPI, Issuer and Origin have no occurrence outside their defining
 paragraph or table caption). The figure slot is `<HtmlEmbed src="d3-cost-shift.html" wide data="cost_shift.json" ...>` plus a `<noscript>` image of the static SVG.
-`app/src/content/embeds/d3-cost-shift.html` is a working placeholder (25 labeled cells from `cost_shift.json`, legend, `ctx.describe`, passes
-`check:embed`) for the embed agent to replace. `export_embed_data.py` imports the constants from `analysis/figure_cost_shift.py` and fingerprints
+`app/src/content/embeds/d3-cost-shift.html` is the finished embed (section 4.4). `export_embed_data.py` imports the constants from `analysis/figure_cost_shift.py` and fingerprints
 `analysis/params.json` in `inputs`; no value comes from `params.json` (section 0, item 1).
 
 ### 10.4 Anonymity and third-party audit result
 
-Built `dist/` and the source tree match none of `huggingface|hf\.space|hf\.co|tfrere|Thibaud|Frere|jsdelivr|googleapis|gstatic|plot\.ly|unpkg|cdnjs|tomkabel|Abel`
+Built `dist/` and the source tree match none of `huggingface|hf\.space|hf\.co|tfrere|Thibaud|Frere|jsdelivr|googleapis|gstatic|plot\.ly|unpkg|cdnjs`, nor the author's handle or surname
 (case-sensitive grep over `web/` minus `node_modules`) with one exception: `web/patches/*.patch` quote, in their removed (`-`) lines, the template text they delete
-(template handle, HF and CDN URLs). A source-tree gate must skip `web/patches/`; `tomkabel` and `Abel` appear nowhere under `web/`, patches included. A headless Chromium load of the preview made 7 requests, all to `127.0.0.1`, with no console
+(template handle, HF and CDN URLs). A source-tree gate must skip `web/patches/`; the author's handle and surname appear nowhere under `web/` outside `web/patches/`. A headless Chromium load of the preview made 7 requests, all to `127.0.0.1`, with no console
 errors. The page carries `<meta name="robots" content="noindex,nofollow">`, no canonical or `og:url` (there is no `site`), no OG image, no JSON-LD publisher,
 `robots.txt` is `Disallow: /`. Fonts: Google Fonts removed, system font stack (no self-hosted face).
 
@@ -690,7 +730,7 @@ the playwright pin, the `vendor`/`convert` scripts). Patched files: `_base.css`,
 1. `_article.mdx`, not `article.mdx`. Astro's content-collection scan warns `article.mdx must live in a content/... collection subdirectory` for any
    `.md(x)` at the root of `src/content`; only an underscore-prefixed path is exempt. The converter writes `_article.mdx`; patches 02, 11, 12 follow.
 2. `cost_shift.json` (not `cost-shift.json`) in `assets/data`, and the SVG at `/assets/figures/cost_shift.svg` (not `/figures/`): the names the phase 2 brief gave.
-3. `components.json` instead of `components.yml` (stdlib has no YAML parser).
+3. `components.json` instead of `components.json` (stdlib has no YAML parser).
 4. The line 477 Note has no `title="Limits"`: the paragraph keeps its own bold lead-in, so a title would print the word twice.
 5. Removed beyond the doc: `remarkUnwrapCitationLinks` and its plugin (inert for `[@key]` we never emit, but it `console.log`s every link, hundreds of lines into the build log);
    `pagedjs` (only the book export used it; its chain `@babel/polyfill` and `core-js@2` caused npm deprecation warnings); the `prebuild` `generate-article-anatomy` step

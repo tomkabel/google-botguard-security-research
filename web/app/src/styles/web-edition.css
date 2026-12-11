@@ -1,6 +1,29 @@
 /* Hand-written styles of the web edition (imported by the generated _article.mdx). Template files are not edited for styling. */
+/* Narrow screens: wide tables scroll inside their .table-scroll wrapper (template runtime), and no inline term or
+   code span may force the page wider than the viewport. */
+.content-grid main {
+  min-width: 0;
+}
 .content-grid main figure.paper-table {
   margin: var(--block-spacing-y, 16px) 0;
+}
+.content-grid main .glossary-term {
+  white-space: normal;
+}
+.content-grid main p code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* Range-interior citation links (sr-only in the printed text) show their focus ring when reached by keyboard. */
+.content-grid main a.sr-only:focus-visible {
+  position: static;
+  width: auto;
+  height: auto;
+  clip: auto;
+  overflow: visible;
+  white-space: normal;
+  outline: 2px solid var(--link-color, currentColor);
+  outline-offset: 2px;
 }
 .content-grid main figure.paper-table > figcaption {
   font-size: 14px;
@@ -11,6 +34,12 @@
 }
 .content-grid main figure.paper-table > figcaption::before {
   content: none;
+}
+/* The template sets white-space: nowrap on table cells, so the paper's wide tables ran past the article column and
+   their text was cut off at the scroll edge with no visible cue. Cells wrap instead; .table-scroll stays as the fallback. */
+.content-grid main figure.paper-table th,
+.content-grid main figure.paper-table td {
+  white-space: normal;
 }
 .web-figure-fallback {
   display: block;

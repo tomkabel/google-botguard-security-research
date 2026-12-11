@@ -1,49 +1,228 @@
 <div class="d3-cost-shift"></div>
 <style>
-  .d3-cost-shift { color: var(--text-color); font-size: 12px; }
-  .d3-cost-shift .grid { display: grid; gap: 2px; grid-template-columns: minmax(96px, 1.4fr) repeat(5, minmax(0, 1fr)); }
-  .d3-cost-shift .grid > div { padding: 8px 6px; line-height: 1.25; }
-  .d3-cost-shift .colhead, .d3-cost-shift .rowhead { color: var(--muted-color); font-weight: 600; }
-  .d3-cost-shift .cell { display: flex; align-items: center; justify-content: center; text-align: center; border-radius: 3px; min-height: 40px; }
-  .d3-cost-shift .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; }
-  .d3-cost-shift .legend .item { display: inline-flex; align-items: center; gap: 6px; }
-  .d3-cost-shift .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+  .d3-cost-shift { position: relative; color: var(--text-color); font-size: 12px; line-height: 1.3; }
+  .d3-cost-shift .cs-axis { margin: 0 0 6px; color: var(--muted-color); font-size: 11px; }
+  .d3-cost-shift .cs-grid { width: 100%; border-collapse: separate; border-spacing: 2px; table-layout: fixed; margin: 0; }
+  .d3-cost-shift .cs-grid th, .d3-cost-shift .cs-grid td { border: 0; background: none; }
+  .d3-cost-shift .cs-grid th { padding: 0; }
+  .d3-cost-shift .cs-grid thead th { white-space: normal; text-transform: none; letter-spacing: normal; padding: 4px 4px 6px; color: var(--muted-color); font-weight: 600; text-align: center; vertical-align: bottom; }
+  .d3-cost-shift .cs-grid tbody th { width: 26%; padding: 0 10px 0 0; color: var(--muted-color); font-weight: 600; text-align: left; vertical-align: middle; white-space: normal; overflow-wrap: anywhere; text-transform: none; letter-spacing: normal; }
+  .d3-cost-shift .cs-grid thead th:first-child { width: 26%; }
+  .d3-cost-shift .cs-grid .is-on { color: var(--text-color); }
+  .d3-cost-shift .cell {
+    text-align: center; vertical-align: middle; height: 44px; padding: 4px 6px; border-radius: 3px; box-sizing: border-box;
+    font-weight: 500; transition: opacity 0.15s ease; cursor: default;
+  }
+  .d3-cost-shift .cs-groups .cell { display: flex; align-items: center; justify-content: center; min-height: 32px; height: auto; padding: 3px 6px; }
+  .d3-cost-shift .cell:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
+  .d3-cost-shift .cell.is-hover { box-shadow: 0 0 0 2px var(--text-color) inset; }
+  .d3-cost-shift.has-sel .cell.dim { opacity: 0.22; }
+  .d3-cost-shift .cs-groups { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .d3-cost-shift .cs-groups h4 { margin: 0 0 4px; font-size: 12px; font-weight: 600; color: var(--text-color); text-transform: none; letter-spacing: normal; }
+  .d3-cost-shift .cs-groups ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .d3-cost-shift .cs-groups ul > li { display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 1fr); gap: 8px; align-items: center; }
+  .d3-cost-shift .cs-groups .attacker { color: var(--muted-color); }
+  .d3-cost-shift .cs-legend { margin-top: 12px; }
+  .d3-cost-shift .cs-legend-title { margin: 0 0 6px; color: var(--muted-color); font-size: 11px; }
+  .d3-cost-shift .cs-legend-items { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+  .d3-cost-shift .cs-legend button {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; min-height: 28px;
+    border: 1px solid var(--border-color); border-radius: 999px; background: transparent; color: var(--text-color);
+    font: inherit; cursor: pointer;
+  }
+  .d3-cost-shift .cs-legend button:hover { background: var(--surface-bg); }
+  .d3-cost-shift .cs-legend button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+  .d3-cost-shift .cs-legend button[aria-pressed="true"] { border-color: var(--text-color); box-shadow: 0 0 0 1px var(--text-color) inset; font-weight: 600; }
+  .d3-cost-shift .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; flex: none; }
+  .d3-cost-shift .cs-source { margin: 12px 0 0; color: var(--muted-color); font-size: 11px; line-height: 1.4; }
+  .d3-cost-shift .cs-source code { font-size: 11px; }
+  .d3-cost-shift .d3-tooltip {
+    position: absolute; top: 0; left: 0; pointer-events: none; opacity: 0; z-index: 2;
+    padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-color);
+    background: var(--surface-bg); color: var(--text-color); box-shadow: 0 4px 24px rgba(0, 0, 0, 0.18);
+    line-height: 1.4; max-width: 260px; transition: opacity 0.12s ease;
+  }
+  .d3-cost-shift .d3-tooltip .swatch { margin-right: 6px; }
+  @media (prefers-reduced-motion: reduce) {
+    .d3-cost-shift .cell, .d3-cost-shift .d3-tooltip { transition: none; }
+  }
 </style>
 <script>
-  // PLACEHOLDER hook for the cost-shift figure (paper.md section 4.2). Reads cost_shift.json, which is
-  // exported from analysis/figure_cost_shift.py by web/tools/export_embed_data.py. To be replaced by the
-  // interactive version (legend highlight, hover/focus names, keyboard); default state must equal the PDF figure.
+  // Cost-shift figure (paper.md section 3 figure, Generated by analysis/figure_cost_shift.py).
+  // Same encoding as the static figure: row = defense type, column = attacker class, cell color AND text label =
+  // the cost category where the attacker's marginal cost lands. Data is cost_shift.json, exported by
+  // web/tools/export_embed_data.py from the constants of analysis/figure_cost_shift.py. Interaction only reveals
+  // values already in that file: hover or focus names a cell's row, column and category; the legend highlights a
+  // category. The default state (nothing selected) equals the PDF figure.
   Embed.mount('d3-cost-shift', async (ctx) => {
     const { root } = ctx;
     const data = await ctx.data();
+    for (const k of ['types', 'attackers', 'costs', 'grid']) {
+      if (!Array.isArray(data[k])) throw new Error('Expected "' + k + '" in ' + ctx.files[0]);
+    }
     const { types, attackers, costs, grid } = data;
+    const uid = Math.random().toString(36).slice(2, 8);
+    const NARROW = 560;
+
+    // Rows whose cells all fall in one category, named in the description (read from the data, not typed).
+    const uniform = grid.map((row, i) => ({ i, v: row[0], all: row.every((v) => v === row[0]) })).filter((r) => r.all);
+    const uniformText = uniform.length
+      ? ' In ' + uniform.map((r) => types[r.i]).join('; ') + ' every attacker class lands in ' +
+        [...new Set(uniform.map((r) => costs[r.v]))].join(' or ') + '.'
+      : '';
     ctx.describe(
-      'Five by five grid of defense types (rows) against attacker classes (columns); each cell names the cost category ' +
-      'where the attacker\'s marginal cost lands. Rows: ' + types.join('; ') + '. Columns: ' + attackers.join('; ') + '.');
+      'Grid of defense types (rows) against attacker classes (columns); each cell names the category where the ' +
+      'attacker\'s marginal cost lands, shown as a color and a text label. Rows: ' + types.join('; ') +
+      '. Columns: ' + attackers.join('; ') + '. Categories: ' + costs.join('; ') + '.' + uniformText);
 
-    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-    const wrap = d3.select(root).append('div').attr('class', 'grid').attr('role', 'table');
-    const legend = d3.select(root).append('div').attr('class', 'legend');
+    const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+    // WCAG relative luminance; pick the text color (black or white) with the higher contrast ratio.
+    const rl = (c) => {
+      const { r, g, b } = d3.rgb(c);
+      const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    };
+    const ink = (c) => (1.05 / (rl(c) + 0.05) > (rl(c) + 0.05) / 0.05 ? '#fff' : '#000');
 
-    return () => {
-      const palette = ctx.colors('categorical', costs.length);
-      // WCAG relative luminance; pick the text color (black or white) with the higher contrast ratio
-      const rl = (c) => { const { r, g, b } = d3.rgb(c); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
-      const ink = (c) => (1.05 / (rl(c) + 0.05) > (rl(c) + 0.05) / 0.05 ? '#fff' : '#000');
-      wrap.html('');
-      wrap.append('div');
-      attackers.forEach((a) => wrap.append('div').attr('class', 'colhead').text(a));
-      grid.forEach((row, i) => {
-        wrap.append('div').attr('class', 'rowhead').text(types[i]);
-        row.forEach((v) => {
-          wrap.append('div').attr('class', 'cell')
-            .style('background', palette[v])
-            .style('color', ink(palette[v]))
-            .text(costs[v]);
+    let sel = null;      // selected cost category index, or null
+    let layout = null;   // 'grid' | 'list'
+    let focus = [0, 0];  // roving tabindex position in the grid layout
+
+    const axis = d3.select(root).append('p').attr('class', 'cs-axis');
+    const body = d3.select(root).append('div').attr('class', 'cs-body');
+    const legend = d3.select(root).append('div').attr('class', 'cs-legend');
+    legend.append('p').attr('class', 'cs-legend-title').attr('id', 'cs-lt-' + uid)
+      .text('Select a cost category to highlight its cells.');
+    const legendItems = legend.append('div').attr('class', 'cs-legend-items')
+      .attr('role', 'group').attr('aria-labelledby', 'cs-lt-' + uid);
+    const source = d3.select(root).append('p').attr('class', 'cs-source');
+    const tip = d3.select(root).append('div').attr('class', 'd3-tooltip').attr('aria-hidden', 'true');
+
+    // Provenance, taken from the data file's own source map and note.
+    const files = [...new Set(Object.values(data.source || {}).map((s) => String(s).split(':')[0]))];
+    source.html(
+      'Source: <code>' + escapeHtml(ctx.files[0].split('/').pop()) + '</code>, exported from ' +
+      files.map((f) => '<code>' + escapeHtml(f) + '</code>').join(', ') +
+      ' (constants <code>TYPES</code>, <code>ATTACKERS</code>, <code>COSTS</code>, <code>GRID</code>). ' +
+      escapeHtml(data.note || ''));
+
+    const label = (i, j) => `${types[i]}, ${attackers[j]}: ${costs[grid[i][j]]}`;
+
+    function build() {
+      body.html('');
+      if (layout === 'grid') {
+        axis.text('Attacker class (columns) by defense type (rows)').style('display', null);
+        const table = body.append('table').attr('class', 'cs-grid')
+          .attr('aria-label', 'Where the attacker\'s marginal cost lands, by defense type and attacker class');
+        const head = table.append('thead').append('tr');
+        head.append('td');
+        head.selectAll('th').data(attackers).join('th').attr('scope', 'col').attr('class', 'colhead').text((d) => d);
+        const rows = table.append('tbody').selectAll('tr').data(grid).join('tr');
+        rows.append('th').attr('scope', 'row').attr('class', 'rowhead').text((d, i) => types[i]);
+        rows.selectAll('td').data((row, i) => row.map((v, j) => ({ i, j, v }))).join('td')
+          .attr('class', 'cell')
+          .attr('data-i', (d) => d.i).attr('data-j', (d) => d.j)
+          .attr('tabindex', (d) => (d.i === focus[0] && d.j === focus[1] ? 0 : -1))
+          .attr('aria-label', (d) => label(d.i, d.j))
+          .text((d) => costs[d.v]);
+      } else {
+        axis.style('display', 'none');
+        const groups = body.append('ul').attr('class', 'cs-groups').selectAll('li').data(grid).join('li');
+        groups.append('h4').text((d, i) => types[i]);
+        groups.append('ul').selectAll('li').data((row, i) => row.map((v, j) => ({ i, j, v }))).join('li')
+          .each(function (d) {
+            const li = d3.select(this);
+            li.append('span').attr('class', 'attacker').text(attackers[d.j]);
+            li.append('span').attr('class', 'cell').attr('data-i', d.i).attr('data-j', d.j)
+              .text(costs[d.v]);
+          });
+      }
+    }
+
+    function clearHover() {
+      tip.style('opacity', 0);
+      body.selectAll('.is-hover').classed('is-hover', false);
+      body.selectAll('.is-on').classed('is-on', false);
+    }
+    function showHover(cell, showTip) {
+      const i = +cell.getAttribute('data-i'); const j = +cell.getAttribute('data-j');
+      clearHover();
+      d3.select(cell).classed('is-hover', true);
+      body.selectAll('.rowhead').filter((d, k) => k === i).classed('is-on', true);
+      body.selectAll('.colhead').filter((d, k) => k === j).classed('is-on', true);
+      if (!showTip) return;
+      tip.html(
+        `<div><b>${escapeHtml(types[i])}</b></div><div>${escapeHtml(attackers[j])}</div>` +
+        `<div><span class="swatch" style="background:${cell.style.background}"></span>${escapeHtml(costs[grid[i][j]])}</div>`);
+      const rb = root.getBoundingClientRect(); const cb = cell.getBoundingClientRect();
+      const w = tip.node().offsetWidth; const h = tip.node().offsetHeight;
+      const left = Math.max(0, Math.min(cb.left - rb.left + cb.width / 2 - w / 2, root.clientWidth - w));
+      let top = cb.top - rb.top - h - 6;
+      if (top < 0) top = cb.bottom - rb.top + 6;
+      tip.style('transform', `translate(${left}px, ${top}px)`).style('opacity', 1);
+    }
+
+    function paint(palette) {
+      body.selectAll('.cell')
+        .style('background', function () { return palette[grid[+this.dataset.i][+this.dataset.j]]; })
+        .style('color', function () { return ink(palette[grid[+this.dataset.i][+this.dataset.j]]); })
+        .classed('dim', function () { return sel !== null && grid[+this.dataset.i][+this.dataset.j] !== sel; });
+      root.classList.toggle('has-sel', sel !== null);
+      legendItems.selectAll('button').data(costs).join((enter) => {
+        const b = enter.append('button').attr('type', 'button');
+        b.append('span').attr('class', 'swatch');
+        b.append('span').attr('class', 'name');
+        return b;
+      })
+        .attr('aria-pressed', (d, k) => String(sel === k))
+        .on('click', (event, d) => {
+          sel = sel === costs.indexOf(d) ? null : costs.indexOf(d);
+          ctx.rerender();
+        })
+        .each(function (d, k) {
+          d3.select(this).select('.swatch').style('background', palette[k]);
+          d3.select(this).select('.name').text(d);
         });
-      });
-      legend.html(costs.map((c, k) =>
-        `<span class="item"><span class="swatch" style="background:${palette[k]}"></span>${esc(c)}</span>`).join(''));
+    }
+
+    // Pointer, focus and keyboard on the grid cells (event delegation survives re-builds).
+    const cellOf = (e) => (e.target.closest ? e.target.closest('.cell') : null);
+    root.addEventListener('pointerover', (e) => {
+      const c = cellOf(e);
+      if (c && layout === 'grid' && e.pointerType !== 'touch') showHover(c, true);
+    }, { signal: ctx.signal });
+    root.addEventListener('pointerleave', clearHover, { signal: ctx.signal });
+    root.addEventListener('focusin', (e) => {
+      const c = cellOf(e);
+      if (c && layout === 'grid') { focus = [+c.dataset.i, +c.dataset.j]; showHover(c, true); }
+    }, { signal: ctx.signal });
+    root.addEventListener('focusout', (e) => {
+      if (!root.contains(e.relatedTarget) || !cellOf({ target: e.relatedTarget })) clearHover();
+    }, { signal: ctx.signal });
+    root.addEventListener('keydown', (e) => {
+      const c = cellOf(e);
+      if (!c || layout !== 'grid') return;
+      let [i, j] = [+c.dataset.i, +c.dataset.j];
+      const R = types.length; const C = attackers.length;
+      if (e.key === 'ArrowRight') j = Math.min(C - 1, j + 1);
+      else if (e.key === 'ArrowLeft') j = Math.max(0, j - 1);
+      else if (e.key === 'ArrowDown') i = Math.min(R - 1, i + 1);
+      else if (e.key === 'ArrowUp') i = Math.max(0, i - 1);
+      else if (e.key === 'Home') j = 0;
+      else if (e.key === 'End') j = C - 1;
+      else if (e.key === 'Escape') { clearHover(); return; }
+      else return;
+      e.preventDefault();
+      body.selectAll('.cell').attr('tabindex', -1);
+      const next = body.select(`.cell[data-i="${i}"][data-j="${j}"]`);
+      next.attr('tabindex', 0);
+      next.node().focus();
+    }, { signal: ctx.signal });
+
+    return ({ width }) => {
+      const next = width < NARROW ? 'list' : 'grid';
+      if (next !== layout) { layout = next; build(); }
+      paint(ctx.colors('categorical', costs.length));
     };
   });
 </script>

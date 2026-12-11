@@ -1,6 +1,11 @@
 --- a/app/scripts/check-embed.mjs
 +++ b/app/scripts/check-embed.mjs
-@@ -32,7 +32,7 @@
+@@ -28,11 +28,12 @@
+ const APP_DIR = resolve(fileURLToPath(import.meta.url), '../..');
+ const EMBEDS_DIR = join(APP_DIR, 'src/content/embeds');
+ const DATA_DIR = join(APP_DIR, 'src/content/assets/data');
++const CHAPTERS_DIR = join(APP_DIR, 'src/content/chapters');
+ const PUBLIC_SCRIPTS_DIR = join(APP_DIR, 'public/scripts');
  const SETTLE_MS = 700;
  const READY_SETTLE_MS = 150;
  // Same D3 build the article pages preload synchronously.
@@ -9,7 +14,36 @@
  const LOAD_TIMEOUT_MS = 20_000;
  // Globals an embed may legitimately rely on or create.
  const ALLOWED_GLOBALS = new Set(['d3', 'ColorPalettes', 'tf', 'THREE', 'katex', 'SVG']);
-@@ -134,7 +134,7 @@
+@@ -78,6 +79,28 @@
+   return out.sort();
+ }
+ 
++// The `data` each embed is given on the page: the HtmlEmbed props in the generated chapters (src and data are
++// string props, e.g. <HtmlEmbed src={"d3-x.html"} data={"x.json"} />). Keyed by the path relative to embeds/.
++async function declaredData() {
++  const out = new Map();
++  const walk = async (dir) => {
++    for (const entry of await readdir(dir, { withFileTypes: true })) {
++      const p = join(dir, entry.name);
++      if (entry.isDirectory()) await walk(p);
++      else if (entry.name.endsWith('.mdx')) {
++        const text = await readFile(p, 'utf8');
++        for (const tag of text.match(/<HtmlEmbed\b[\s\S]*?\/>/g) || []) {
++          const src = (tag.match(/\bsrc=\{"([^"]+)"\}/) || [])[1];
++          const data = (tag.match(/\bdata=\{"([^"]+)"\}/) || [])[1];
++          if (src && data) out.set(src, data);
++        }
++      }
++    }
++  };
++  if (existsSync(CHAPTERS_DIR)) await walk(CHAPTERS_DIR);
++  return out;
++}
++
+ async function resolveEmbed(name) {
+   const direct = resolve(process.cwd(), name);
+   if (existsSync(direct) && (await stat(direct)).isFile()) return direct;
+@@ -134,7 +157,7 @@
          res.end(state.html);
          return;
        }
@@ -18,3 +52,25 @@
        for (const [prefix, dir] of roots) {
          if (!url.pathname.startsWith(prefix)) continue;
          const file = resolve(dir, decodeURIComponent(url.pathname.slice(prefix.length)));
+@@ -334,10 +357,12 @@
+   const runs = [];
+   for (const theme of ['light', 'dark']) for (const width of opts.widths) runs.push({ theme, width });
+   const toggleWidth = Math.max(...opts.widths);
++  // --data wins; otherwise the data file the generated page passes to this embed (--all checks every embed)
++  const data = opts.data ?? opts.declared.get(relative(EMBEDS_DIR, file)) ?? null;
+ 
+   for (const { theme, width } of runs) {
+     const tag = `${theme}@${width}`;
+-    state.html = harnessHtml({ fragment, theme, width, data: opts.data, config: opts.config, frameless: opts.frameless, banner, runtimeCss });
++    state.html = harnessHtml({ fragment, theme, width, data, config: opts.config, frameless: opts.frameless, banner, runtimeCss });
+     const context = await browser.newContext({ viewport: { width: width + 32, height: 900 }, deviceScaleFactor: 2 });
+     const page = await context.newPage();
+     const runtimeErrors = [];
+@@ -423,6 +448,7 @@
+     process.exit(opts.help ? 0 : 1);
+   }
+   const files = opts.all ? await listEmbeds(EMBEDS_DIR) : await Promise.all(opts.files.map(resolveEmbed));
++  opts.declared = await declaredData();
+   const runtimeCss = await loadRuntimeCss();
+   const state = { html: '' };
+   const server = await startServer(state);

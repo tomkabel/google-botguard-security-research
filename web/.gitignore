@@ -3,6 +3,8 @@ app/src/content/_article.mdx
 app/src/content/bibliography.bib
 app/src/content/chapters/
 app/src/content/assets/data/cost_shift.json
+app/src/content/assets/data/pass_intervals.json
+app/src/content/assets/data/tier1_token_cost.json
 app/public/assets/figures/
 # Vendored from node_modules by tools/vendor_d3.mjs
 app/public/vendor/

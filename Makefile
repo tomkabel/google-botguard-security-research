@@ -38,6 +38,8 @@ web: web-convert web/app/node_modules/.package-lock.json
 web-dev: web-convert web/app/node_modules/.package-lock.json
 	cd web/app && $(WEB_ENV) npm run dev -- --host 127.0.0.1
 
-# web/tools/check_parity.py is written by a separate agent; this target only wires it in.
-web-check: web-convert
-	python3 web/tools/check_parity.py
+# Compare the EXISTING generated web content with paper.md (citations, headings, numbers). Does not regenerate:
+# `make web` is what regenerates. Fails if the generated content is absent.
+web-check:
+	@test -f web/app/src/content/_article.mdx -a -f web/app/src/content/bibliography.bib -a -d web/app/src/content/chapters || { echo "web-check: generated web content is absent; run make web first"; exit 1; }
+	python3 -I web/tools/check_parity.py

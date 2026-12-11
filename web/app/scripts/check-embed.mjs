@@ -28,6 +28,7 @@ import { fileURLToPath } from 'url';
 const APP_DIR = resolve(fileURLToPath(import.meta.url), '../..');
 const EMBEDS_DIR = join(APP_DIR, 'src/content/embeds');
 const DATA_DIR = join(APP_DIR, 'src/content/assets/data');
+const CHAPTERS_DIR = join(APP_DIR, 'src/content/chapters');
 const PUBLIC_SCRIPTS_DIR = join(APP_DIR, 'public/scripts');
 const SETTLE_MS = 700;
 const READY_SETTLE_MS = 150;
@@ -76,6 +77,28 @@ async function listEmbeds(dir) {
     else if (entry.name.endsWith('.html')) out.push(p);
   }
   return out.sort();
+}
+
+// The `data` each embed is given on the page: the HtmlEmbed props in the generated chapters (src and data are
+// string props, e.g. <HtmlEmbed src={"d3-x.html"} data={"x.json"} />). Keyed by the path relative to embeds/.
+async function declaredData() {
+  const out = new Map();
+  const walk = async (dir) => {
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const p = join(dir, entry.name);
+      if (entry.isDirectory()) await walk(p);
+      else if (entry.name.endsWith('.mdx')) {
+        const text = await readFile(p, 'utf8');
+        for (const tag of text.match(/<HtmlEmbed\b[\s\S]*?\/>/g) || []) {
+          const src = (tag.match(/\bsrc=\{"([^"]+)"\}/) || [])[1];
+          const data = (tag.match(/\bdata=\{"([^"]+)"\}/) || [])[1];
+          if (src && data) out.set(src, data);
+        }
+      }
+    }
+  };
+  if (existsSync(CHAPTERS_DIR)) await walk(CHAPTERS_DIR);
+  return out;
 }
 
 async function resolveEmbed(name) {
@@ -334,10 +357,12 @@ async function checkOne(browser, server, state, file, opts, runtimeCss) {
   const runs = [];
   for (const theme of ['light', 'dark']) for (const width of opts.widths) runs.push({ theme, width });
   const toggleWidth = Math.max(...opts.widths);
+  // --data wins; otherwise the data file the generated page passes to this embed (--all checks every embed)
+  const data = opts.data ?? opts.declared.get(relative(EMBEDS_DIR, file)) ?? null;
 
   for (const { theme, width } of runs) {
     const tag = `${theme}@${width}`;
-    state.html = harnessHtml({ fragment, theme, width, data: opts.data, config: opts.config, frameless: opts.frameless, banner, runtimeCss });
+    state.html = harnessHtml({ fragment, theme, width, data, config: opts.config, frameless: opts.frameless, banner, runtimeCss });
     const context = await browser.newContext({ viewport: { width: width + 32, height: 900 }, deviceScaleFactor: 2 });
     const page = await context.newPage();
     const runtimeErrors = [];
@@ -423,6 +448,7 @@ async function main() {
     process.exit(opts.help ? 0 : 1);
   }
   const files = opts.all ? await listEmbeds(EMBEDS_DIR) : await Promise.all(opts.files.map(resolveEmbed));
+  opts.declared = await declaredData();
   const runtimeCss = await loadRuntimeCss();
   const state = { html: '' };
   const server = await startServer(state);

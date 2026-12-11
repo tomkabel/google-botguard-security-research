@@ -1,5 +1,5 @@
 {
-  "_note": "Selects which verbatim passages of paper.md the converter wraps in template components. Every anchor is a text prefix of a paper.md block (not a line number); a missing anchor or regex fails the conversion. No new prose: wrapped text and glossary definitions are sliced from paper.md (regex group 1). See docs/web-edition.md section 3.5.",
+  "_note": "Selects which verbatim passages of paper.md the converter wraps in template components. Every anchor is a text prefix of a paper.md block (not a line number); a missing anchor or regex fails the conversion. Wrapped text, sidenote text and glossary definitions are sliced verbatim from paper.md (regex group 1). The only authored text is the accordion title and the table_embeds title and desc strings, which are not in paper.md; check_parity.py requires every number in them to occur in the paper.md section they sit in. See docs/web-edition.md section 3.5.",
   "notes": [
     {"anchor": "The original search is not PRISMA-replicable", "variant": "info"},
     {"anchor": "*Our equations are accounting identities", "variant": "neutral"},
@@ -40,6 +40,24 @@
     {"anchor": "**Query.**", "title": "Search query"}
   ],
   "wide_rule": {"min_columns": 6, "min_cell_chars": 100},
+  "table_embeds": [
+    {
+      "after_table": "5.3",
+      "embed": "d3-tier1-token-cost.html",
+      "data": "tier1_token_cost.json",
+      "id": "fig-tier1-token-cost",
+      "title": "Tier 1 cost per clearance token against the per-device rate limit, both axes logarithmic.",
+      "desc": "Plots the values of Table 5.3 above. The dashed line marks the one-cent threshold named in the text. Hover or focus a rate limit to read the table's printed values."
+    },
+    {
+      "after_table": "5.6",
+      "embed": "d3-pass-intervals.html",
+      "data": "pass_intervals.json",
+      "id": "fig-pass-intervals",
+      "title": "Passes on the nine unseen variants, with the table's 95% Wilson intervals.",
+      "desc": "Plots the values of Table 5.6 above. The dot marks passes divided by runs and the bar is the printed interval. Hover or focus a row to read every printed cell of that agent."
+    }
+  ],
   "figure": {
     "anchor": "![Where the attacker's marginal cost lands",
     "embed": "d3-cost-shift.html",

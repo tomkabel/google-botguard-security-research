@@ -16,6 +16,7 @@ import re
 import shutil
 import sys
 import unicodedata
+from typing import NoReturn
 
 sys.dont_write_bytecode = True
 
@@ -33,7 +34,7 @@ class ConvertError(Exception):
     pass
 
 
-def die(msg):
+def die(msg) -> NoReturn:
     raise ConvertError(msg)
 
 
@@ -352,22 +353,44 @@ class Ctx:
         self.glossary_used = {}
 
 
+# The numbers strictly inside a range ("82–86" -> 83, 84, 85) print nowhere, so each gets a visually hidden link
+# placed right after the closing bracket. The visible text stays exactly as printed. Placeholders are resolved
+# by the output step (render_md, _text_with_links) because md_escape and the JSX/HTML writers must not touch them.
+HIDDEN_OPEN, HIDDEN_CLOSE = "\ue000", "\ue001"
+HIDDEN_RE = re.compile(HIDDEN_OPEN + r"([\d,]+)" + HIDDEN_CLOSE)
+
+
 def cite_to_md(text, ctx):
     def repl(m):
         body = m.group(1)
-        pieces = []
+        pieces, hidden = [], []
+        prev, dash = None, False
         for tok in re.split(r"(, |–|-)", body):
             if re.fullmatch(r"\d+", tok):
                 n = int(tok)
                 if not 1 <= n <= N_REFS_EXPECTED:
                     die(f"citation [{body}] cites {n}, outside 1..{N_REFS_EXPECTED}")
+                if dash and prev is not None:
+                    inner = list(range(prev + 1, n))
+                    hidden += inner
+                    ctx.cites += inner
                 ctx.cites.append(n)
                 pieces.append(f"[{tok}](#bib-{rid(n)})")
+                prev, dash = n, False
             else:
+                if tok in ("–", "-"):
+                    dash = True
                 pieces.append(tok)
         ctx.cite_groups += 1
-        return "\\[" + "".join(pieces) + "\\]"
+        out = "\\[" + "".join(pieces) + "\\]"
+        if hidden:
+            out += HIDDEN_OPEN + ",".join(str(x) for x in hidden) + HIDDEN_CLOSE
+        return out
     return CITE_RE.sub(repl, text)
+
+
+def hidden_numbers(body):
+    return [int(x) for x in body.split(",")]
 
 
 def link_tokens(body, lookup, ctx, kind):
@@ -420,7 +443,10 @@ def render_md(text, ctx, links=True, glossary=None):
         if glossary is not None:
             seg = glossary(seg)
         out.append(seg)
-    return "".join(out)
+    # hidden range links: inline JSX, written after escaping so the '<' survives
+    return HIDDEN_RE.sub(
+        lambda m: "".join(f'<a href="#bib-{rid(n)}" className="sr-only">{n}</a>' for n in hidden_numbers(m.group(1))),
+        "".join(out))
 
 
 # --- inline JSX / HTML (captions, figure description) ---------------------------------
@@ -431,6 +457,8 @@ def inline_tree(text):
     for is_code, seg in split_code(text):
         if is_code:
             m = CODE_SPAN.fullmatch(seg)
+            if m is None:
+                die(f"code span does not match its own pattern: {seg[:60]!r}")
             nodes.append(("code", m.group(2)))
             continue
         pos = 0
@@ -452,13 +480,15 @@ def _text_with_links(t, ctx, fmt):
     md = xref_to_md(cite_to_md(t, ctx), ctx)
     pieces = []
     pos = 0
-    for m in re.finditer(r"\\\[|\\\]|\[([^\]]+)\]\(#([^)]+)\)", md):
+    for m in re.finditer(r"\\\[|\\\]|\[([^\]]+)\]\(#([^)]+)\)|" + HIDDEN_OPEN + r"([\d,]+)" + HIDDEN_CLOSE, md):
         if m.start() > pos:
             pieces.append(fmt("text", md[pos:m.start()]))
         if m.group(0) == "\\[":
             pieces.append(fmt("text", "["))
         elif m.group(0) == "\\]":
             pieces.append(fmt("text", "]"))
+        elif m.group(3) is not None:
+            pieces.append(fmt("hidden", hidden_numbers(m.group(3))))
         else:
             pieces.append(fmt("link", (m.group(1), m.group(2))))
         pos = m.end()
@@ -471,6 +501,8 @@ def tree_to_jsx(nodes, ctx):
     def fmt(kind, v):
         if kind == "text":
             return "{" + jstr(v) + "}"
+        if kind == "hidden":
+            return "".join(f'<a href={{{jstr("#bib-" + rid(n))}}} className="sr-only">{{{jstr(str(n))}}}</a>' for n in v)
         return f'<a href={{{jstr("#" + v[1])}}}>{{{jstr(v[0])}}}</a>'
     out = []
     for kind, payload in nodes:
@@ -490,6 +522,8 @@ def tree_to_html(nodes, ctx):
     def fmt(kind, v):
         if kind == "text":
             return esc(v)
+        if kind == "hidden":
+            return "".join(f'<a href="#bib-{rid(n)}" class="sr-only">{n}</a>' for n in v)
         return f'<a href="#{v[1]}">{esc(v[0])}</a>'
     out = []
     for kind, payload in nodes:
@@ -718,12 +752,13 @@ def render_chapter(path, sec, blocks, ctx, cfg, all_blocks, gloss_entries, refs,
                 continue
             kind, c = wrap_anchor(b["text"], None)
             body_md = md(b["text"])
-            if kind == "note":
+            # wrap_anchor returns a config entry exactly when kind is set; the guard is for the type checker
+            if kind == "note" and c is not None:
                 imports.add("Note")
                 stats["notes"].add(c["anchor"])
                 title = f' title={{{jstr(c["title"])}}}' if c.get("title") else ""
                 out += [f'<Note variant="{c["variant"]}"{title}>', "", body_md, "", "</Note>", ""]
-            elif kind == "acc":
+            elif kind == "acc" and c is not None:
                 imports.add("Accordion")
                 stats["accordions"].add(c["anchor"])
                 out += [f'<Accordion title={{{jstr(c["title"])}}}>', "", body_md, "", "</Accordion>", ""]
@@ -815,6 +850,18 @@ def render_table(b, ctx, md, imports, stats, cfg, all_blocks, side_after, to_jsx
         imports.add("Sidenote")
         stats["sidenotes"].add(b["num"])
         out += ["<Sidenote>", "", md(m.group(1), gloss=False), "", "</Sidenote>", ""]
+    # Interactive companions of a table (components.json "table_embeds"): the table stays, the embed follows it.
+    for e in cfg.get("table_embeds", []):
+        if e["after_table"] != b["num"]:
+            continue
+        imports.add("HtmlEmbed")
+        stats["table_embeds"].add(b["num"])
+        out += [
+            f'<HtmlEmbed src={{{jstr(e["embed"])}}} data={{{jstr(e["data"])}}} id={{{jstr(e["id"])}}}',
+            f'  title={{{jstr(e["title"])}}}',
+            f'  desc={{{jstr(e["desc"])}}} />',
+            "",
+        ]
     return out
 
 
@@ -918,7 +965,7 @@ def main():
         all_blocks += parsed[path]
     gloss_entries = make_glossary(cfg, all_blocks)
 
-    stats = {"notes": set(), "sidenotes": set(), "accordions": set(), "wide": [], "glossary": {}, "figure": False}
+    stats = {"notes": set(), "sidenotes": set(), "accordions": set(), "wide": [], "glossary": {}, "figure": False, "table_embeds": set()}
     outputs = {}
     counts = {}
     for path, idx in plan:
@@ -937,6 +984,9 @@ def main():
     for s in cfg["sidenotes"]:
         if s["after_table"] not in stats["sidenotes"]:
             die(f"sidenote table not found: {s['after_table']!r}")
+    for e in cfg.get("table_embeds", []):
+        if e["after_table"] not in stats["table_embeds"]:
+            die(f"table embed: table not found: {e['after_table']!r}")
     if not stats["figure"]:
         die("cost_shift figure not found in paper.md")
     unlinked = sorted({(k, t) for k, t, ok in ctx.xrefs if not ok})
@@ -965,9 +1015,11 @@ def main():
 
     # embed data: import (do not copy) the figure constants
     spec = importlib.util.spec_from_file_location("export_embed_data", os.path.join(HERE, "export_embed_data.py"))
+    if spec is None or spec.loader is None:
+        die("cannot load web/tools/export_embed_data.py as a module")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    mod.write()
+    mod.write_all()
 
     # ---- report
     print("paper_to_mdx: chapters")
