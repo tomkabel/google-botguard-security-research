@@ -408,7 +408,7 @@ where `D` is the device price, `L` the amortisation period in months, `O` farm o
 
 Table: Table 5.3 — Tier 1 (PAT) cost per clearance token vs. per-device rate limit (`analysis/cost_model.py`).
 
-At `R` = 1 a farmed token costs $0.45–$2.46, above most Table 5.2 costs per success and far above the measured small-VLM costs (§5.7). At `R` ≥ 100 it drops below one cent, comparable to CAPTCHA-farm labor (§5.4). A strict limit also caps legitimate high-frequency users.
+At `R` = 1 a farmed token costs $0.45–$2.46, above most Table 5.2 costs per success and far above the measured small-VLM costs (§5.7). It drops below one cent at `R` ≥ 100 for the low-cost owned device and at `R` ≥ 1000 for both, comparable to CAPTCHA-farm labor (§5.4). A strict limit also caps legitimate high-frequency users.
 
 **Alternative acquisition paths.** Pay-per-install cost $7–$180 per 1,000 installs, i.e. $0.007–$0.18 per install [73], at 2011 Windows prices; no comparable public prices exist for PAT-capable Apple devices. Where the issuer admits on account standing (PACT-style anchors, §6.4), bulk fraudulent accounts sold for $10–$200 per 1,000, i.e. $0.01–$0.20 per account [44] (Twitter, 2012–13). In every path the ceiling is a market price divided by an issuer-controlled rate limit.
 

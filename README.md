@@ -80,7 +80,7 @@ link check OK: 61 links in paper.md - 59 answered, 1 tolerated, 1 documented exc
 python3 analysis/check_spelling.py
 ```
 ```
-spell check OK: 0 unknown of 9565 prose words checked
+spell check OK: 0 unknown of 9574 prose words checked
 ```
 
 Pitfalls a rerunner hits:
