@@ -21,7 +21,7 @@ and is not committed. The targets:
 | `web-dev` | the same regeneration, then the Astro dev server on `127.0.0.1` |
 | `web-check` | the parity gate `web/tools/check_parity.py` below, run against the existing generated web content without regenerating it (fails with "run make web first" if that content is absent) |
 | `web-verify` | `web/tools/check_base_path.mjs`: serves `web/app/dist/` under its public base path in a temporary directory that mirrors the GitHub Pages layout and checks it in headless Chromium — no console error or failed request, every URL under the base path, three embeds rendered, `paper.pdf` served as a PDF, canonical, social, Highwire and JSON-LD metadata present (needs `make web` first; not one of the seven gates) |
-| CI (`.github/workflows/web-publish.yml`) | on a pull request to `main`: `make web` and `make web-check` (the parity gate guards the PR). On a push to `main` that touches the paper, `web/`, `analysis/`, `figures/` or `measurement/results/`: the same two steps, then the built `dist/` is synced into the `tomkabel/tomabel.ee` repo on a `sok-sync/<paper-sha>` branch. The PDF is not re-typeset in CI: the workflow copies the committed edition (see the workflow header) |
+| CI (`.github/workflows/web-publish.yml`) | on a pull request to `main`: `make web` and `make web-check` (the parity gate guards the PR). On a push to `main` that touches the paper, `web/`, `analysis/`, `figures/` or `measurement/results/`: the same two steps, then the built `dist/` is synced into the `tomkabel/tomabel.ee` repo on a `sok-sync/<paper-sha>` branch. `make web` typesets the PDF from `paper.md` on every CI run (pandoc 3.11 and TeX Live; no PDF is committed or cached) and copies it unchanged into the built `dist/` (see the workflow header) |
 | `web-preview` | regenerates the committed social preview image `web/app/public/social-preview.png`, a dedicated 1200x630 card (site name, title, author, date) drawn from the generated front matter (`web/tools/make_preview.mjs`; run `make web-convert` first, and only when the title, author or date changes; `node web/tools/make_preview.mjs --check` compares it with the committed file) |
 
 Gate list — run from the repository root; each command exits non-zero when it fails. Seven gates are listed. All
@@ -86,7 +86,7 @@ and prints as its last line:
 web check OK: 128/128 citations matched, 52/52 section headings matched, 0 unsourced numbers
 ```
 An edit to `paper.md` that was not followed by `make web` fails here and names the number or citation.
-`web/` is generated and never hand-edited; `docs/web-edition.md` describes it.
+The generated outputs under `web/` (the MDX chapters, `bibliography.bib`, the embed data JSON and the generated figures) are never hand-edited: change `paper.md`, `web/tools/components.json` or the converter instead. The maintained sources there (`web/tools/`, `web/patches/`, the embed HTML, `web/app/src/styles/web-edition.css`) are edited normally, and template-owned files change only through `web/patches/`. `docs/web-edition.md` describes it.
 
 Pitfalls a rerunner hits:
 

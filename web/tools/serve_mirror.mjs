@@ -26,17 +26,31 @@ export async function startMirror() {
   if (!fs.existsSync(path.join(DIST, 'index.html'))) throw new Error('web/app/dist is absent: run make web first');
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'web-mirror-'));
   fs.cpSync(DIST, path.join(root, BASE), { recursive: true });
+  const realRoot = fs.realpathSync(root);
+  const inside = (f) => { const rel = path.relative(realRoot, f); return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel)); };
   const server = http.createServer((req, res) => {
-    const url = new URL(req.url, 'http://localhost');
-    let file = path.join(root, decodeURIComponent(url.pathname));
-    if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
-    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) {
-      if (!url.pathname.endsWith('/')) { res.writeHead(301, { location: url.pathname + '/' + url.search }).end(); return; }
+    let url, pathname;
+    try {
+      url = new URL(req.url, 'http://localhost');
+      pathname = decodeURIComponent(url.pathname);        // a malformed %-escape answers 400 instead of ending the check
+    } catch { res.writeHead(400, { 'content-type': 'text/plain' }).end('Bad request'); return; }
+    let file = path.join(root, pathname);
+    // contain the request in the mirrored tree: path.relative, not a string prefix, and the real path after symlinks
+    if (!inside(path.resolve(file))) { res.writeHead(403).end(); return; }
+    let st = fs.statSync(file, { throwIfNoEntry: false });
+    if (st?.isDirectory()) {
+      if (!pathname.endsWith('/')) { res.writeHead(301, { location: url.pathname + '/' + url.search }).end(); return; }
       file = path.join(file, 'index.html');
+      st = fs.statSync(file, { throwIfNoEntry: false });
     }
-    if (!fs.existsSync(file)) { res.writeHead(404, { 'content-type': 'text/plain' }).end('Not found'); return; }
-    res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
-    fs.createReadStream(file).pipe(res);
+    if (!st?.isFile()) { res.writeHead(404, { 'content-type': 'text/plain' }).end('Not found'); return; }
+    if (!inside(fs.realpathSync(file))) { res.writeHead(403).end(); return; }
+    const stream = fs.createReadStream(file);
+    stream.on('open', () => {
+      res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
+      stream.pipe(res);
+    });
+    stream.on('error', () => { if (res.headersSent) res.destroy(); else res.writeHead(500, { 'content-type': 'text/plain' }).end('Read error'); });
   });
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
   const origin = `http://127.0.0.1:${server.address().port}`;

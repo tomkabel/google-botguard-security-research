@@ -167,11 +167,29 @@ def parse_frontmatter(lines):
             "abstract": strip_md(abstract)}, i
 
 
+FENCE_LINE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+
+
+def fence_step(line, fence):
+    """CommonMark fence tracking. `fence` is None outside a fence, else (char, length). Returns (new state, True when
+    the line is a fence delimiter or inside the fence). A closing fence uses the opening character, is at least as
+    long, and carries nothing but spaces after it."""
+    m = FENCE_LINE.match(line)
+    if fence is None:
+        if m and not (m.group(1)[0] == "`" and "`" in m.group(2)):
+            return (m.group(1)[0], len(m.group(1))), True
+        return None, False
+    if m and m.group(1)[0] == fence[0] and len(m.group(1)) >= fence[1] and not m.group(2).strip():
+        return None, True
+    return fence, True
+
+
 def split_sections(lines, start):
-    """H2 sections after the abstract: [(heading_text, [lines])]."""
-    secs, cur = [], None
+    """H2 sections after the abstract: [(heading_text, [lines])]; an `## ` line inside a code fence is not one."""
+    secs, cur, fence = [], None, None
     for l in lines[start:]:
-        if l.startswith("## "):
+        fence, skip = fence_step(l, fence)
+        if not skip and l.startswith("## "):
             cur = (l[3:].strip(), [])
             secs.append(cur)
         elif cur is not None:
@@ -191,13 +209,17 @@ def parse_blocks(body):
         if l.startswith("### "):
             blocks.append({"k": "h3", "text": l[4:].strip()})
             i += 1
-        elif l.startswith("```"):
+        elif fence_step(l, None)[0] is not None:
+            fence = fence_step(l, None)[0]
             j = i + 1
-            while j < n and not body[j].startswith("```"):
+            while j < n:
+                fence, _ = fence_step(body[j], fence)
+                if fence is None:
+                    break
                 j += 1
             if j >= n:
                 die("unterminated code fence")
-            blocks.append({"k": "fence", "lang": l[3:].strip(), "lines": body[i + 1:j]})
+            blocks.append({"k": "fence", "lang": FENCE_LINE.match(l).group(2).strip(), "lines": body[i + 1:j]})
             i = j + 1
         elif l.startswith("|"):
             j = i
@@ -454,28 +476,47 @@ def render_md(text, ctx, links=True, glossary=None):
 
 # --- inline JSX / HTML (captions, figure description) ---------------------------------
 
+CODE_OPEN, CODE_CLOSE = "\ue002", "\ue003"
+CODE_PH = re.compile(CODE_OPEN + r"(\d+)" + CODE_CLOSE)
+
+
 def inline_tree(text):
-    """Tiny parser for code spans, **strong**, *em* -> [(kind, payload)] with kind in text/code/strong/em."""
-    nodes = []
+    """Tiny parser for code spans, **strong**, *em* -> [(kind, payload)] with kind in text/code/strong/em.
+    Code spans are set aside first, so emphasis that wraps a code span (**Use `x` here**) still pairs up."""
+    codes, parts = [], []
     for is_code, seg in split_code(text):
         if is_code:
             m = CODE_SPAN.fullmatch(seg)
             if m is None:
                 die(f"code span does not match its own pattern: {seg[:60]!r}")
-            nodes.append(("code", m.group(2)))
-            continue
-        pos = 0
-        for m in re.finditer(r"\*\*(.+?)\*\*|\*(.+?)\*", seg):
+            codes.append(m.group(2))
+            parts.append(f"{CODE_OPEN}{len(codes) - 1}{CODE_CLOSE}")
+        else:
+            parts.append(seg)
+    return _emphasis_tree("".join(parts), codes)
+
+
+def _emphasis_tree(seg, codes):
+    def plain(t):
+        nodes, pos = [], 0
+        for m in CODE_PH.finditer(t):
             if m.start() > pos:
-                nodes.append(("text", seg[pos:m.start()]))
-            if m.group(1) is not None:
-                nodes.append(("strong", inline_tree(m.group(1))))
-            else:
-                nodes.append(("em", inline_tree(m.group(2))))
+                nodes.append(("text", t[pos:m.start()]))
+            nodes.append(("code", codes[int(m.group(1))]))
             pos = m.end()
-        if pos < len(seg):
-            nodes.append(("text", seg[pos:]))
-    return nodes
+        if pos < len(t):
+            nodes.append(("text", t[pos:]))
+        return nodes
+
+    nodes, pos = [], 0
+    for m in re.finditer(r"\*\*(.+?)\*\*|\*(.+?)\*", seg):
+        nodes += plain(seg[pos:m.start()])
+        if m.group(1) is not None:
+            nodes.append(("strong", _emphasis_tree(m.group(1), codes)))
+        else:
+            nodes.append(("em", _emphasis_tree(m.group(2), codes)))
+        pos = m.end()
+    return nodes + plain(seg[pos:])
 
 
 def _text_with_links(t, ctx, fmt):
@@ -679,6 +720,10 @@ def find_source_text(all_blocks, anchor):
     return hits
 
 
+# the parts of a rendered segment that are not prose: a markdown link destination, a bare URL, an autolink
+LINK_DEST = re.compile(r"\]\([^)\n]*\)|https?://[^\s<>)\]]+|<[^<>\s]+>")
+
+
 def make_glossary(cfg, all_blocks):
     entries = []
     for g in cfg["glossary"]:
@@ -708,7 +753,10 @@ def render_chapter(path, sec, blocks, ctx, cfg, all_blocks, gloss_entries, refs,
                     continue
                 if source_text.startswith(g["anchor"]):
                     continue
-                m = g["re"].search(seg)
+                # a term inside a link destination, URL or autolink is not prose: skip those matches
+                dead = [mm.span() for mm in LINK_DEST.finditer(seg)]
+                m = next((mm for mm in g["re"].finditer(seg)
+                          if not any(a <= mm.start() < b for a, b in dead)), None)
                 if m:
                     jsx = f'<Glossary term={{{jstr(g["term"])}}} definition={{{jstr(g["definition"])}}} />'
                     seg = seg[:m.start()] + jsx + seg[m.end():]
@@ -771,7 +819,8 @@ def render_chapter(path, sec, blocks, ctx, cfg, all_blocks, gloss_entries, refs,
             for it in b["items"]:
                 out += [md(it), ""]
         elif k == "fence":
-            out += ["```" + b["lang"]] + b["lines"] + ["```", ""]
+            mark = "`" * max(3, 1 + max([len(r) for l in b["lines"] for r in re.findall(r"^ {0,3}(`+)", l)] or [0]))
+            out += [mark + b["lang"]] + b["lines"] + [mark, ""]
         elif k == "img":
             fig = cfg["figure"]
             if not b["text"].startswith(fig["anchor"]):

@@ -8,8 +8,9 @@ import { BASE, SITE, chromium, startMirror } from './serve_mirror.mjs';
 const fails = [];
 const check = (ok, msg) => { if (!ok) fails.push(msg); return ok; };
 const mirror = await startMirror();
-const browser = await chromium.launch();
+let browser;
 try {
+  browser = await chromium.launch();      // inside the try: the temporary mirror is removed even when Chromium does not start
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
   const consoleErrors = [], failed = [], requests = [], bad = [];
   page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
@@ -57,7 +58,7 @@ try {
   check(meta.ogUrl[0] === canon, `og:url ${meta.ogUrl}`);
   check(meta.ogImage[0] === `${canon}social-preview.png`, `og:image ${meta.ogImage}`);
   check(meta.twitterCard[0] === 'summary_large_image' && meta.twitterImage[0] === `${canon}social-preview.png`, `twitter card ${meta.twitterCard} ${meta.twitterImage}`);
-  check(meta.cTitle.length === 1 && meta.cAuthor.length === 1 && /^\d{4}\/\d\d\/\d\d$/.test(meta.cDate[0] ?? ''), `highwire ${JSON.stringify([meta.cTitle, meta.cAuthor, meta.cDate])}`);
+  check(meta.cTitle.length === 1 && meta.cAuthor.length === 1 && (meta.cTitle[0] ?? '').trim() !== '' && (meta.cAuthor[0] ?? '').trim() !== '' && /^\d{4}\/\d\d\/\d\d$/.test(meta.cDate[0] ?? ''), `highwire ${JSON.stringify([meta.cTitle, meta.cAuthor, meta.cDate])}`);
   check(meta.cPdf[0] === `${canon}paper.pdf`, `citation_pdf_url ${meta.cPdf}`);
   const ld = meta.jsonld[0] ?? {};
   check(ld['@type'] === 'ScholarlyArticle' && ld.author?.[0]?.name && ld.url === canon, `json-ld ${JSON.stringify(ld).slice(0, 160)}`);
@@ -66,6 +67,12 @@ try {
 
   // every URL under the site's own paths must be fetched from the mirror: PDF, preview image, sitemap, robots
   const get = async (p) => page.request.get(`${mirror.origin}${p}`);
+  // the PDF links a reader clicks (header and footer) must resolve to the path that is fetched here
+  for (const u of meta.pdfLinks) {
+    const x = new URL(u);
+    check((x.origin === mirror.origin || x.origin === SITE) && x.pathname === `${BASE}/paper.pdf`, `pdf link target ${u}`);
+  }
+  check(meta.pdfLinks.length >= 2, `pdf links found: ${meta.pdfLinks.length}`);
   const pdf = await get(`${BASE}/paper.pdf`);
   const pdfBody = await pdf.body();
   check(pdf.status() === 200 && /pdf/.test(pdf.headers()['content-type']) && pdfBody.subarray(0, 5).toString() === '%PDF-', `paper.pdf ${pdf.status()} ${pdf.headers()['content-type']}`);
@@ -88,7 +95,7 @@ try {
   console.log(`  paper.pdf: HTTP ${pdf.status()} ${pdf.headers()['content-type']} ${pdfBody.length} bytes; links: ${meta.pdfLinks.map((u) => new URL(u).pathname).join(', ')}`);
   console.log(`  canonical=${meta.canonical[0]} og:image=${meta.ogImage[0]} citation_pdf_url=${meta.cPdf[0]}`);
 } finally {
-  await browser.close();
+  await browser?.close();
   await mirror.close();
 }
 if (fails.length) { console.error('base-path check FAILED:\n  ' + fails.join('\n  ')); process.exit(1); }

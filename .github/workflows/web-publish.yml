@@ -90,6 +90,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           branch="sok-sync/${PAPER_SHA:0:12}"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            # a re-run for the same paper commit: the branch is already pushed, and a new commit on it would be rejected
+            echo "$branch already exists in the site repo; nothing to push"
+            exit 0
+          fi
           git checkout -b "$branch"
           git add -A -- public/disclosures
           if git diff --cached --quiet; then

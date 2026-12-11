@@ -80,7 +80,18 @@ def build():
 def _paper_table(lines, number):
     """Rows of the pipe table whose caption line is `Table: Table <number> ...`.
     Returns (caption, header_line, header, rows) with 1-based paper.md line numbers: rows = [(line, [cells])]."""
-    cap = [i for i, l in enumerate(lines) if l.startswith(f"Table: Table {number} ")]
+    fenced, fence = set(), None
+    for i, l in enumerate(lines):                  # CommonMark fences: a caption-looking line inside one is an example
+        m = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", l)
+        if fence is None:
+            if m and not (m.group(1)[0] == "`" and "`" in m.group(2)):
+                fence = (m.group(1)[0], len(m.group(1)))
+                fenced.add(i)
+        else:
+            fenced.add(i)
+            if m and m.group(1)[0] == fence[0] and len(m.group(1)) >= fence[1] and not m.group(2).strip():
+                fence = None
+    cap = [i for i, l in enumerate(lines) if i not in fenced and l.startswith(f"Table: Table {number} ")]
     assert len(cap) == 1, f"Table {number}: caption not found exactly once in paper.md"
     i = cap[0] - 1
     while lines[i].strip() == "":

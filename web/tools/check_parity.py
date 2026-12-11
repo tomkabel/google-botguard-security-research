@@ -99,14 +99,29 @@ def paper_lines(text):
     return text.split("\n")
 
 
+FENCE_LINE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+
+
+def fence_step(line, fence):
+    """CommonMark fence tracking, independent of the converter. `fence` is None outside a fence, else (char, length).
+    Returns (new fence state, True when the line is a fence delimiter or inside the fence): a closing fence must use
+    the opening character, be at least as long, and carry nothing but spaces after it."""
+    m = FENCE_LINE.match(line)
+    if fence is None:
+        if m and not (m.group(1)[0] == "`" and "`" in m.group(2)):
+            return (m.group(1)[0], len(m.group(1))), True
+        return None, False
+    if m and m.group(1)[0] == fence[0] and len(m.group(1)) >= fence[1] and not m.group(2).strip():
+        return None, True
+    return fence, True
+
+
 def headings(lines):
     """[(line_no, level, text)] outside code fences."""
-    out, fence = [], False
+    out, fence = [], None
     for i, l in enumerate(lines):
-        if l.startswith("```"):
-            fence = not fence
-            continue
-        if not fence:
+        fence, skip = fence_step(l, fence)
+        if not skip:
             m = re.match(r"^(#{1,6}) (.+?)\s*$", l)
             if m:
                 out.append((i, len(m.group(1)), m.group(2)))
@@ -119,11 +134,10 @@ def regions(lines):
     seen = collections.Counter()
     cur = ("front", 0, "", 0)
     out[cur] = []
-    fence = False
+    fence = None
     for l in lines:
-        if l.startswith("```"):
-            fence = not fence
-        m = None if fence or l.startswith("```") else re.match(r"^(#{1,6}) (.+?)\s*$", l)
+        fence, skip = fence_step(l, fence)
+        m = None if skip else re.match(r"^(#{1,6}) (.+?)\s*$", l)
         if m:
             seen[(len(m.group(1)), m.group(2))] += 1
             cur = ("h", len(m.group(1)), m.group(2), seen[(len(m.group(1)), m.group(2))])
@@ -137,7 +151,7 @@ MD_ESCAPE = re.compile(r"\\([!-/:-@\[-`{-~])")
 LINK = re.compile(r"(?<!\\)\[([^\[\]]*)\]\(([^)\s]+)\)")
 IMAGE = re.compile(r"!\[((?:[^\[\]]|\[[^\]]*\])*)\]\([^)]*\)(?:\{[^}]*\})?")
 REF_LABEL = re.compile(r"^\*\*\[\d+\]\*\* ", re.M)
-BIB_MARK = re.compile(r"⟪A:#bib-r(\d+)⟫(.*?)⟪/A⟫", re.S)
+BIB_MARK = re.compile(r"⟪A:#bib-r(\d{3})⟫(.*?)⟪/A⟫", re.S)
 ANY_MARK = re.compile(r"⟪A:([^⟫]*)⟫(.*?)⟪/A⟫", re.S)
 ITEM = r"(?:⟦\d+:\d+⟧|\d+)"
 SEP = r"(?:[–-]|[,;]\s*(?:see also\s+)?)"
@@ -151,7 +165,7 @@ def md_norm(text):
     """Markdown-level normalisation shared by both sides: images -> alt text (path and pandoc attributes are
     markup), links -> link text (internal #bib links become ⟦key:text⟧ markers), backslash escapes removed."""
     text = IMAGE.sub(lambda m: m.group(1), text)
-    text = re.sub(r"(?<!\\)\[([^\[\]]*)\]\(#bib-r(\d+)\)", lambda m: f"⟦{int(m.group(2))}:{m.group(1)}⟧", text)
+    text = re.sub(r"(?<!\\)\[([^\[\]]*)\]\(#bib-r(\d{3})\)", lambda m: f"⟦{int(m.group(2))}:{m.group(1)}⟧", text)
     text = LINK.sub(lambda m: m.group(1) if m.group(2).startswith("#") else f"{m.group(1)} {m.group(2)}", text)
     text = BIB_MARK.sub(lambda m: f"⟦{int(m.group(1))}:{m.group(2)}⟧", text)
     text = ANY_MARK.sub(lambda m: m.group(2), text)
@@ -219,22 +233,45 @@ def html_to_flow(h):
     return html.unescape(h)
 
 
+def outside_fences(text, fn):
+    """Apply fn to the text between fenced code blocks only; fenced blocks pass through unchanged."""
+    chunks, cur, fence, in_code = [], [], None, False
+    for line in text.split("\n"):
+        fence, skip = fence_step(line, fence)
+        if skip != in_code:
+            chunks.append((in_code, "\n".join(cur)))
+            cur, in_code = [], skip
+        cur.append(line)
+    chunks.append((in_code, "\n".join(cur)))
+    return "\n".join(c if code else fn(c) for code, c in chunks)
+
+
 def web_flow(src, origin):
     """MDX chapter -> (flow text, extras). Block-level JSX becomes blank lines, {"json"} strings their text, <a>
     link markers; Glossary definitions, Sidenote bodies and <noscript> alt text go to extras (they repeat text
     that stays in the flow)."""
-    src = re.sub(r"\{/\*.*?\*/\}", "", src, flags=re.S)
-    src = re.sub(r"(?m)^import .*;\s*$", "", src)
+    src = outside_fences(src, lambda t: re.sub(r"(?m)^import .*;\s*$", "", re.sub(r"\{/\*.*?\*/\}", "", t, flags=re.S)))
     stack = [[]]          # output buffers; Sidenote/noscript push one that ends up in extras
     extras = []
     out = lambda t: stack[-1].append(t)
     i, n = 0, len(src)
     while i < n:
         c = src[i]
-        if (i == 0 or src[i - 1] == "\n") and src.startswith("```", i):
-            k = src.index("\n```", i + 3)
-            out(src[i:k + 4])
-            i = k + 4
+        if (i == 0 or src[i - 1] == "\n") and FENCE_LINE.match(src[i:src.find("\n", i) if src.find("\n", i) >= 0 else n]):
+            # a fenced block runs to the CommonMark closer (same character, at least as long, nothing after it)
+            fence, end = None, i
+            while end < n:
+                nl = src.find("\n", end)
+                line = src[end:nl if nl >= 0 else n]
+                fence, _ = fence_step(line, fence)
+                end = (nl if nl >= 0 else n)
+                if fence is None:
+                    break
+                end += 1
+            if fence is not None:
+                err("structure", f"{origin}: unterminated code fence at offset {i}")
+            out(src[i:end])
+            i = end
             continue
         if c == "`":
             m = re.compile(r"`+").match(src, i)
@@ -303,16 +340,15 @@ def web_flow(src, origin):
 
 def units(text):
     """Paragraph / list item / table row / heading-less line group, identical rule on both sides."""
-    out, cur, fence = [], [], False
+    out, cur, fence = [], [], None
 
     def flush():
         if cur:
             out.append("\n".join(cur))
             cur.clear()
     for l in text.split("\n"):
-        if l.startswith("```"):
-            fence = not fence
-        if fence or l.startswith("```"):
+        fence, skip = fence_step(l, fence)
+        if skip:
             cur.append(l)
             continue
         if not l.strip():
@@ -370,6 +406,8 @@ def unit_sigs(text, getter):
 # A leading '-' is a sign, not a range separator. An en-dash range keeps both endpoints; an ASCII
 # hyphen after a digit is a range separator, so its second endpoint is read as unsigned.
 NUM = re.compile(r"(?<![\w.#&$/\\-])-?\d+(?:[.,]\d+)*")
+# visible embed text: like NUM, but an amount after a currency sign ($0.03) is a number to source too
+NUM_TEXT = re.compile(r"(?<![\w.#&/\\-])-?\d+(?:[.,]\d+)*")
 NUM_ANY = re.compile(r"(?<!\d)-?\d+(?:[.,]\d+)*")
 
 
@@ -506,6 +544,8 @@ def parse_bib():
                 err("citations", f"bibliography.bib {m.group(1)}: unparsable line {l[:60]!r}")
                 continue
             fields[f.group(1)] = re.sub(r"\\textbackslash\{\}|\\([{}$%&#])", lambda x: "\\" if x.group(1) is None else x.group(1), f.group(2))
+        if m.group(1) in entries:
+            err("citations", f"bibliography.bib: duplicate entry {m.group(1)}")
         entries[m.group(1)] = fields
     return entries
 
@@ -531,20 +571,23 @@ def main():
     flows, extras, ch_by_h2 = {}, {}, {}
     web_heads = []          # (level, text) in render order
     web_regions = collections.OrderedDict()
+    declared_data = set()       # data files the chapters' embeds name
     for p in chapter_paths:
         full = os.path.join(CONTENT, "chapters", p)
         if not os.path.exists(full):
             continue
-        flow, ex = web_flow(read(full), p)
+        raw_mdx = read(full)
+        for dm in re.finditer(r'<HtmlEmbed\b[^>]*?\bdata=\{?"([^"]+)"', raw_mdx, re.S):
+            declared_data.add(dm.group(1))
+        flow, ex = web_flow(raw_mdx, p)
         flows[p], extras[p] = flow, ex
-        fence = False
+        fence = None
         cur = None
         seen = collections.Counter()
         h2 = None
         for l in flow.split("\n"):
-            if l.startswith("```"):
-                fence = not fence
-            m = None if fence or l.startswith("```") else re.match(r"^(#{2,6}) (.+?)\s*$", l)
+            fence, skip = fence_step(l, fence)
+            m = None if skip else re.match(r"^(#{2,6}) (.+?)\s*$", l)
             if m:
                 level, text = len(m.group(1)), m.group(2)
                 web_heads.append((level, text))
@@ -729,11 +772,10 @@ def main():
     # 3b. chapters, per H2 section
     p_sections = collections.OrderedDict()
     cur = None
-    fence = False
+    fence = None
     for l in lines:
-        if l.startswith("```"):
-            fence = not fence
-        m = None if fence or l.startswith("```") else re.match(r"^## (.+?)\s*$", l)
+        fence, skip = fence_step(l, fence)
+        m = None if skip else re.match(r"^## (.+?)\s*$", l)
         if m and m.group(1) != "Abstract":
             cur = m.group(1)
             p_sections[cur] = []
@@ -773,6 +815,9 @@ def main():
                 for t in sorted(set(embed_html_tokens(read(os.path.join(emb_dir, f)), fig)) - embed_src - allowed):
                     unsourced.append(f"embeds/{f}: hardcoded number {t!r} is in neither paper.md nor a declared source")
     data_dir = os.path.join(CONTENT, "assets", "data")
+    for dname in sorted(declared_data):
+        if not os.path.isfile(os.path.join(data_dir, dname)):
+            err("numbers", f"an embed declares data file assets/data/{dname}, which is missing")
     if os.path.isdir(data_dir):
         for f in sorted(os.listdir(data_dir)):
             if f.endswith(".json"):
@@ -873,7 +918,7 @@ def js_tokens(code, fig):
 def embed_html_tokens(src, fig):
     p = _Html()
     p.feed(src)
-    return NUM.findall(" ".join(p.text)) + js_tokens(" ".join(p.script), fig)
+    return NUM_TEXT.findall(" ".join(p.text)) + js_tokens(" ".join(p.script), fig)
 
 
 def check_data_json(path, name, fig, embed_src, unsourced):
@@ -921,7 +966,19 @@ def check_data_json(path, name, fig, embed_src, unsourced):
         interval = re.findall(r"\d+(?:[.,]\d+)?", str(node.get("ci_text", "")))
         if len(interval) >= 2:
             expected["ci_low_pct"], expected["ci_high_pct"] = canon(interval[0]), canon(interval[1])
-        money = re.findall(r"[$€]\s*(\d+(?:[.,]\d+)?)", str(node.get("text", "")))
+        # a point cites one column of one table row: its printed text and its amount come from that cell alone
+        cell_src = str(node.get("text", ""))
+        col = re.search(r"\bcolumn (\d+)\b", src)
+        if col and line.lstrip().startswith("|") and "\n" not in line:
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            k = int(col.group(1))
+            if not 1 <= k <= len(cells):
+                unsourced.append(f"assets/data/{name}: {where} cites column {k} of a {len(cells)}-cell row ({src})")
+            else:
+                cell_src = cells[k - 1].replace("*", "").strip()
+                if isinstance(node.get("text"), str) and node["text"] != cell_src:
+                    unsourced.append(f"assets/data/{name}: {where}.text {node['text']!r} is not {cell_src!r}, the cell of its cited column ({src})")
+        money = re.findall(r"[$€]\s*(\d+(?:[.,]\d+)?)", cell_src)
         if money:
             expected["usd"] = canon(money[0])
         first_cell = re.match(r"^\|\s*(\d+(?:[.,]\d+)?)\s*\|", line, re.M)
