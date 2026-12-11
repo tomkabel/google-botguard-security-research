@@ -233,8 +233,8 @@ def html_to_flow(h):
     return html.unescape(h)
 
 
-def outside_fences(text, fn):
-    """Apply fn to the text between fenced code blocks only; fenced blocks pass through unchanged."""
+def fence_chunks(text):
+    """[(in_code, text)] alternating between prose and fenced code blocks; joined with newlines they give `text` back."""
     chunks, cur, fence, in_code = [], [], None, False
     for line in text.split("\n"):
         fence, skip = fence_step(line, fence)
@@ -243,7 +243,16 @@ def outside_fences(text, fn):
             cur, in_code = [], skip
         cur.append(line)
     chunks.append((in_code, "\n".join(cur)))
-    return "\n".join(c if code else fn(c) for code, c in chunks)
+    return chunks
+
+
+def outside_fences_chunks(text):
+    return [c for code, c in fence_chunks(text) if not code]
+
+
+def outside_fences(text, fn):
+    """Apply fn to the text between fenced code blocks only; fenced blocks pass through unchanged."""
+    return "\n".join(c if code else fn(c) for code, c in fence_chunks(text))
 
 
 def web_flow(src, origin):
@@ -577,8 +586,10 @@ def main():
         if not os.path.exists(full):
             continue
         raw_mdx = read(full)
-        for dm in re.finditer(r'<HtmlEmbed\b[^>]*?\bdata=\{?"([^"]+)"', raw_mdx, re.S):
-            declared_data.add(dm.group(1))
+        # a code example's <HtmlEmbed> is not a dependency: only text outside fences declares data files
+        for _chunk in outside_fences_chunks(raw_mdx):
+            for dm in re.finditer(r'<HtmlEmbed\b[^>]*?\bdata=\{?"([^"]+)"', _chunk, re.S):
+                declared_data.add(dm.group(1))
         flow, ex = web_flow(raw_mdx, p)
         flows[p], extras[p] = flow, ex
         fence = None

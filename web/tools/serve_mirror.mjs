@@ -24,10 +24,10 @@ const TYPES = {
 
 export async function startMirror() {
   if (!fs.existsSync(path.join(DIST, 'index.html'))) throw new Error('web/app/dist is absent: run make web first');
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'web-mirror-'));
+  // canonical from the start (os.tmpdir() may sit behind a symlink), so the containment test compares like with like
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'web-mirror-')));
   fs.cpSync(DIST, path.join(root, BASE), { recursive: true });
-  const realRoot = fs.realpathSync(root);
-  const inside = (f) => { const rel = path.relative(realRoot, f); return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel)); };
+  const inside = (f) => { const rel = path.relative(root, f); return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel)); };
   const server = http.createServer((req, res) => {
     let url, pathname;
     try {

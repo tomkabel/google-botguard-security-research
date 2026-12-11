@@ -353,3 +353,10 @@ header.meta .meta-cols--byline {
 :root .glossary-tooltip__term {
   color: var(--link-color);
 }
+
+/* Touch screens have no hover: keep the figure download button visible there. */
+@media (hover: none) {
+  :root .html-embed__download {
+    opacity: 1;
+  }
+}

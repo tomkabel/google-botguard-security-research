@@ -211,6 +211,7 @@ def parse_blocks(body):
             i += 1
         elif fence_step(l, None)[0] is not None:
             fence = fence_step(l, None)[0]
+            indent = len(l) - len(l.lstrip(" "))     # CommonMark strips up to this many spaces from the content lines
             j = i + 1
             while j < n:
                 fence, _ = fence_step(body[j], fence)
@@ -219,7 +220,8 @@ def parse_blocks(body):
                 j += 1
             if j >= n:
                 die("unterminated code fence")
-            blocks.append({"k": "fence", "lang": FENCE_LINE.match(l).group(2).strip(), "lines": body[i + 1:j]})
+            content = [re.sub(r"^ {0,%d}" % indent, "", x) for x in body[i + 1:j]]
+            blocks.append({"k": "fence", "lang": FENCE_LINE.match(l).group(2).strip(), "lines": content})
             i = j + 1
         elif l.startswith("|"):
             j = i
@@ -273,8 +275,10 @@ def parse_blocks(body):
             if l.startswith("Table:"):
                 die(f"table caption not following a pipe table: {l[:80]!r}")
             buf = []
-            while i < n and body[i].strip() and not body[i].startswith(("|", "```", "### ", "![", "Table:")) \
-                    and body[i].strip() != "---":
+            # an opening fence (same test as the block branch above) ends the paragraph; a "```" line that is not
+            # an opener, such as "```a`b", is paragraph text, so the loop always advances
+            while i < n and body[i].strip() and not body[i].startswith(("|", "### ", "![", "Table:")) \
+                    and fence_step(body[i], None)[0] is None and body[i].strip() != "---":
                 buf.append(body[i])
                 i += 1
             blocks.append({"k": "p", "text": "\n".join(buf)})
@@ -819,7 +823,10 @@ def render_chapter(path, sec, blocks, ctx, cfg, all_blocks, gloss_entries, refs,
             for it in b["items"]:
                 out += [md(it), ""]
         elif k == "fence":
-            mark = "`" * max(3, 1 + max([len(r) for l in b["lines"] for r in re.findall(r"^ {0,3}(`+)", l)] or [0]))
+            # an info string with a backtick is only valid after a tilde fence, so keep one in that case; the fence is
+            # one longer than any fence-like run at the start of a content line
+            ch = "~" if "`" in b["lang"] else "`"
+            mark = ch * max(3, 1 + max([len(r) for l in b["lines"] for r in re.findall(r"^ {0,3}(" + re.escape(ch) + "+)", l)] or [0]))
             out += [mark + b["lang"]] + b["lines"] + [mark, ""]
         elif k == "img":
             fig = cfg["figure"]
