@@ -32,6 +32,8 @@ RUN npm ci
 
 # ----- Copy application source -----
 COPY app/ .
+# prebuild runs `npm run vendor` from /app, which resolves ../tools/vendor_d3.mjs
+COPY tools/ /tools/
 
 # ----- Resolve public/data symlink -----
 RUN set -e; \

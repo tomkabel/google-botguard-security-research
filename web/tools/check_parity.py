@@ -50,7 +50,8 @@ WCAG_CONSTANTS = {"255", "0.03928", "12.92", "0.055", "1.055", "2.4", "0.2126", 
 # Layout constants in embed script code that are not data and not prose, per file, each with its reason.
 # Anything else in embed script code must be present in paper.md or a declared source.
 EMBED_LAYOUT = {
-    "d3-cost-shift.html": {"560": "NARROW: container width in px below which the grid switches to its narrow layout"},
+    "d3-cost-shift.html": {"560": "NARROW: container width in px below which the grid switches to its narrow layout",
+                            "-1": "tabindex -1 removes non-focused cells from the tab order"},
     "d3-tier1-token-cost.html": {
         "520": "narrow-layout breakpoint (px)", "190": "right margin (px) that holds the series labels",
         "48": "bottom margin (px)", "280": "minimum chart height (px)", "400": "maximum chart height (px)",
@@ -59,6 +60,7 @@ EMBED_LAYOUT = {
     "d3-pass-intervals.html": {
         "600": "stacked-layout breakpoint (px)", "250": "maximum row-label width (px)", "0.36": "row-label width as a fraction of the chart width",
         "38": "x-axis title offset (px)", "4.5": "legend marker circle radius (SVG path geometry in a string)",
+        "-1": "loop sentinel k = -1 before scanning the variant columns",
         "11.5": "legend marker diamond coordinate (SVG path geometry in a string)",
     },
 }
@@ -153,6 +155,7 @@ def md_norm(text):
     text = LINK.sub(lambda m: m.group(1) if m.group(2).startswith("#") else f"{m.group(1)} {m.group(2)}", text)
     text = BIB_MARK.sub(lambda m: f"⟦{int(m.group(1))}:{m.group(2)}⟧", text)
     text = ANY_MARK.sub(lambda m: m.group(2), text)
+    text = text.replace("\u2212", "-")    # Unicode minus is the same numeric sign as ASCII '-'
     return MD_ESCAPE.sub(r"\1", text)
 
 
@@ -342,11 +345,18 @@ def web_groups(text, origin):
 
 
 def unit_sigs(text, getter):
+    """Cited units, each paired with a citation-free text anchor. A citation moved into a neighbouring
+    uncited paragraph then changes the signature instead of vanishing from the comparison."""
     sigs = []
     for u in units(text):
         g = getter(u)
         if g:
-            sigs.append((tuple(g), u.strip().replace("\n", " ")[:70]))
+            anchor = re.sub(r"⟦[^⟧]*⟧|⟪[^⟫]*⟫", "", u)
+            anchor = CR.CITE.sub("", anchor)
+            anchor = re.sub(r"https?://\S+", "", anchor)
+            anchor = re.sub(r"[^0-9A-Za-z]+", " ", anchor).strip()
+            anchor = re.sub(r"^(?:Table\s+)+", "", anchor)   # the web embed drops the paper's 'Table:' label(s)
+            sigs.append((tuple(g), (anchor or u.strip())[:60]))
     return sigs
 
 
@@ -354,8 +364,10 @@ def unit_sigs(text, getter):
 # numeric tokens
 # ======================================================================================
 
-NUM = re.compile(r"(?<![\w.#&$/\\-])\d+(?:[.,]\d+)*")
-NUM_ANY = re.compile(r"\d+(?:[.,]\d+)*")
+# A leading '-' is a sign, not a range separator. An en-dash range keeps both endpoints; an ASCII
+# hyphen after a digit is a range separator, so its second endpoint is read as unsigned.
+NUM = re.compile(r"(?<![\w.#&$/\\-])-?\d+(?:[.,]\d+)*")
+NUM_ANY = re.compile(r"(?<!\d)-?\d+(?:[.,]\d+)*")
 
 
 def prose_tokens(flow, paper_side):
@@ -499,6 +511,13 @@ def main():
     paper = read(PAPER)
     lines = paper_lines(paper)
     fm, chapter_paths = parse_article()
+
+    # ---- author: the web edition names exactly the author paper.md names (single source)
+    paper_author = [l[len("**Author:**"):].strip() for l in lines if l.startswith("**Author:**")]
+    if len(paper_author) != 1 or not paper_author[0] or "nonymous" in paper_author[0]:
+        err("structure", f"paper.md must carry exactly one named **Author:** line, found {paper_author!r}")
+    elif fm.get("authors") != paper_author:
+        err("structure", f"front matter authors {fm.get('authors')!r} != paper.md Author line {paper_author!r}")
 
     # ---- paper structure
     p_heads = headings(lines)
@@ -644,7 +663,7 @@ def main():
     for key in p_keys:
         if key not in w_sig:
             continue   # a missing heading is reported by the headings gate
-        a, b = [s for s, _t in p_sig[key]], [s for s, _t in w_sig[key]]
+        a, b = p_sig[key], w_sig[key]
         if a != b:
             for tag, a1, a2, b1, b2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
                 if tag == "equal":
@@ -889,6 +908,28 @@ def check_data_json(path, name, fig, embed_src, unsourced):
         for t in printed:
             if t not in line:
                 unsourced.append(f"assets/data/{name}: {where} cites paper.md:{a} for {t!r}, which that line does not contain")
+
+        # A plotted number is checked against the amount parsed from its own cited cell, not
+        # against any occurrence in the cited line, the embed, or the shared declared-source set.
+        expected = {}
+        ratio = re.findall(r"\d+(?:[.,]\d+)?", str(node.get("variants_text", "")))
+        if len(ratio) >= 2:
+            expected["successes"], expected["runs"] = canon(ratio[0]), canon(ratio[1])
+        interval = re.findall(r"\d+(?:[.,]\d+)?", str(node.get("ci_text", "")))
+        if len(interval) >= 2:
+            expected["ci_low_pct"], expected["ci_high_pct"] = canon(interval[0]), canon(interval[1])
+        money = re.findall(r"[$€]\s*(\d+(?:[.,]\d+)?)", str(node.get("text", "")))
+        if money:
+            expected["usd"] = canon(money[0])
+        first_cell = re.match(r"^\|\s*(\d+(?:[.,]\d+)?)\s*\|", line, re.M)
+        if first_cell:
+            expected["rate_limit"] = canon(first_cell.group(1))
+        for key, want in expected.items():
+            if key in node and isinstance(node[key], (int, float)) and not isinstance(node[key], bool):
+                if canon(json.dumps(node[key])) != want:
+                    unsourced.append(
+                        f"assets/data/{name}: {where}.{key} = {node[key]!r} is not {want!r} "
+                        f"parsed from its cited source cell ({src})")
 
     def walk(v, where):
         if isinstance(v, dict):

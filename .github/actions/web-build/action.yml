@@ -1,0 +1,35 @@
+name: Build and check the web edition
+description: >-
+  Installs the toolchain (Node, Python, pinned pandoc, TeX Live), then runs `make web` (which first builds the IEEE
+  paper.pdf, because paper.pdf is git-ignored and not committed, then converts paper.md and builds Astro) and
+  `make web-check` (the parity gate). The PDF is therefore typeset in CI from paper.md, never taken from a cache.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: '24'   # the lockfile is exercised on Node 24 (docs/web-edition.md); package.json engines: >=20
+        cache: npm
+        cache-dependency-path: web/app/package-lock.json
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: '3.14'   # the version the converter and parity gate are run with; they use the standard library only
+    - name: Install pandoc 3.11 (pinned, checksum-verified) and TeX Live
+      shell: bash
+      run: |
+        set -euo pipefail
+        # The Makefile passes --syntax-highlighting=none (pandoc >= 3.8); the Ubuntu package is older, so install the release .deb.
+        curl --fail --silent --show-error --location --output /tmp/pandoc.deb \
+          https://github.com/jgm/pandoc/releases/download/3.11/pandoc-3.11-1-amd64.deb
+        echo "89d4c9d97818c62a97157f0072844e4602c6cee795bf84abd1aee7273abcda99  /tmp/pandoc.deb" | sha256sum --check -
+        sudo apt-get update -qq
+        # IEEEtran (publishers), fvextra/newunicodechar (extra), pifont/booktabs (recommended), pdfinfo/pdftotext (poppler-utils, used by ieee/pages.py)
+        sudo apt-get install -y --no-install-recommends /tmp/pandoc.deb \
+          texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-publishers \
+          texlive-fonts-recommended poppler-utils
+    - name: make web (builds paper.pdf with the page-limit gate, converts, builds)
+      shell: bash
+      run: make web
+    - name: make web-check (parity gate)
+      shell: bash
+      run: make web-check

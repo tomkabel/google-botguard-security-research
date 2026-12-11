@@ -146,8 +146,8 @@ def parse_frontmatter(lines):
     i = 0
     while i < len(lines) and not lines[i].startswith("## 1."):
         l = lines[i]
-        if l.startswith("**Authors:**"):
-            authors = l[len("**Authors:**"):].strip()
+        if l.startswith("**Author:**"):
+            authors = l[len("**Author:**"):].strip()
         elif l.startswith("**Keywords:**"):
             keywords = l[len("**Keywords:**"):].strip()
         elif l.strip() == "## Abstract":
@@ -159,9 +159,9 @@ def parse_frontmatter(lines):
             abstract = " ".join(x.strip() for x in buf if x.strip())
         i += 1
     if not (authors and keywords and abstract):
-        die("front matter (Authors, Keywords, Abstract) not found")
-    if authors != "Anonymous submission":
-        die(f"paper.md Authors line is not the expected placeholder: {authors!r}")
+        die("front matter (Author, Keywords, Abstract) not found")
+    if "nonymous" in authors:
+        die(f"paper.md Author line still carries the anonymous placeholder: {authors!r}")
     return {"title": title, "authors": authors, "keywords": [k.strip() for k in keywords.split(",")],
             "abstract": strip_md(abstract)}, i
 
@@ -247,6 +247,8 @@ def parse_blocks(body):
                         break
             blocks.append({"k": "ol", "items": items})
         else:
+            if l.startswith("Table:"):
+                die(f"table caption not following a pipe table: {l[:80]!r}")
             buf = []
             while i < n and body[i].strip() and not body[i].startswith(("|", "```", "### ", "![", "Table:")) \
                     and body[i].strip() != "---":
@@ -916,9 +918,9 @@ def make_bib(refs):
 # --------------------------------------------------------------------------------------
 
 def make_article(fm, plan_paths, pub):
-    """Front matter. The title, abstract and keywords are paper.md's; the author, date, licence, links, PDF
-    and preview image are the publication block of components.json (paper.md keeps its own Authors line)."""
-    author = pub["author"]
+    """Front matter. The title, author name, abstract and keywords are paper.md's (single source); the author's
+    profile URL, date, licence, links, PDF and preview image are the publication block of components.json."""
+    author = {"name": fm["authors"], "url": pub["author"]["url"]}
     lines = ["---", GEN_YAML,
              f"title: {jstr(fm['title'])}",
              f"description: {jstr(fm['abstract'])}",

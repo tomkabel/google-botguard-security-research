@@ -1,0 +1,100 @@
+# Publishes the interactive web edition (web/app/dist) to https://tomabel.ee/disclosures/why-vlms-break-client-side-anti-fraud/
+# by pushing a `sok-sync/<paper-sha>` branch to tomkabel/tomabel.ee; merging that branch there is the deploy.
+#
+# PDF handling: paper.pdf is git-ignored (not committed), so there is no committed PDF to copy. `make web` rebuilds it
+# from paper.md (pandoc 3.11 pinned by checksum + TeX Live from apt) and `make` enforces the page limits through
+# ieee/pages.py. The same PDF is what lands in dist/paper.pdf. A cached or previous PDF is deliberately not used:
+# it could differ from the paper.md being published.
+#
+# Secret TOMABEL_DEPLOY_KEY: a write-enabled SSH deploy key for tomkabel/tomabel.ee. It is exposed only to the
+# `publish` job, which never runs for pull requests and only runs on main.
+name: web-publish
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - paper.md
+      - web/**
+      - analysis/**
+      - figures/**
+      - measurement/results/**
+      - ieee/**
+      - Makefile
+      - .github/workflows/web-publish.yml
+      - .github/actions/web-build/**
+  pull_request:
+    branches: [main]
+    paths:
+      - paper.md
+      - web/**
+      - analysis/**
+      - figures/**
+      - measurement/results/**
+      - ieee/**
+      - Makefile
+      - .github/workflows/web-publish.yml
+      - .github/actions/web-build/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-publish-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+  DO_NOT_TRACK: '1'
+
+jobs:
+  # Pull requests: build and run the parity gate only. No secret, no deploy.
+  pr-check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/web-build
+
+  # Push to main (and manual runs on main): same build and gate, then sync dist into the site repo.
+  publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/web-build
+      - name: Check out the site repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: tomkabel/tomabel.ee
+          ref: main
+          path: site
+          ssh-key: ${{ secrets.TOMABEL_DEPLOY_KEY }}
+          ssh-strict: true
+          persist-credentials: true
+      - name: Sync dist into the site repo and push a sok-sync branch
+        env:
+          PAPER_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          # dist stays inside this checkout, so the script reads the paper commit from it as provenance.
+          bash site/scripts/sync-sok-edition.sh "$GITHUB_WORKSPACE/web/app/dist"
+          cd site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          branch="sok-sync/${PAPER_SHA:0:12}"
+          git checkout -b "$branch"
+          git add -A -- public/disclosures
+          if git diff --cached --quiet; then
+            echo "site repo already holds this edition; nothing to push"
+            exit 0
+          fi
+          git commit -m "sync: interactive SoK edition from paper ${PAPER_SHA:0:12}"
+          git push origin "$branch"

@@ -16,7 +16,7 @@ numbers:
 	python3 analysis/cost_model.py
 	python3 measurement/analyze.py --check-paper
 
-# Anonymized artifact: tracked files only; HEAD^{tree} so the zip carries no commit id, history or author metadata.
+# Artifact export: tracked files only; HEAD^{tree} so the zip carries no commit id, history or author metadata.
 artifact:
 	mkdir -p build
 	git archive --format=zip -o build/artifact.zip HEAD^{tree} analysis measurement figures ieee docs/corpus.csv paper.md Makefile

@@ -2,7 +2,7 @@
 
 ---
 
-**Authors:** Anonymous submission
+**Author:** Abel, T. K.
 
 **Keywords:** Client-side anti-automation, input injection, VLM agents, computer-use agents, browser fingerprinting, behavioral biometrics, Privacy Pass, Private Access Tokens, attestation centralization, systematization of knowledge
 
@@ -833,7 +833,7 @@ This paper is a systematization based on public sources and analytical reasoning
 
 ## Appendix B: Open Science
 
-We release an anonymized artifact (link given in the submission form; `make artifact` exports it without git history) with: `analysis/params.json` (every §5 parameter with its source and verified/assumption status); `analysis/cost_model.py`, which regenerates every §5 number and asserts that each appears verbatim in the paper; `analysis/figure_cost_shift.py` (the systematization figure); the §3.1 search and screening scripts with all LLM screener outputs and adjudications (`analysis/literature_search.py`, `analysis/screen_corpus.py`, `docs/corpus.csv`, `docs/screening.md`); and the self-hosted measurement harness (`measurement/`) with the raw run and pointer logs, grounding probe, kinematic rule, and analysis script behind Tables 5.4–5.7 (§5.7). The Balabit mouse data [106] are not redistributed; the artifact fetches them from their public repository.
+We release the artifact (public repository: https://github.com/tomkabel/google-botguard-security-research; `make artifact` exports the same files without git history) with: `analysis/params.json` (every §5 parameter with its source and verified/assumption status); `analysis/cost_model.py`, which regenerates every §5 number and asserts that each appears verbatim in the paper; `analysis/figure_cost_shift.py` (the systematization figure); the §3.1 search and screening scripts with all LLM screener outputs and adjudications (`analysis/literature_search.py`, `analysis/screen_corpus.py`, `docs/corpus.csv`, `docs/screening.md`); and the self-hosted measurement harness (`measurement/`) with the raw run and pointer logs, grounding probe, kinematic rule, and analysis script behind Tables 5.4–5.7 (§5.7). The Balabit mouse data [106] are not redistributed; the artifact fetches them from their public repository.
 
 ## Appendix C: Use of AI Tools
 

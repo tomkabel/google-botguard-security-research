@@ -9,12 +9,12 @@
   "sidenotes": [
     {
       "after_table": "5.2",
-      "source_anchor": "We release an anonymized artifact",
+      "source_anchor": "We release the artifact",
       "regex": "(`analysis/cost_model\\.py`, which regenerates every §5 number and asserts that each appears verbatim in the paper)"
     },
     {
       "after_table": "5.3",
-      "source_anchor": "We release an anonymized artifact",
+      "source_anchor": "We release the artifact",
       "regex": "(`analysis/cost_model\\.py`, which regenerates every §5 number and asserts that each appears verbatim in the paper)"
     },
     {
@@ -40,8 +40,8 @@
     {"anchor": "**Query.**", "title": "Search query"}
   ],
   "publication": {
-    "_note": "Public web edition metadata (user decision of 2026-12-11, docs/web-edition.md section 11). paper.md keeps its own Authors line; the web edition names the author as README.md does (line 3 name, line 5 repository). No affiliation: README.md shows none. No DOI: none exists. The date is the publication date of this web edition, fixed here so the build stays deterministic.",
-    "author": {"name": "Abel, T. K.", "url": "https://github.com/tomkabel"},
+    "_note": "Public web edition metadata (user decision of 2026-12-11, docs/web-edition.md section 11). The author NAME is not stored here: it is paper.md's **Author:** line (single source; README.md line 3 shows the same name). Only the author's profile URL (README.md line 5), the date, licence and links are kept here because paper.md has no equivalent. No affiliation: README.md shows none. No DOI: none exists. The date is the publication date of this web edition, fixed here so the build stays deterministic.",
+    "author": {"url": "https://github.com/tomkabel"},
     "published": "2026-12-11",
     "licence_html": "This paper and its web edition are licensed under <a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>, as stated in the <a href=\"https://github.com/tomkabel/google-botguard-security-research/blob/main/LICENSE\">LICENSE</a> file of the source repository.",
     "licence_url": "https://creativecommons.org/licenses/by/4.0/",

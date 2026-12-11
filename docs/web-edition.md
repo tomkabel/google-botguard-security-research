@@ -754,10 +754,12 @@ the playwright pin, the `vendor`/`convert` scripts). Patched files: `_base.css`,
 On 2026-12-11 the owner chose, after being shown the IEEE S&P call-for-papers anonymity risk (a public, attributed
 web edition of a manuscript under double-blind review), to publish the web edition immediately, fully public, under
 their name, as the PRIMARY edition of the paper. This was an explicit, informed choice; the risk is accepted by the
-owner and is not mitigated in this repository. `paper.md` itself is unchanged: its `**Authors:**` line still reads
-"Anonymous submission", so the IEEE-built `paper.pdf` shipped next to the web edition carries that line, and the
-sentence "We release an anonymized artifact (link given in submission form ...)" in Appendix B reads as before.
-Resolving those two manuscript lines is the owner's call and was not done here.
+owner and is not mitigated in this repository. The owner then decided that `paper.md` itself names the author:
+it is the single canonical manuscript, with no build-time override. Its front matter line is now
+`**Author:** Abel, T. K.` (README.md line 3, verbatim), `ieee/ieee.lua` passes that name to the IEEE template's
+`\author{}` block, so the shipped `paper.pdf` shows it, and Appendix B's artifact sentence names the public repository
+(https://github.com/tomkabel/google-botguard-security-research) instead of an anonymized artifact "given in the
+submission form". The earlier statement in this section that those two lines stayed unchanged is superseded.
 
 ### 11.2 Hosting
 
@@ -786,7 +788,7 @@ runtime is location-relative; the base-path behavior is covered by `make web-ver
 
 | 8.x | Status | What |
 |---|---|---|
-| 1 authors | done | `authors` in the generated front matter come from the `publication` block of `web/tools/components.json`: name `Abel, T. K.` (README.md line 3, verbatim) with the GitHub profile URL of the handle in README.md line 5. No email. |
+| 1 authors | done | The generated `authors` name is read from `paper.md`'s `**Author:**` line (single source; the converter refuses an "anonymous" value) and paired with the GitHub profile URL of the handle in README.md line 5, which is the only author field left in the `publication` block of `web/tools/components.json`. `make web-check` fails when the web author differs from `paper.md`'s. No email. |
 | 1 affiliations | not applicable | README.md shows none; the field is omitted. |
 | 1 `published` | done | `2026-12-11`, the publication date of this web edition, fixed in `components.json` so the build is deterministic. |
 | 1 `doi` | not applicable | None exists. |
@@ -806,6 +808,13 @@ Also changed from sections 1 to 10: `robots` meta `noindex,nofollow` removed; `p
 `Sitemap:` line (crawlers read only the host root `robots.txt`, so the site repo should carry that line in its own
 file); `src/pages/sitemap.xml.ts` (hand-written, not template-owned) emits a one-URL sitemap from `site` and `base`; the
 `MetaColumns` PDF link no longer carries the HF Pro text or a `download` attribute and points at `<base>/paper.pdf`.
+
+Publishing is automated by `.github/workflows/web-publish.yml`: pull requests to `main` run `make web` and `make web-check`
+only; a push to `main` that touches the paper, `web/`, `analysis/`, `figures/` or `measurement/results/` runs the same two
+steps, then `scripts/sync-sok-edition.sh <dist>` inside a checkout of `tomkabel/tomabel.ee` (SSH deploy key, secret
+`TOMABEL_DEPLOY_KEY`) and pushes the branch `sok-sync/<paper-sha>`. `paper.pdf` is git-ignored, so CI typesets it with a
+checksum-pinned pandoc 3.11 and TeX Live from apt; `make` enforces the page limits there too. The steps shared by both jobs are in the local action
+`.github/actions/web-build/`.
 
 ### 11.4 Metadata
 

@@ -131,6 +131,7 @@ async function createBackup(filePath) {
         console.log(`💾 Backup created: ${path.relative(PROJECT_ROOT, backupPath)}`);
     } catch (error) {
         console.warn(`⚠️  Unable to create backup for ${filePath}: ${error.message}`);
+        throw error;                 // never replace a target whose backup was requested but failed
     }
 }
 
@@ -166,15 +167,12 @@ async function syncFile(sourcePath, targetPath) {
         }
     }
 
-    // Create backup if file already exists (and is not a symbolic link)
+    // Create backup if file already exists (and is not a symbolic link). A failed backup
+    // propagates before fs.rm/copyFile below can modify the target.
     if (await pathExists(targetPath)) {
-        try {
-            const stats = await fs.lstat(targetPath);
-            if (!stats.isSymbolicLink()) {
-                await createBackup(targetPath);
-            }
-        } catch (error) {
-            console.warn(`⚠️  Impossible de vérifier ${targetPath}: ${error.message}`);
+        const stats = await fs.lstat(targetPath);
+        if (!stats.isSymbolicLink()) {
+            await createBackup(targetPath);
         }
     }
 
@@ -277,6 +275,10 @@ async function ensureDataSymlink() {
     // Recreate symlink
     if (!isDryRun) {
         if (await pathExists(dataSymlinkPath)) {
+            const stats = await fs.lstat(dataSymlinkPath);
+            if (!stats.isSymbolicLink()) {
+                throw new Error(`Refusing to repair ${dataSymlinkPath}: it is not a symlink`);
+            }
             await fs.rm(dataSymlinkPath, { recursive: true, force: true });
         }
         await fs.symlink(path.relative(path.dirname(dataSymlinkPath), dataSourcePath), dataSymlinkPath);
@@ -298,7 +300,7 @@ async function mergePackageDependencies(templateDir) {
     const localPkg = JSON.parse(await fs.readFile(localPkgPath, 'utf8'));
     const templatePkg = JSON.parse(await fs.readFile(templatePkgPath, 'utf8'));
 
-    const mergeSection = (sectionName) => {
+    const mergeSection = (sectionName, addOnly = false) => {
         const local = localPkg[sectionName] || {};
         const template = templatePkg[sectionName] || {};
         const added = [];
@@ -308,7 +310,7 @@ async function mergePackageDependencies(templateDir) {
             if (!(pkg in local)) {
                 local[pkg] = version;
                 added.push(`${pkg}@${version}`);
-            } else if (local[pkg] !== version) {
+            } else if (!addOnly && local[pkg] !== version) {
                 const localVer = local[pkg];
                 local[pkg] = version;
                 updated.push(`${pkg}: ${localVer} → ${version}`);
@@ -328,7 +330,7 @@ async function mergePackageDependencies(templateDir) {
     const devDeps = mergeSection('devDependencies');
 
     // Also sync scripts that might be new
-    const scripts = mergeSection('scripts');
+    const scripts = mergeSection('scripts', !isForce);
 
     const totalAdded = [...deps.added, ...devDeps.added];
     const totalUpdated = [...deps.updated, ...devDeps.updated];
