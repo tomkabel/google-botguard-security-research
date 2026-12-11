@@ -28,8 +28,6 @@
   .d3-pass-intervals .legend .item { display: inline-flex; align-items: center; gap: 6px; }
   .d3-pass-intervals .legend .key { color: var(--muted-color); font-size: 11px; }
   .d3-pass-intervals .legend svg { width: 12px; height: 12px; flex: none; }
-  .d3-pass-intervals .cs-source { margin: 10px 0 0; color: var(--muted-color); font-size: 11px; line-height: 1.4; }
-  .d3-pass-intervals .cs-source code { font-size: 11px; }
   @media (prefers-reduced-motion: reduce) { .d3-pass-intervals .d3-tooltip, .d3-pass-intervals .row { transition: none; } }
 </style>
 <script>
@@ -38,6 +36,12 @@
   // interval (whole percent). Text and tooltips show only the table's own strings. The table stays in the article.
   Embed.mount('d3-pass-intervals', async (ctx) => {
     const { root } = ctx;
+    // Provenance sits in a collapsed "Data and code" disclosure; its text stays in the DOM.
+    const provenanceBox = (host) => {
+      const box = d3.select(host).append('details').attr('class', 'cs-source');
+      box.append('summary').text('Data and code');
+      return box.append('p');
+    };
     const data = await ctx.data();
     if (!Array.isArray(data.rows)) throw new Error('Expected "rows" in ' + ctx.files[0]);
     const rows = data.rows;
@@ -68,7 +72,7 @@
     const xTitle = svg.append('text').attr('class', 'axis-label');
     const legend = d3.select(root).append('div').attr('class', 'legend');
     const tip = d3.select(root).append('div').attr('class', 'd3-tooltip').attr('aria-hidden', 'true');
-    d3.select(root).append('p').attr('class', 'cs-source').html(
+    provenanceBox(root).html(
       'Source: <code>' + escapeHtml(ctx.files[0].split('/').pop()) + '</code>, the printed rows of Table 5.6 in <code>paper.md</code>, ' +
       'checked verbatim by <code>make numbers</code> (<code>measurement/analyze.py --check-paper</code>). ' + escapeHtml(data.caption));
 
@@ -139,13 +143,14 @@
 
       // Row heights: stacked rows hold the label (wrapped), the printed numbers and the track.
       let y0 = headH + 6;
-      const tops = []; const heights = [];
+      // Narrow screens stack each row: the wrapped label, then the printed numbers one line below it, then the track.
+      const tops = []; const heights = []; const lineCounts = [];
       const labelFit = stacked ? width - 20 : labelW;
       const probe = gRows.append('text').attr('class', 'row-label');
       rows.forEach((r) => {
         const lines = wrapText(probe, r.agent, labelFit, 0, 14);
-        const h = stacked ? 14 * lines + 16 + 28 : Math.max(44, 14 * lines + 16);
-        tops.push(y0); heights.push(h); y0 += h;
+        const h = stacked ? 14 * lines + 54 : Math.max(44, 14 * lines + 16);
+        lineCounts.push(lines); tops.push(y0); heights.push(h); y0 += h;
       });
       probe.remove();
       const height = y0 + axisH;
@@ -154,8 +159,13 @@
       svg.attr('viewBox', `0 0 ${width} ${height}`).attr('height', height);
 
       const ticks = [0, 25, 50, 75, 100];
-      gGrid.call((g) => g.selectAll('line').data(ticks).join('line')
-        .attr('x1', (d) => x(d)).attr('x2', (d) => x(d)).attr('y1', headH).attr('y2', y0));
+      // Grid lines run the full height beside the labels; stacked, they cover only each row's track strip, so no
+      // line crosses a label or a printed number.
+      const gridSegs = stacked
+        ? ticks.flatMap((t) => rows.map((r, i) => ({ t, y1: tops[i] + 14 * lineCounts[i] + 28, y2: tops[i] + heights[i] })))
+        : ticks.map((t) => ({ t, y1: headH, y2: y0 }));
+      gGrid.selectAll('line').data(gridSegs).join('line')
+        .attr('x1', (d) => x(d.t)).attr('x2', (d) => x(d.t)).attr('y1', (d) => d.y1).attr('y2', (d) => d.y2);
       gx.attr('transform', `translate(0,${y0})`)
         .call(d3.axisBottom(x).tickValues(ticks).tickFormat((d) => pct(d)).tickSizeOuter(0));
       xTitle.attr('x', trackLeft).attr('y', y0 + 38)
@@ -187,7 +197,7 @@
         const h = heights[i];
         const c = color.get(d.family);
         const lines = wrapText(el.select('.row-label').attr('y', stacked ? 14 : null), d.agent, labelFit, stacked ? 8 : 0, 14);
-        const cy = stacked ? 14 * lines + 12 + 24 : h / 2;
+        const cy = stacked ? 14 * lines + 41 : h / 2;
         if (!stacked) el.select('.row-label').attr('y', cy - (lines - 1) * 7 + 4);
         el.select('.row-label').style('fill', 'var(--text-color)');
         el.select('.row-sub').attr('display', 'none');
@@ -200,8 +210,8 @@
         const sym = d.family === famKeys[0] ? d3.symbolCircle : d3.symbolDiamond;
         el.select('.mark').attr('d', d3.symbol(sym, 90)()).attr('transform', `translate(${mx},${cy})`).style('fill', c);
         if (stacked) {
-          el.select('.num').attr('x', 8).attr('y', 14 * lines + 12).attr('text-anchor', 'start').text(d.variants_text);
-          el.select('.num-ci').attr('x', width - 12).attr('y', 14 * lines + 12).attr('text-anchor', 'end').text(d.ci_text);
+          el.select('.num').attr('x', 8).attr('y', 14 * lines + 18).attr('text-anchor', 'start').text(d.variants_text);
+          el.select('.num-ci').attr('x', width - 12).attr('y', 14 * lines + 18).attr('text-anchor', 'end').text(d.ci_text);
         } else {
           el.select('.num').attr('x', width - numW + 6).attr('y', cy + 4).attr('text-anchor', 'start').text(d.variants_text);
           el.select('.num-ci').attr('x', width - 6).attr('y', cy + 4).attr('text-anchor', 'end').text(d.ci_text);

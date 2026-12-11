@@ -46,3 +46,288 @@
   max-width: 100%;
   height: auto;
 }
+
+/* ============================================================================ */
+/* QA pass of 2026-12-11 (docs/web-edition.md section 12)                       */
+/* ============================================================================ */
+
+/* Link colour. The template's accent (oklch 0.75 0.12 47) is 2.2:1 on the page in light mode. Links use a darker step of
+   the same hue (5.4:1 or better on every surface the article uses); dark mode keeps the accent (8:1 or better). The accent
+   itself is untouched: the embed palettes derive from it. */
+:root {
+  --link-color: #a04300;
+  --link-color-hover: #7d3400;
+}
+:root[data-theme="dark"] {
+  --link-color: var(--primary-color);
+  --link-color-hover: var(--primary-color-hover);
+}
+:root .content-grid main a,
+:root .footer a {
+  color: var(--link-color);
+}
+:root .content-grid main a:hover,
+:root .footer a:hover {
+  color: var(--link-color-hover);
+}
+
+/* Keyboard focus: a 2 px ring in the link colour on everything focusable. */
+:where(a, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--link-color);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+#theme-toggle:focus-visible {
+  outline: 2px solid var(--link-color);
+  outline-offset: 3px;
+}
+
+/* Skip link: first tab stop, visible only while focused. */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  z-index: calc(var(--z-overlay) + 1);
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: var(--page-bg);
+  color: var(--link-color);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+}
+main#main:focus {
+  outline: none;
+}
+
+/* Title, then the byline, then the abstract in the article column. */
+.hero {
+  padding-top: 56px;
+}
+header.meta .meta-cols--byline {
+  display: flex;
+  width: min(100%, 720px);
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px 20px;
+  margin-top: 16px;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.hero:not(:has(.hero-banner)) + header.meta .meta-cols.meta-cols--byline {
+  margin-top: 16px;
+}
+.meta-cols--byline .meta-col {
+  padding: 0;
+  background: none;
+}
+.byline {
+  margin: 0;
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--text-color);
+}
+.byline > * + * {
+  margin-left: 0.5em;
+}
+.byline a {
+  color: var(--link-color);
+}
+.byline__authors {
+  font-weight: 600;
+}
+.byline__authors a {
+  font-weight: 600;
+}
+.byline__sep {
+  color: var(--muted-color);
+}
+.byline__read {
+  display: inline-block;
+  min-width: 5.5em;
+  color: var(--muted-color);
+}
+.meta-cols--byline .meta-actions {
+  flex-direction: row;
+  align-items: center;
+}
+.meta-cols--byline .meta-actions__btns {
+  justify-content: center;
+}
+.meta-cols--byline .meta-pop {
+  top: calc(100% + 8px);
+}
+.content-grid {
+  margin-top: 32px;
+}
+.abstract {
+  margin: 0 0 var(--spacing-6);
+}
+.content-grid main h2.abstract__label {
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-color);
+}
+.content-grid main .abstract__text {
+  margin: 0;
+  max-width: var(--layout-prose);
+  font-size: var(--layout-prose-font-size);
+  line-height: 1.55;
+  text-align: left;
+  color: var(--text-color);
+}
+
+/* Tables: the caption sits above its table, as in the printed paper's numbered tables, whichever side paper.md puts it on
+   (the markup keeps paper.md's order; the parity gate compares it). */
+.content-grid main figure.paper-table {
+  display: flex;
+  flex-direction: column;
+}
+.content-grid main figure.paper-table > figcaption {
+  order: -1;
+  margin: 0 0 8px;
+}
+/* A table the paper does not number still gets a keyboard stop; the template's focus ring is replaced by one that fits. */
+.content-grid main .table-scroll:focus-visible {
+  outline-offset: -3px;
+  border-radius: var(--table-border-radius);
+}
+/* Row headers (<th scope="row">) look like the bold cells they replace and keep the zebra striping. */
+.content-grid main .table-scroll > table tbody th {
+  background: transparent;
+  text-align: left;
+  font-weight: 600;
+}
+.content-grid main .table-scroll > table tbody tr:nth-child(odd) th {
+  background: var(--table-row-odd-bg);
+}
+.content-grid main .table-scroll > table tbody tr:last-child th {
+  border-bottom: none;
+  border-bottom-left-radius: var(--table-border-radius);
+}
+/* Scroll cue: the edge that still hides content fades out (table-scroll.ts sets data-scroll). */
+.content-grid main .table-scroll[data-scroll="right"] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent);
+}
+.content-grid main .table-scroll[data-scroll="left"] {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 44px), transparent);
+  mask-image: linear-gradient(to left, #000 calc(100% - 44px), transparent);
+}
+.content-grid main .table-scroll[data-scroll="left right"] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent);
+}
+
+/* Desktop breakout: a wide table or figure spans the body and the margin column but stops at 960 px, so on a large screen it
+   does not run to the page edge. */
+.content-grid main > .wide,
+.content-grid > main > .html-embed--wide {
+  max-width: 960px;
+}
+@media (max-width: 1100px) {
+  .content-grid main > .wide,
+  .content-grid > main > .html-embed--wide {
+    max-width: none;
+  }
+}
+
+/* Only the paper's own figure is numbered ("Figure 1"). The two interactive companions of Tables 5.3 and 5.6 are not figures
+   of the paper: their captions carry no figure number. */
+.content-grid > main figure.html-embed:not(#fig-cost-shift) {
+  counter-increment: none;
+}
+.content-grid > main figure.html-embed:not(#fig-cost-shift) > .html-embed__desc::before {
+  content: none;
+}
+
+/* Provenance of an embed, one collapsed "Data and code" disclosure per figure (the text stays in the DOM). */
+.html-embed details.cs-source {
+  margin: 12px 0 0;
+  color: var(--muted-color);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.html-embed details.cs-source > summary {
+  display: inline-block;
+  cursor: pointer;
+  font-weight: 600;
+}
+.html-embed details.cs-source > p {
+  margin: 6px 0 0;
+}
+.html-embed details.cs-source code {
+  font-size: 11px;
+}
+
+/* Callouts: tighter padding. */
+.content-grid main .note {
+  padding: 12px 16px;
+  margin: var(--spacing-4) 0;
+}
+.content-grid main .note .note__content > p {
+  margin: 0 0 8px;
+}
+.content-grid main .note .note__header {
+  margin-bottom: 4px;
+}
+
+/* Table of contents: link targets of at least 24 px. */
+.table-of-contents .toc-sec > a {
+  padding: 4px 0;
+  min-height: 24px;
+  box-sizing: border-box;
+}
+.table-of-contents .toc-sub a {
+  padding: 4px 0 4px 12px;
+  min-height: 24px;
+  box-sizing: border-box;
+}
+.table-of-contents .toc-sub li:last-child a {
+  padding-bottom: 8px;
+}
+
+@media (max-width: 480px) {
+  .hero {
+    padding-top: 56px;
+  }
+  header.meta .meta-cols--byline {
+    gap: 8px 12px;
+  }
+  .content-grid {
+    margin-top: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skip-link {
+    transition: none;
+  }
+}
+
+/* Glossary terms carry the accent with !important in the component; give them the darker link step as well. */
+:root .content-grid main .glossary-term {
+  color: var(--link-color) !important;
+  border-bottom-color: var(--link-color) !important;
+}
+:root .content-grid main .glossary-term:hover,
+:root .content-grid main .glossary-term:focus {
+  color: var(--link-color-hover) !important;
+}
+:root .content-grid main .glossary-term:focus-visible {
+  outline: 2px solid var(--link-color) !important;
+  outline-offset: 2px;
+}
+:root .glossary-tooltip__term {
+  color: var(--link-color);
+}

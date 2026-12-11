@@ -38,7 +38,27 @@
  const articleFM = (ArticleMod as any).frontmatter ?? {};
  const Article = (ArticleMod as any).default;
  // Helper to strip HTML tags
-@@ -140,14 +117,14 @@
+@@ -47,6 +24,19 @@
+   .replace(/\n/g, "<br/>");
+ const subtitle = articleFM?.subtitle ?? "";
+ const description = articleFM?.description ?? "";
++// Meta description (description, og:, twitter:): the abstract's own first sentence(s), whole sentences quoted
++// verbatim, as many as fit in 200 characters. The full abstract stays on the page and in the JSON-LD.
++const META_DESCRIPTION_MAX = 200;
++const metaDescription = (() => {
++  const sentences = String(description).match(/[^.!?]+[.!?]+(?=\s|$)/g) ?? [];
++  let out = "";
++  for (const raw of sentences) {
++    const next = out ? `${out} ${raw.trim()}` : raw.trim();
++    if (next.length > META_DESCRIPTION_MAX) break;
++    out = next;
++  }
++  return out || String(description).slice(0, META_DESCRIPTION_MAX);
++})();
+ // Accept authors as string[] or array of objects { name, url, affiliations? }
+ const rawAuthors = (articleFM as any)?.authors ?? [];
+ type Affiliation = { id: number; name: string; url?: string };
+@@ -140,14 +130,14 @@
  const published = articleFM?.published ?? undefined;
  const template: string = (articleFM as any)?.template ?? "article";
  const tags = articleFM?.tags ?? [];
@@ -61,7 +81,7 @@
  
  // ---- Build citation text & BibTeX from frontmatter ----
  const rawTitle = articleFM?.title ?? "Untitled article";
-@@ -169,7 +146,9 @@
+@@ -169,7 +159,9 @@
  const citationText = `${citationAuthorsText}${year ? ` (${year})` : ""}. "${titleFlat}".`;
  
  const authorsBib = authorNames.join(" and ");
@@ -71,7 +91,7 @@
    .split(/\s+/)
    .slice(-1)[0]
    .toLowerCase();
-@@ -194,7 +173,7 @@
+@@ -194,7 +186,7 @@
    (articleFM as any)?.banner === false
      ? false
      : String((articleFM as any)?.banner || "banner.html");
@@ -80,7 +100,7 @@
  // Licence note (HTML allowed)
  const licence =
    (articleFM as any)?.licence ??
-@@ -218,16 +197,17 @@
+@@ -218,18 +210,23 @@
    <head>
      <meta charset="utf-8" />
      <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -90,7 +110,9 @@
 +    <link rel="icon" type="image/svg+xml" href={withBase("favicon.svg")} />
      <Seo
        title={docTitle}
-       description={description}
+-      description={description}
++      description={metaDescription}
++      abstract={description}
        authors={authorNames}
 +      authorUrls={normalizedAuthors.map((a) => a.url)}
        published={published}
@@ -100,16 +122,29 @@
 +      licenceUrl={(articleFM as any)?.licenceUrl}
      />
      <script is:inline>
++      // One head script (one request once the site build moves inline scripts out): theme before first paint, a
++      // debounced ResizeObserver, and the Embed queue that lets embed scripts call Embed.mount before the deferred
++      // runtime (scripts/embed-runtime.js) has loaded; the runtime replays the queue.
        (() => {
-@@ -264,107 +244,10 @@
+         try {
+           const saved = localStorage.getItem("theme");
+@@ -240,8 +237,6 @@
+           document.documentElement.setAttribute("data-theme", theme);
+         } catch {}
+       })();
+-    </script>
+-    <script is:inline>
+       // Debounce all ResizeObserver callbacks to prevent layout thrashing
+       // during window resize (10+ D3 embeds re-render simultaneously otherwise)
+       (() => {
+@@ -263,110 +258,22 @@
+           disconnect() { this._ro.disconnect(); clearTimeout(this._timer); }
          };
        })();
-     </script>
+-    </script>
 -    <script type="module" src="/scripts/color-palettes.js"></script>
 -    <script is:inline src="/scripts/embed-runtime.js"></script>
-+    <script type="module" src={withBase("scripts/color-palettes.js")}></script>
-+    <script is:inline src={withBase("scripts/embed-runtime.js")}></script>
- 
+-
 -    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 -    <script
 -      src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js"
@@ -206,13 +241,35 @@
 -            attributeFilter: ["data-theme"],
 -          });
 -        } catch {}
--      })();
--    </script>
-+    <script is:inline src={withBase("vendor/d3.min.js")}></script>
++      (() => {
++        if (window.Embed) return;
++        const queue = [];
++        window.Embed = {
++          queue,
++          mount: (...args) => { queue.push(["mount", args]); },
++          whenReady: (...args) => new Promise((resolve) => queue.push(["whenReady", args, resolve])),
++        };
+       })();
+     </script>
++    <script type="module" src={withBase("scripts/color-palettes.js")}></script>
++    <script is:inline defer src={withBase("scripts/embed-runtime.js")}></script>
++    <!-- vendor/d3.min.js is not loaded here: the embed runtime fetches it when the first figure nears the viewport -->
    </head>
    <body>
++    <a class="skip-link" href="#main">Skip to content</a>
      <ThemeToggle />
-@@ -395,6 +278,7 @@
+     {template === "paper" ? (
+       <HeroPaper
+@@ -384,7 +291,7 @@
+         <Hero
+           title={docTitleHtml}
+           titleRaw={docTitle}
+-          description={subtitle || description}
++          description={subtitle}
+           banner={banner}
+         />
+         <MetaColumns
+@@ -395,6 +302,7 @@
            showPdf={articleFM?.showPdf ?? true}
            pdfProOnly={articleFM?.pdfProOnly ?? false}
            pdfFilename={pdfFilename}
@@ -220,7 +277,22 @@
            citationText={citationText}
            bibtex={bibtex}
            links={links}
-@@ -419,6 +303,7 @@
+@@ -410,7 +318,13 @@
+ 
+     <section class="content-grid">
+       <Toc expanded={tocExpanded} />
+-      <main>
++      <main id="main" tabindex="-1">
++        {description && (
++          <section class="abstract" aria-labelledby="abstract-heading">
++            <h2 id="abstract-heading" class="abstract__label">Abstract</h2>
++            <p class="abstract__text">{description}</p>
++          </section>
++        )}
+         <Article />
+       </main>
+     </section>
+@@ -419,6 +333,7 @@
        citationText={citationText}
        bibtex={bibtex}
        licence={licence}
@@ -228,3 +300,14 @@
        doi={doi}
        template={template}
      />
+@@ -426,6 +341,10 @@
+     <DebugGrid />
+ 
+     <script>
++      import "../scripts/web-edition/table-scroll";
++    </script>
++
++    <script>
+       // Open external links in a new tab; keep internal anchors in-page
+       const setExternalTargets = () => {
+         const isExternal = (href) => {

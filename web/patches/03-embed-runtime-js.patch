@@ -18,7 +18,7 @@
    const D3_TIMEOUT_MS = 15000;
    const LAZY_ROOT_MARGIN = '400px 0px';
    const LABEL_TINT = 0.4;
-@@ -391,7 +400,7 @@
+@@ -391,11 +400,23 @@
    const Embed = {
      version: VERSION,
      d3Url: D3_URL,
@@ -27,3 +27,19 @@
      mount,
      whenReady,
      instances: () => Array.from(instances),
+   };
+ 
++  // The page loads this file deferred and queues early Embed.mount / whenReady calls on a stub (see index.astro): replay them.
++  const stub = window.Embed;
+   window.Embed = Embed;
++  if (stub && !stub.version && Array.isArray(stub.queue)) {
++    for (const [method, args, resolve] of stub.queue) {
++      try {
++        const result = Embed[method](...args);
++        if (resolve) resolve(result);
++      } catch (err) {
++        console.error(err);
++      }
++    }
++  }
+ })();

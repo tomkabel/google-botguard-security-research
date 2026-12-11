@@ -2,6 +2,7 @@
 interface Props {
   title: string;
   description?: string;
+  abstract?: string; // full abstract for the JSON-LD (description is the short meta text)
   authors?: string[];
   authorUrls?: Array<string | undefined>;
   published?: string;
@@ -14,6 +15,7 @@ interface Props {
 const {
   title,
   description = "",
+  abstract = "",
   authors = [],
   authorUrls = [],
   published,
@@ -49,6 +51,7 @@ const jsonLd = {
   headline: title,
   name: title,
   description: description || undefined,
+  abstract: abstract || undefined,
   datePublished: published || undefined,
   dateModified: modified || published || undefined,
   inLanguage: "en",

@@ -406,5 +406,17 @@
     instances: () => Array.from(instances),
   };
 
+  // The page loads this file deferred and queues early Embed.mount / whenReady calls on a stub (see index.astro): replay them.
+  const stub = window.Embed;
   window.Embed = Embed;
+  if (stub && !stub.version && Array.isArray(stub.queue)) {
+    for (const [method, args, resolve] of stub.queue) {
+      try {
+        const result = Embed[method](...args);
+        if (resolve) resolve(result);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  }
 })();

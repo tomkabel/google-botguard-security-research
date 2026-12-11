@@ -1,8 +1,10 @@
 --- a/app/src/components/Seo.astro
 +++ b/app/src/components/Seo.astro
-@@ -3,71 +3,90 @@
+@@ -2,72 +2,94 @@
+ interface Props {
    title: string;
    description?: string;
++  abstract?: string; // full abstract for the JSON-LD (description is the short meta text)
    authors?: string[];
 +  authorUrls?: Array<string | undefined>;
    published?: string;
@@ -17,6 +19,7 @@
  const {
    title,
    description = "",
++  abstract = "",
    authors = [],
 +  authorUrls = [],
    published,
@@ -66,6 +69,7 @@
    headline: title,
 +  name: title,
    description: description || undefined,
++  abstract: abstract || undefined,
    datePublished: published || undefined,
    dateModified: modified || published || undefined,
 -  author: authors.map((name) => ({ "@type": "Person", name })),
@@ -117,7 +121,7 @@
  
  <meta
    name="twitter:card"
-@@ -78,4 +97,12 @@
+@@ -78,4 +100,12 @@
  {ogImage && <meta name="twitter:image" content={ogImage} />}
  {ogImage && <meta name="twitter:image:alt" content={title} />}
  

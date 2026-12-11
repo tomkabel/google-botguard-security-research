@@ -838,3 +838,35 @@ the author name and the date are not prose numbers and did not trip the number g
 description, authors and tags only), so no exclusion was added. `npm run check:embed -- --all` passes 3/3. `make web-verify`
 reports 0 console errors, 0 failed requests, every request under the base path on 127.0.0.1, three embeds ready,
 `paper.pdf` served as `application/pdf`, and the metadata above.
+
+## 12. QA pass of 2026-12-11 (what changed, where it lives)
+
+An outside QA report on the published edition (screenshots, Lighthouse and axe-core) was applied. Nothing in `paper.md` changed.
+
+- **Order of the first screen.** `index.astro` passes the Hero the title only; `MetaColumns.astro` is now a one-line byline
+  (author, date, read time, then PDF, Cite and the source link); the abstract is the first block of the article column
+  (`<h2>Abstract</h2>`, left aligned, body size, 620 px measure, listed first in the contents rail).
+- **Colour.** The template accent is 2.2:1 on the page in light mode and the embed palettes derive from it, so it is untouched.
+  `web-edition.css` defines `--link-color` (`#a04300` light, the accent in dark mode; 5.4:1 or better and 8:1 or better) and uses it
+  for links, citations, glossary terms and the focus ring (2 px).
+- **Keyboard and landmarks.** A "Skip to content" link is the first tab stop; the mobile top bar is a labelled region (`Toc.astro`
+  patch); each table's `.table-scroll` wrapper is `tabindex="0" role="region" aria-label="Table 5.3, scrollable"`
+  (`plugins/rehype/web-edition-tables.mjs`; an unnumbered table is named from its caption, `Table: Mechanism matrix`, never given a
+  number); `table-scroll.ts` fades the edge that still hides content. TOC links are at least 24 px tall.
+- **Tables.** The empty corner cell of the Axis A/B table carries visually hidden text built from the paper's own axis labels
+  (`table_corners` in `components.json`, sliced from `paper.md`); a first column that is bold in every row becomes `<th scope="row">`.
+  Table captions are shown above the table, figure captions below the card, one caption per figure (the `caption` prop; the
+  parity gate reads it). The two interactive companions of Tables 5.3 and 5.6 carry no figure number: "Figure 1" is the only
+  figure the paper has.
+- **Figures.** Reader-facing provenance (file and script names) moved into a collapsed "Data and code" disclosure per figure, still in
+  the DOM. At 390 px Figure 1 is a compact grid (one-letter category codes, key in the legend, full text in each cell's accessible
+  name) instead of 25 stacked rows; Figure 3 keeps its grid lines out of the labels and numbers. A wide table or figure stops at 960 px.
+- **Speed.** `d3.min.js` is no longer in `<head>` (the embed runtime loads it when the first figure nears the viewport);
+  `embed-runtime.js` is `defer`red behind an `Embed` queue stub in the single head script; Astro inlines the stylesheets
+  (`build.inlineStylesheets: 'always'`).
+- **Social card.** `web/tools/make_preview.mjs` renders a dedicated 1200x630 card (site name, title, author, date) from the generated
+  front matter instead of screenshotting the page; `make web-preview` regenerates it, `--check` compares it.
+- **Meta description.** `description`, `og:description` and `twitter:description` are the abstract's own first whole sentence(s)
+  that fit in 200 characters; the JSON-LD carries the full abstract in `abstract`.
+- **Patches.** `web/patches/` gained `18-Toc-astro.patch`; `02`, `03`, `06`, `07` and `09` were regenerated against the pristine
+  template (`5313a10`) and all 18 patched files reproduce byte for byte from a pristine tree.

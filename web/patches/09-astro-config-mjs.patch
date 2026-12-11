@@ -13,7 +13,7 @@
  import remarkFootnotes from 'remark-footnotes';
  import rehypeSlug from 'rehype-slug';
  import rehypeAutolinkHeadings from 'rehype-autolink-headings';
-@@ -15,7 +9,6 @@
+@@ -15,31 +9,31 @@
  import { headingAnchorOptions } from './plugins/rehype/heading-anchors.mjs';
  import rehypeReferencesAndFootnotes from './plugins/rehype/post-citation.mjs';
  import remarkIgnoreCitationsInCode from './plugins/remark/ignore-citations-in-code.mjs';
@@ -21,7 +21,10 @@
  import remarkDirective from 'remark-directive';
  import remarkOutputContainer from './plugins/remark/output-container.mjs';
  import rehypeRestoreAtInCode from './plugins/rehype/restore-at-in-code.mjs';
-@@ -25,21 +18,19 @@
+ import rehypeWrapTables from './plugins/rehype/wrap-tables.mjs';
+ import rehypeWrapOutput from './plugins/rehype/wrap-outputs.mjs';
++import rehypeWebEditionTables from './plugins/rehype/web-edition-tables.mjs';
+ // Built-in Shiki (dual themes) — no rehype-pretty-code
  
  // Plugins moved to app/plugins/*
  
@@ -42,6 +45,8 @@
 +  base: BASE,
 +  trailingSlash: 'always',
    output: 'static',
++  // Styles are inlined into the page: no render-blocking stylesheet request.
++  build: { inlineStylesheets: 'always' },
    integrations: [
 -    mermaid({ theme: 'neutral', autoTheme: true }),
      mdx(),
@@ -51,7 +56,7 @@
      // Precompress output with Gzip only (Brotli disabled due to server module mismatch)
      compressor({ brotli: false, gzip: true })
    ],
-@@ -60,9 +51,7 @@
+@@ -60,9 +54,7 @@
        }
      },
      remarkPlugins: [
@@ -61,7 +66,7 @@
        [remarkFootnotes, { inlineNotes: true }],
        remarkDirective,
        remarkOutputContainer
-@@ -70,9 +59,6 @@
+@@ -70,9 +62,6 @@
      rehypePlugins: [
        rehypeSlug,
        [rehypeAutolinkHeadings, headingAnchorOptions],
@@ -71,3 +76,13 @@
        [rehypeCitation, {
          bibliography: 'src/content/bibliography.bib',
          linkCitations: true,
+@@ -84,7 +73,8 @@
+       rehypeRestoreAtInCode,
+       rehypeCodeCopy,
+       rehypeWrapOutput,
+-      rehypeWrapTables
++      rehypeWrapTables,
++      rehypeWebEditionTables
+     ]
+   }
+ });

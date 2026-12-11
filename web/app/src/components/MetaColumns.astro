@@ -79,120 +79,48 @@ const ICON = {
 ---
 
 <header class="meta" aria-label="Article information">
-  <section
-    class={`meta-cols meta-cols--${tier}`}
-    style={`--meta-template: ${template}`}
-    data-meta-trace={multi ? "" : undefined}
-  >
-    {
-      n > 0 && (
-        <div class="meta-col meta-col--authors">
-          <p class="meta-label">Author{n > 1 ? "s" : ""}</p>
-          <ul
-            class:list={["meta-authors", "meta-list", { "is-collapsed": tier === "long" }]}
-            id="meta-authors"
-          >
-            {authors.map((a, i) => {
-              const ids = a.affiliationIndices ?? [];
-              const label = multi && ids.length
-                ? `${a.name}, ${ids.map(affName).join(", ")}`
-                : undefined;
-              return (
-                <Fragment>
-                  {i === firstHidden && (
-                    <li class="meta-gap" aria-hidden="true">{hiddenAuthors} more</li>
-                  )}
-                  <li
-                    class:list={[{ "is-extra": !keepAuthor(i) }]}
-                    data-aff={ids.length ? ids.join(" ") : undefined}
-                    aria-label={label}
-                  >
-                    {a.url ? <a href={a.url}>{a.name}</a> : <span>{a.name}</span>}
-                    {multi && ids.length > 0 && <sup aria-hidden="true">{ids.join(",")}</sup>}
-                  </li>
-                </Fragment>
-              );
-            })}
-          </ul>
-          {tier === "long" && (
-            <button
-              class="meta-expand"
-              type="button"
-              aria-expanded="false"
-              aria-controls="meta-authors"
-              data-more={`Show all ${n} authors`}
-            >
-              Show all {n} authors
-            </button>
-          )}
-        </div>
-      )
-    }
-    {
-      affiliations.length > 0 && (
-        <div class="meta-col meta-col--affs">
-          <p class="meta-label">Affiliation{multi ? "s" : ""}</p>
-          <ol
-            class:list={[
-              "meta-affs",
-              "meta-list",
-              { "is-single": !multi, "is-collapsed": affCollapsible },
-            ]}
-            id="meta-affs"
-          >
-            {affiliations.map((f, i) => (
-              <li
-                class:list={[{ "is-extra": affCollapsible && i >= AFFILIATIONS_SHOWN }]}
-                data-aff={String(f.id)}
-              >
-                {multi && <sup aria-hidden="true">{f.id}</sup>}
-                {f.url ? <a href={f.url}>{f.name}</a> : f.name}
-              </li>
-            ))}
-          </ol>
-          {affCollapsible && (
-            <button
-              class="meta-expand"
-              type="button"
-              aria-expanded="false"
-              aria-controls="meta-affs"
-              data-more={`Show all ${affiliations.length} affiliations`}
-            >
-              Show all {affiliations.length} affiliations
-            </button>
-          )}
-        </div>
-      )
-    }
-    {
-      (published || doi) && (
-        <div class="meta-col meta-col--pub">
-          <p class="meta-label">Published</p>
-          {published && (
-            <p>
+  <section class="meta-cols meta-cols--byline">
+    <div class="meta-col meta-col--byline">
+      <p class="byline">
+        <span class="byline__authors">
+          {
+            authors.map((a, i) => (
+              <Fragment>
+                {i > 0 && "; "}
+                {a.url ? <a href={a.url}>{a.name}</a> : <span>{a.name}</span>}
+              </Fragment>
+            ))
+          }
+        </span>
+        {
+          affiliations.length > 0 && (
+            <Fragment>
+              <span class="byline__sep" aria-hidden="true">·</span>
+              <span class="byline__affs">{affiliations.map((f) => f.name).join("; ")}</span>
+            </Fragment>
+          )
+        }
+        {
+          published && (
+            <Fragment>
+              <span class="byline__sep" aria-hidden="true">·</span>
               <time datetime={publishedIso}>{published}</time>
-            </p>
-          )}
-          <p class="meta-sub" data-read-time>&nbsp;</p>
-          {doi && (
-            <p class="meta-sub meta-doi">
+            </Fragment>
+          )
+        }
+        {
+          doi && (
+            <Fragment>
+              <span class="byline__sep" aria-hidden="true">·</span>
               <a href={doiUrl}>DOI {doi}</a>
-              <button
-                class="meta-copy"
-                type="button"
-                data-copy-value={doiUrl}
-                data-copy-done="DOI link copied"
-                aria-label="Copy DOI link"
-              >
-                Copy
-              </button>
-            </p>
-          )}
-        </div>
-      )
-    }
+            </Fragment>
+          )
+        }
+        <span class="byline__sep" aria-hidden="true">·</span>
+        <span class="byline__read" data-read-time></span>
+      </p>
+    </div>
     <div class="meta-col meta-col--res">
-      <p class="meta-label">Resources</p>
       <div class="meta-actions">
         <div class="meta-actions__btns">
           {
@@ -245,21 +173,15 @@ const ICON = {
               )}
             </div>
           </span>
+          {
+            links.map((l) => (
+              <a class="meta-btn" href={l.url}>
+                {l.label}
+                <Fragment set:html={ICON.ext} />
+              </a>
+            ))
+          }
         </div>
-        {
-          links.length > 0 && (
-            <ul class="meta-actions__links">
-              {links.map((l) => (
-                <li>
-                  <a href={l.url}>
-                    {l.label}
-                    <Fragment set:html={ICON.ext} />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )
-        }
       </div>
     </div>
     <span class="sr-only" aria-live="polite" data-meta-live></span>

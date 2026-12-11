@@ -23,7 +23,8 @@ app/scripts/export-pdf.mjs
 app/src/components/Accordion.astro
 app/src/components/Image.astro
 Dockerfile
-entrypoint.sh"
+entrypoint.sh
+app/src/components/Toc.astro"
 i=0
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT HUP INT TERM

@@ -51,6 +51,14 @@
     "pdf_file": "paper.pdf",
     "social_image": "social-preview.png"
   },
+  "table_corners": [
+    {
+      "_note": "Visually hidden text for the empty corner header cell of the Axis A/B table: the paper's own labels of the axes its rows and columns follow (regex group 1, sliced verbatim from paper.md).",
+      "caption_anchor": "Axis A/B quadrants",
+      "rows": {"anchor": "- **Axis B", "regex": "\\*\\*(Axis B — Attack Objective):\\*\\*"},
+      "cols": {"anchor": "- **Axis A", "regex": "\\*\\*(Axis A — Authentication State):\\*\\*"}
+    }
+  ],
   "wide_rule": {"min_columns": 6, "min_cell_chars": 100},
   "table_embeds": [
     {

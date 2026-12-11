@@ -14,6 +14,7 @@ import remarkOutputContainer from './plugins/remark/output-container.mjs';
 import rehypeRestoreAtInCode from './plugins/rehype/restore-at-in-code.mjs';
 import rehypeWrapTables from './plugins/rehype/wrap-tables.mjs';
 import rehypeWrapOutput from './plugins/rehype/wrap-outputs.mjs';
+import rehypeWebEditionTables from './plugins/rehype/web-edition-tables.mjs';
 // Built-in Shiki (dual themes) — no rehype-pretty-code
 
 // Plugins moved to app/plugins/*
@@ -29,6 +30,8 @@ export default defineConfig({
   base: BASE,
   trailingSlash: 'always',
   output: 'static',
+  // Styles are inlined into the page: no render-blocking stylesheet request.
+  build: { inlineStylesheets: 'always' },
   integrations: [
     mdx(),
     // Precompress output with Gzip only (Brotli disabled due to server module mismatch)
@@ -70,7 +73,8 @@ export default defineConfig({
       rehypeRestoreAtInCode,
       rehypeCodeCopy,
       rehypeWrapOutput,
-      rehypeWrapTables
+      rehypeWrapTables,
+      rehypeWebEditionTables
     ]
   }
 });

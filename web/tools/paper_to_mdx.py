@@ -9,6 +9,7 @@ Deterministic and idempotent: no timestamps, sorted traversal, files rewritten o
 stale generated chapters removed. Never edit the generated files; change paper.md, components.json or this script.
 See docs/web-edition.md section 3.
 """
+import html
 import importlib.util
 import json
 import os
@@ -784,10 +785,11 @@ def render_chapter(path, sec, blocks, ctx, cfg, all_blocks, gloss_entries, refs,
             imports.add("HtmlEmbed")
             desc_html = tree_to_html(inline_tree(rest), ctx)
             alt = strip_md(cap)
+            # One caption, below the card: the bold first sentence, then the rest (HtmlEmbed's `caption` prop).
+            caption_html = "<strong>" + html.escape(title, quote=False) + "</strong> " + desc_html
             out += [
                 f'<HtmlEmbed src={{{jstr(fig["embed"])}}} wide data={{{jstr(fig["data"])}}} id="fig-cost-shift"',
-                f'  title={{{jstr(title)}}}',
-                f'  desc={{{jstr(desc_html)}}} />',
+                f'  caption={{{jstr(caption_html)}}} />',
                 "",
                 f'<noscript><img src={{import.meta.env.BASE_URL.replace(/\\/+$/, "") + {jstr("/assets/figures/" + fig["asset"])}}} alt={{{jstr(alt)}}} className="web-figure-fallback" /></noscript>',
                 "",
@@ -807,6 +809,23 @@ def render_chapter(path, sec, blocks, ctx, cfg, all_blocks, gloss_entries, refs,
     return "\n".join(head + out).rstrip("\n") + "\n"
 
 
+def corner_label(b, cfg, all_blocks):
+    """Hidden text for an empty corner header cell: the paper's axis labels for the table's rows and columns, sliced
+    verbatim from paper.md (regex group 1 of each side), or None when components.json has no entry for the table."""
+    for c in cfg.get("table_corners", []):
+        if not (b["caption"] or "").startswith(c["caption_anchor"]):
+            continue
+        parts = []
+        for side in ("rows", "cols"):
+            hits = find_source_text(all_blocks, c[side]["anchor"])
+            m = re.search(c[side]["regex"], hits[0]) if hits else None
+            if not m:
+                die(f"table_corners {side} anchor or regex does not match paper.md: {c[side]['anchor']!r}")
+            parts.append(m.group(1))
+        return f"{parts[0]} (rows), {parts[1]} (columns)"
+    return None
+
+
 def render_table(b, ctx, md, imports, stats, cfg, all_blocks, side_after, to_jsx):
     header, align, rows = parse_table(b["rows"])
     wr = cfg["wide_rule"]
@@ -814,12 +833,25 @@ def render_table(b, ctx, md, imports, stats, cfg, all_blocks, side_after, to_jsx
     longest = max(len(c) for r in [header] + rows for c in r)
     wide = cols >= wr["min_columns"] or longest > wr["min_cell_chars"]
 
+    corner = corner_label(b, cfg, all_blocks)
+
     def row(cells, body_row):
         # glossary only in body rows
         return "| " + " | ".join(md(c, gloss=body_row) for c in cells) + " |"
-    md_table = [row(header, False), "| " + " | ".join(align) + " |"] + [row(r, True) for r in rows]
+    if header[0].strip() == "":
+        # An empty corner header cell is announced as nothing: it gets visually hidden text built from the paper's own
+        # axis labels (components.json "table_corners"). A table with an empty corner and no entry fails the build.
+        if corner is None:
+            die(f"table {b['id']} has an empty corner header cell and no components.json table_corners entry")
+        stats["corners"].add(b["id"])
+        head_row = "| " + " | ".join(['<span className="sr-only">' + corner + '</span>'] + [md(c, gloss=False) for c in header[1:]]) + " |"
+    else:
+        head_row = row(header, False)
+    md_table = [head_row, "| " + " | ".join(align) + " |"] + [row(r, True) for r in rows]
 
     cap_text = b["caption"] if b["caption"] is not None else b.get("lead_text")
+    # The caption keeps paper.md's position in the document order (the parity gate compares citation order); web-edition.css
+    # shows every table caption above its table, whichever side paper.md puts it on.
     cap_first = b["caption"] is None and b.get("lead_text") is not None
     cap_jsx = None
     if cap_text is not None:
@@ -858,10 +890,11 @@ def render_table(b, ctx, md, imports, stats, cfg, all_blocks, side_after, to_jsx
             continue
         imports.add("HtmlEmbed")
         stats["table_embeds"].add(b["num"])
+        # One caption below the card, like the paper's figure: the bold title, then the description.
+        cap_html = "<strong>" + html.escape(e["title"], quote=False) + "</strong> " + html.escape(e["desc"], quote=False)
         out += [
             f'<HtmlEmbed src={{{jstr(e["embed"])}}} data={{{jstr(e["data"])}}} id={{{jstr(e["id"])}}}',
-            f'  title={{{jstr(e["title"])}}}',
-            f'  desc={{{jstr(e["desc"])}}} />',
+            f'  caption={{{jstr(cap_html)}}} />',
             "",
         ]
     return out
@@ -979,7 +1012,7 @@ def main():
         all_blocks += parsed[path]
     gloss_entries = make_glossary(cfg, all_blocks)
 
-    stats = {"notes": set(), "sidenotes": set(), "accordions": set(), "wide": [], "glossary": {}, "figure": False, "table_embeds": set()}
+    stats = {"notes": set(), "sidenotes": set(), "accordions": set(), "wide": [], "glossary": {}, "figure": False, "table_embeds": set(), "corners": set()}
     outputs = {}
     counts = {}
     for path, idx in plan:

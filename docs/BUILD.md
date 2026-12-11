@@ -22,7 +22,7 @@ and is not committed. The targets:
 | `web-check` | the parity gate `web/tools/check_parity.py` below, run against the existing generated web content without regenerating it (fails with "run make web first" if that content is absent) |
 | `web-verify` | `web/tools/check_base_path.mjs`: serves `web/app/dist/` under its public base path in a temporary directory that mirrors the GitHub Pages layout and checks it in headless Chromium — no console error or failed request, every URL under the base path, three embeds rendered, `paper.pdf` served as a PDF, canonical, social, Highwire and JSON-LD metadata present (needs `make web` first; not one of the seven gates) |
 | CI (`.github/workflows/web-publish.yml`) | on a pull request to `main`: `make web` and `make web-check` (the parity gate guards the PR). On a push to `main` that touches the paper, `web/`, `analysis/`, `figures/` or `measurement/results/`: the same two steps, then the built `dist/` is synced into the `tomkabel/tomabel.ee` repo on a `sok-sync/<paper-sha>` branch. The PDF is not re-typeset in CI: the workflow copies the committed edition (see the workflow header) |
-| `web-preview` | regenerates the committed social preview image `web/app/public/social-preview.png` from the built page (`web/tools/make_preview.mjs`; run only when the title or author changes) |
+| `web-preview` | regenerates the committed social preview image `web/app/public/social-preview.png`, a dedicated 1200x630 card (site name, title, author, date) drawn from the generated front matter (`web/tools/make_preview.mjs`; run `make web-convert` first, and only when the title, author or date changes; `node web/tools/make_preview.mjs --check` compares it with the committed file) |
 
 Gate list — run from the repository root; each command exits non-zero when it fails. Seven gates are listed. All
 seven were re-run green on 2026-12-11 after `paper.md` named its author (front matter line `**Author:** Abel, T. K.`,
@@ -110,7 +110,7 @@ Pitfalls a rerunner hits:
 | Path | Description |
 |---|---|
 | `paper.md` | Full self-contained manuscript (8 sections, inline 128-reference bibliography) |
-| `README.md` | Landing page: links to the interactive web edition and the PDF |
+| `README.md` | Landing page: the read link first, then the PDF as the secondary copy and a link to this file |
 | `docs/BUILD.md` | This file: the build targets, the gate list and the pitfalls, moved from `README.md` |
 | `Makefile` | Builds `paper.pdf` from `paper.md` (pandoc, pdflatex) |
 | `analysis/` | The §5 cost model (`params.json`), the figure script and the check scripts `docs/BUILD.md`'s Build section lists |

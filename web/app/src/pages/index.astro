@@ -24,6 +24,19 @@ const docTitleHtml = (articleFM?.title ?? "Untitled article")
   .replace(/\n/g, "<br/>");
 const subtitle = articleFM?.subtitle ?? "";
 const description = articleFM?.description ?? "";
+// Meta description (description, og:, twitter:): the abstract's own first sentence(s), whole sentences quoted
+// verbatim, as many as fit in 200 characters. The full abstract stays on the page and in the JSON-LD.
+const META_DESCRIPTION_MAX = 200;
+const metaDescription = (() => {
+  const sentences = String(description).match(/[^.!?]+[.!?]+(?=\s|$)/g) ?? [];
+  let out = "";
+  for (const raw of sentences) {
+    const next = out ? `${out} ${raw.trim()}` : raw.trim();
+    if (next.length > META_DESCRIPTION_MAX) break;
+    out = next;
+  }
+  return out || String(description).slice(0, META_DESCRIPTION_MAX);
+})();
 // Accept authors as string[] or array of objects { name, url, affiliations? }
 const rawAuthors = (articleFM as any)?.authors ?? [];
 type Affiliation = { id: number; name: string; url?: string };
@@ -200,7 +213,8 @@ const links: Array<{ label: string; url: string; icon?: string }> =
     <link rel="icon" type="image/svg+xml" href={withBase("favicon.svg")} />
     <Seo
       title={docTitle}
-      description={description}
+      description={metaDescription}
+      abstract={description}
       authors={authorNames}
       authorUrls={normalizedAuthors.map((a) => a.url)}
       published={published}
@@ -210,6 +224,9 @@ const links: Array<{ label: string; url: string; icon?: string }> =
       licenceUrl={(articleFM as any)?.licenceUrl}
     />
     <script is:inline>
+      // One head script (one request once the site build moves inline scripts out): theme before first paint, a
+      // debounced ResizeObserver, and the Embed queue that lets embed scripts call Embed.mount before the deferred
+      // runtime (scripts/embed-runtime.js) has loaded; the runtime replays the queue.
       (() => {
         try {
           const saved = localStorage.getItem("theme");
@@ -220,8 +237,6 @@ const links: Array<{ label: string; url: string; icon?: string }> =
           document.documentElement.setAttribute("data-theme", theme);
         } catch {}
       })();
-    </script>
-    <script is:inline>
       // Debounce all ResizeObserver callbacks to prevent layout thrashing
       // during window resize (10+ D3 embeds re-render simultaneously otherwise)
       (() => {
@@ -243,13 +258,22 @@ const links: Array<{ label: string; url: string; icon?: string }> =
           disconnect() { this._ro.disconnect(); clearTimeout(this._timer); }
         };
       })();
+      (() => {
+        if (window.Embed) return;
+        const queue = [];
+        window.Embed = {
+          queue,
+          mount: (...args) => { queue.push(["mount", args]); },
+          whenReady: (...args) => new Promise((resolve) => queue.push(["whenReady", args, resolve])),
+        };
+      })();
     </script>
     <script type="module" src={withBase("scripts/color-palettes.js")}></script>
-    <script is:inline src={withBase("scripts/embed-runtime.js")}></script>
-
-    <script is:inline src={withBase("vendor/d3.min.js")}></script>
+    <script is:inline defer src={withBase("scripts/embed-runtime.js")}></script>
+    <!-- vendor/d3.min.js is not loaded here: the embed runtime fetches it when the first figure nears the viewport -->
   </head>
   <body>
+    <a class="skip-link" href="#main">Skip to content</a>
     <ThemeToggle />
     {template === "paper" ? (
       <HeroPaper
@@ -267,7 +291,7 @@ const links: Array<{ label: string; url: string; icon?: string }> =
         <Hero
           title={docTitleHtml}
           titleRaw={docTitle}
-          description={subtitle || description}
+          description={subtitle}
           banner={banner}
         />
         <MetaColumns
@@ -294,7 +318,13 @@ const links: Array<{ label: string; url: string; icon?: string }> =
 
     <section class="content-grid">
       <Toc expanded={tocExpanded} />
-      <main>
+      <main id="main" tabindex="-1">
+        {description && (
+          <section class="abstract" aria-labelledby="abstract-heading">
+            <h2 id="abstract-heading" class="abstract__label">Abstract</h2>
+            <p class="abstract__text">{description}</p>
+          </section>
+        )}
         <Article />
       </main>
     </section>
@@ -309,6 +339,10 @@ const links: Array<{ label: string; url: string; icon?: string }> =
     />
 
     <DebugGrid />
+
+    <script>
+      import "../scripts/web-edition/table-scroll";
+    </script>
 
     <script>
       // Open external links in a new tab; keep internal anchors in-page

@@ -164,7 +164,7 @@ def md_norm(text):
 # ======================================================================================
 
 BLOCK_TAGS = {"figure", "figcaption", "Wide", "Note", "Accordion", "div", "ol", "li", "noscript"}
-INLINE_TAGS = {"em", "strong", "code"}
+INLINE_TAGS = {"em", "strong", "code", "span"}
 KNOWN_TAGS = BLOCK_TAGS | INLINE_TAGS | {"a", "Glossary", "HtmlEmbed", "img", "Sidenote", "h2", "h3"}
 DEC = json.JSONDecoder()
 
@@ -270,7 +270,10 @@ def web_flow(src, origin):
                 out(str(attrs.get("term", "")))
                 extras.append(("glossary definition", str(attrs.get("definition", ""))))
             elif name == "HtmlEmbed":
-                out("\n\n⟪CAP⟫" + str(attrs.get("title", "")) + " " + html_to_flow(str(attrs.get("desc", ""))) + "⟪/CAP⟫\n\n")
+                # A caption is the `caption` prop (HTML: bold title, then the description) or the older title + desc pair.
+                cap = (html_to_flow(str(attrs["caption"])) if "caption" in attrs
+                       else str(attrs.get("title", "")) + " " + html_to_flow(str(attrs.get("desc", ""))))
+                out("\n\n⟪CAP⟫" + cap + "⟪/CAP⟫\n\n")
             elif name == "img":
                 extras.append(("figure alt", str(attrs.get("alt", ""))))
             elif name in ("Sidenote", "noscript"):
