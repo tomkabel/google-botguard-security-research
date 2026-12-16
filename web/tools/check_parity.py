@@ -7,10 +7,10 @@ Reads:   paper.md (canonical), web/app/src/content/{_article.mdx,bibliography.bi
          analysis/check_refs.py (imported for the canonical citation regex and range expansion);
          web/app/dist/index.html when present (headings only, informational when stale).
 Writes:  nothing. Exit 1, listing every difference, unless all three gates pass:
-  1. citations   reference text per key r001..r128 in bibliography.bib and in the References chapter equals paper.md;
+  1. citations   reference text per key r001..r140 in bibliography.bib and in the References chapter equals paper.md;
                  per heading region and per paragraph / list item / table row, the ordered citation groups (ranges
                  expanded) equal the web chapter's linked groups; every web citation is a link to its own #bib-rNNN,
-                 and every reference 1..128 is the target of at least one link (range-interior links are visually hidden)
+                 and every reference 1..140 is the target of at least one link (range-interior links are visually hidden)
   2. headings    every paper.md heading (all levels) appears verbatim, in order, at the mapped level
   3. numbers     bidirectional, per chapter, as a multiset: every numeric token of the web prose equals one of paper.md's
                  and vice versa; embed data and embed HTML numbers must be in paper.md or a declared source
@@ -41,7 +41,7 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 PAPER = os.path.join(REPO, "paper.md")
 CONTENT = os.path.join(REPO, "web", "app", "src", "content")
 DIST = os.path.join(REPO, "web", "app", "dist", "index.html")
-N_REFS = 128
+N_REFS = 140
 
 # The WCAG 2.x relative-luminance and contrast-ratio constants: arithmetic in an embed's text-colour picker,
 # not data and not prose. Nothing else in embed script code is exempt.

@@ -257,7 +257,7 @@ Table: Tier assignment under Operator Synthesis. Bracketed numbers source each c
 
 SDK-based residential proxy networks (Bright Data, the former Hola network) are not a PAT bypass. They relay traffic through consenting users' devices [89] and supply IP reputation (§5.3), not attestation.
 
-Farmed or relayed attestations are valid and indistinguishable at the attestation layer. The defender's recourse is server-side metadata: ASN reputation, IP-to-account cardinality, velocity limits and cross-session patterns.
+Farmed or relayed attestations are valid and indistinguishable at the attestation layer. The defender's recourse is server-side metadata: ASN reputation, IP-to-account cardinality, velocity limits and cross-session patterns (Appendix F).
 
 **The software-anchor ceiling: token farming.** PACT-style anchors replace the device-compromise ceiling with an account-acquisition ceiling (§6.4). Bulk registration, credential stuffing and cheap subscriptions feed token farming, as designers expect [90]. The cryptographic layer prevents only certain linkability [4], not polluted tokens, so verifier-side rate limiting remains necessary for any anchor [91].
 
@@ -825,6 +825,30 @@ Under the APB threat model, three insights follow.
 
 **[128]** Regulation (EU) 2022/1925 (Digital Markets Act), Art. 6(7). OJ L 265, 12.10.2022, p. 1.
 
+**[129]** J. Althouse, J. Atkinson, and J. Atkins. "TLS Fingerprinting with JA3 and JA3S." *Salesforce Engineering Blog*, January 15, 2019. URL: https://engineering.salesforce.com/tls-fingerprinting-with-ja3-and-ja3s-247362855967/
+
+**[130]** J. Althouse. "JA4+ Network Fingerprinting." *FoxIO Blog*, September 26, 2023. URL: https://foxio.io/blog/ja4-network-fingerprinting
+
+**[131]** FoxIO. "JA4T: TCP Fingerprinting." *FoxIO Blog*, April 23, 2024. URL: https://foxio.io/blog/ja4t-tcp-fingerprinting
+
+**[132]** M. Thomson, Ed., and C. Benfield, Ed. "HTTP/2." *RFC 9113*, IETF, June 2022. DOI: 10.17487/RFC9113.
+
+**[133]** J. Iyengar, Ed., and M. Thomson, Ed. "QUIC: A UDP-Based Multiplexed and Secure Transport." *RFC 9000*, IETF, May 2021. DOI: 10.17487/RFC9000.
+
+**[134]** M. Husák, M. Čermák, T. Jirsík, and P. Čeleda. "HTTPS Traffic Analysis and Client Identification Using Passive SSL/TLS Fingerprinting." *EURASIP Journal on Information Security*, Vol. 2016, Article 6, 2016. DOI: 10.1186/s13635-016-0030-7.
+
+**[135]** M. Zalewski. "p0f v3: Passive Fingerprinter." Tool documentation, *lcamtuf.coredump.cx*, 2014. URL: https://lcamtuf.coredump.cx/p0f3/
+
+**[136]** Akamai Technologies. "Bots Tampering with TLS to Avoid Detection." *Akamai Security Blog*, May 15, 2019. URL: https://www.akamai.com/blog/security/bots-tampering-with-tls-to-avoid-detection
+
+**[137]** Akamai Technologies. "Evading Link Scanning Security Services with Passive Fingerprinting." *Akamai Security Blog*, December 9, 2020. URL: https://www.akamai.com/blog/security/evading-link-scanning-security-services-with-passive-fingerprinting
+
+**[138]** P. A. Grassi, J. L. Fenton, et al. "Digital Identity Guidelines: Authentication and Lifecycle Management." *NIST Special Publication 800-63B*, June 2017 (with subsequent updates). URL: https://csrc.nist.gov/pubs/sp/800/63/b/upd2/final
+
+**[139]** T. K. Abel. "What Client-Side Trust Is Actually Worth." *tomabel.ee*, 2026. URL: https://tomabel.ee/disclosures/what-client-side-trust-is-actually-worth. Self-citation, not peer-reviewed.
+
+**[140]** T. K. Abel. "The Achilles' Heel of Estonia's e-State — Smart-ID / eID Research." *tomabel.ee*, 2026. URL: https://tomabel.ee/disclosures/smart-id-achilles-heel. Self-citation, not peer-reviewed.
+
 ---
 
 ## Appendix A: Ethics Considerations
@@ -870,3 +894,25 @@ Passkeys (FIDO2/WebAuthn [34]) bind credentials to the relying party's origin, w
 ### E.3 The Temporal Arms Race (from §3.5)
 
 Point-in-time VMs rely on a race between the defender's rotation lifetime `T_Life` and the attacker's per-build reverse-engineering time `T_RE`. For Botguard, grey literature reports a hand-built token generator valid for only one bytecode sample [75, 77]; the rotation interval is not public. Automated deobfuscation [10, 82–84] and learned code models [85, 86] lowered `T_RE`, and hardening such as Loki [79] responded; that `T_RE` was approaching `T_Life` is our inference, not a measurement. Under Operator Synthesis the VM runs as a black box [78], so software-only obfuscation imposes no VM-level cost (L2, §3.4).
+
+## Appendix F: Server-Side Traffic-Artifact Continuity (from §4.3)
+
+Server-side defences are out of scope (§1.3, §3.1), yet §4.3 ends on server-side metadata as the defender's recourse once an attestation is valid but attacker-controlled. This appendix examines one slice of that recourse. Its sources were gathered outside the §3.1 search and are not part of the coded corpus; what follows is our analysis, not a literature review.
+
+**The surface.** *Passive traffic-artifact continuity* is a session-level signal derived from connection properties that the browser's JavaScript runtime neither controls nor reports: the TLS ClientHello cipher, extension and curve ordering (JA3 [129]) and its JA4+ successors across TLS, HTTP and TCP [130, 131]; HTTP/2 settings and framing behavior [132]; and transport fields any terminating server observes. Initial TCP window size exists only for sessions carried over TCP, since HTTP/3 runs over QUIC and UDP [133]; the initial TTL or Hop Limit and the path MTU are inferred from arriving packets on either transport. Passive TLS and TCP/IP fingerprinting is an old technique [134, 135] and is deployed at CDN scale for bot detection [136, 137].
+
+**Why it survives Operator Synthesis.** The signal is orthogonal to Axis C. Operator Synthesis changes how a browser is driven, not what its network stack emits: a VLM-driven, a human and a scripted session from the same browser binary on the same OS present the same handshake. Like Tier 1 (§4.2), the signal is independent of input modality, here without a hardware root of trust or platform-vendor coordination.
+
+**Limits.** It is a risk signal, not an authenticator in the sense of NIST SP 800-63B [138]. It can gate a step-up challenge, as a failed DBSC proof or an exhausted PAT budget does (§4.3), but never asserts an identity. It can also be evaded: bots spoof TLS fingerprints in production [136], and tooling that reproduces a target browser's TLS, HTTP/2 and TCP fingerprints defeats any single layer. Its value lies in cross-layer coherence, scored as a probability rather than as a hard gate. A residential proxy subscription (§5.3) buys IP reputation, not TLS and TCP coherence with the proxy's declared identity; the two are separate cost items.
+
+**Cost accounting.** The §5.1 identity carries over with a different denominator:
+
+```text
+C_evasion_effective = (C_proxy + C_spoof + C_state) / P(score below step-up threshold | spoofed layers)
+```
+
+`C_proxy` and `C_state` recur per session; `C_spoof` is a fixed tooling cost amortised until the scoring implementation changes. We have no value for the denominator. Measuring it against a real scoring implementation and a real spoofing harness belongs on the §7.1 agenda.
+
+**A centralization counterpoint.** Unlike the schemes in Table 6.1, a first-party continuity score needs no platform attester, issuer economy or accreditation: any origin that terminates its own TLS can compute it. It answers session continuity, not personhood or device integrity, so it does not replace the attestation of §6. Needing no coordination also means no interoperability: each origin defines "continuous" on its own traffic. That is the opposite failure mode to PACT's concentration (§6.4), not a resolution of the §6.3 tension.
+
+**Disclosure.** One edge implementation of such scoring is the author's own system. We mention it only to show that the architecture can be built, not as evidence of accuracy, which is unmeasured. The same argument, that an attestation not bound to the context it secures degrades into a portable signal, appears in the author's essays [139, 140]; these are self-citations and not peer-reviewed.
