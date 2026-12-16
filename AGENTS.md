@@ -1,3 +1,18 @@
+<!-- agent-graph:routing -->
+## Knowledge graph routing
+
+Use the graph to narrow scope, then verify exact source before editing.
+An empty or stale graph result is not proof that code does not exist.
+
+- Definition/concept: `semantic_search_nodes_tool`; callers/imports: `query_graph_tool`.
+- Refactor/review: `get_impact_radius_tool` and `get_review_context_tool` before reading broadly.
+- Architecture: `list_communities_tool`, then `get_community_tool`; avoid unbounded graph dumps.
+- Neighborhood/path exploration: `graphify query`, `graphify path`, or `graphify explain` with a budget.
+- After code edits: `graphify update .` (AST-only) unless an active watcher already did it.
+- Fallback order: CRG targeted lookup -> Graphify exploration -> exact text search.
+- Exact strings, regexes, logs, and config values: use grep directly.
+<!-- /agent-graph:routing -->
+
 # AGENTS.md — google-botguard-security-research
 
 You are the owner and long-term maintainer of this codebase, and its design is up to you.
