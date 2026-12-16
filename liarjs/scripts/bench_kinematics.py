@@ -33,18 +33,31 @@ def wilson(k, n, z=1.96):
     return p, max(0.0, c - h), min(1.0, c + h)
 
 
-def trace_sessions(path):
+def trace_sessions(path, tol_ms=50.0, skip=0):
     """Split a trace .jsonl into page sessions.
 
-    Each line is one telemetry flush (every 5 s, on pointerup/pointerout/pagehide), not one session; a
-    reload restarts performance.now(), so a new session starts where a flush's `t` goes backwards.
+    Each line is one telemetry flush (every 5 s, on pointerup/pointerout/pagehide), not one session.
+    A new session starts where:
+      * the flush carries a page id (`sid`, written by local_replica.py since this fix) that differs
+        from the previous flush's; or, for traces recorded before `sid` existed,
+      * the flush's `t` goes backwards (a reload restarts performance.now()), or
+      * the flush holds an event stamped earlier than the previous flush was sent. Events are buffered
+        after a flush, so in one page their timeStamp is >= the previous flush's `t`; an earlier stamp
+        means a new page clock (catches an early pagehide flush followed by the next page's 5 s flush).
+    Without `sid`, a reload whose new page records no event before the old page's last flush time stays
+    undetectable; the committed traces were checked and show no such case with events in it.
+    `skip` drops the first lines (records appended by earlier runs under the same label).
     """
-    out, prev = [], None
-    for line in open(path):
+    out, prev, prev_sid = [], None, None
+    for n, line in enumerate(open(path)):
+        if n < skip:
+            continue
         e = json.loads(line)
-        if prev is None or e["t"] < prev:
+        ts = [d["t"] for d in e.get("disp", [])] + [r["t"] for r in e.get("raw", [])]
+        if (prev is None or e["t"] < prev or e.get("sid", prev_sid) != prev_sid
+                or (ts and min(ts) < prev - tol_ms)):
             out.append([])
-        prev = e["t"]
+        prev, prev_sid = e["t"], e.get("sid")
         out[-1].append(e)
     return out
 

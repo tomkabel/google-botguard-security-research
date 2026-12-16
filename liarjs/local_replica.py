@@ -32,6 +32,7 @@ TELEMETRY = r"""
 const Q = new URLSearchParams(location.search);
 const LABEL = Q.get('label') || 'anon';
 const T0 = performance.now();
+const SID = Math.random().toString(36).slice(2) + Date.now().toString(36);  // one id per page load
 const raw = [], disp = [];
 const dc = {
   maxTouchPoints: navigator.maxTouchPoints,
@@ -42,7 +43,7 @@ const dc = {
   ua: navigator.userAgent, languages: navigator.languages,
 };
 function flush() {
-  const body = JSON.stringify({label: LABEL, deviceClass: dc, raw: raw.splice(0), disp: disp.splice(0),
+  const body = JSON.stringify({label: LABEL, sid: SID, deviceClass: dc, raw: raw.splice(0), disp: disp.splice(0),
                                t: performance.now() - T0});
   navigator.sendBeacon ? navigator.sendBeacon('/telemetry', body) : fetch('/telemetry', {method:'POST', body});
 }

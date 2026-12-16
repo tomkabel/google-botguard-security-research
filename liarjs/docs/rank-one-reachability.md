@@ -93,6 +93,6 @@ paper's own detectors against generator families on `127.0.0.1`, with no remote 
    and `npx liarjs diff` the pair into `liarjs/diffs/` (still empty; the provisioning loop never ran).
 3. **Take the challenge with a hand on the pointer** (8 points, intended affordance, single staged run).
 4. **Publish the complement**, which is already half-built: the Bot-Bench false-positive rates
-   (19.5 % / 25.0 % / 0.5 % on degraded motor control, n = 19,136 each), the coverage gap (the shipped
+   (19.5 % / 25.0 % / 0.5 % of synthetically perturbed human movements under tremor-dominant / slow-and-steady / dystonic conditions, n = 19,136 each; local detectors, not the oracle), the coverage gap (the shipped
    package contains no L1b, L3 or L4 rules at all), the ruleset-count reconciliation, the honest-hardware
    false positives, and the inter-rater comparison the board itself hints at.

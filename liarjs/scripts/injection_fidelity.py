@@ -39,10 +39,13 @@ def straight(pts):
     return float(d / L) if L else 1.0
 
 
-def delivered_movements(path):
-    """Segments exactly as measurement/kinematics.py would cut them, in page coordinates."""
+def delivered_movements(path, skip=0):
+    """Segments exactly as measurement/kinematics.py would cut them, in page coordinates.
+
+    `skip` = trace lines written before this run started (plan field `trace_start_line`; plans recorded
+    before that field existed come from single-run traces and use 0)."""
     segs = []
-    for sess in trace_sessions(path):  # one clock per page session; never merge across reloads
+    for sess in trace_sessions(path, skip=skip):  # one clock per page session; never merge across reloads
         ev = []
         for e in sess:
             for d in e.get("disp", []):
@@ -76,6 +79,10 @@ def inject(a):
     subprocess.run(["xdotool", "type", "--delay", "12",
                     f"http://127.0.0.1:8801/liarjs-challenge?label={a.label}"])
     subprocess.run(["xdotool", "key", "Return"]); time.sleep(2.0)
+    # the trace file is appended to across runs: remember where this run starts, after the old page's
+    # pagehide flush has landed and before any movement is injected
+    trace = os.path.join(HERE, "traces", a.label + ".jsonl")
+    start = sum(1 for _ in open(trace)) if os.path.exists(trace) else 0
     em = XTest()
     plans = []
     for i in range(a.moves):
@@ -90,7 +97,7 @@ def inject(a):
             if d > 0:
                 time.sleep(d)
         em.click()
-        plans.append({"idx": i, "p0": p0, "p1": tgt, "n_planned": len(pts), "planned": [(round(x, 2), round(y, 2)) for _, x, y in pts]})
+        plans.append({"idx": i, "trace_start_line": start, "p0": p0, "p1": tgt, "n_planned": len(pts), "planned": [(round(x, 2), round(y, 2)) for _, x, y in pts]})
         print(f"move {i}: planned {len(pts)} samples {p0} -> {tgt}", flush=True)
         time.sleep(a.gap)
     return plans
@@ -117,7 +124,8 @@ def main():
 
 
 def analyze(a, plans):
-    segs = delivered_movements(os.path.join(HERE, "traces", a.label + ".jsonl"))
+    skip = plans[0].get("trace_start_line", 0) if plans else 0
+    segs = delivered_movements(os.path.join(HERE, "traces", a.label + ".jsonl"), skip)
     m = min(len(segs), len(plans))
     # window-to-viewport offset (screen px -> clientX/Y), estimated from movement *starts* so the
     # endpoint comparison does not calibrate itself

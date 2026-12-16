@@ -27,10 +27,12 @@ Passing the rule therefore *requires* deviation, not smoothness:
 | 0.827 (paper's human median, feature space) | 0.280 | 20.9 % |
 | 0.655 (raw Balabit corpus median, n = 6,269) | 0.444 | 52.6 % |
 
-The closed form is a shallow-slope approximation, measured against densely sampled parabolas in the
-verification pass: exact to 0.06 % at h/d = 0.10 and 1.6 % at h/d = 0.25, always slightly
-*over-stating* the bow a target S needs. Treat the table as an upper bound on the required deviation
-(the error is ≤2 % across the band a human-like target sits in), not as a precise instrument.
+The closed form is a shallow-slope approximation. Against densely sampled parabolas, d + 8h²/(3d)
+*over-states* the arc length (by 0.06 % at h/d = 0.10 and 1.6 % at h/d = 0.25), so for a given bow it
+under-states S, and inverted it *under-states* the bow a target S needs. Treat the table as a lower
+bound on the required deviation, not as a precise instrument. Numerically inverting the exact
+parabola arc length gives 0.053 at the rule's line (+0.8 %), 0.144 at S = 0.95 (+2.7 %), 0.214 at
+0.90 (+4.8 %), 0.276 at 0.85 (+7.4 %), 0.304 at 0.827 (+8.6 %) and 0.531 at 0.655 (+19.6 %).
 
 ## 2. Where the generator actually stands
 

@@ -215,12 +215,17 @@ detectors sit near 0 % was **not** reached.
    a raw JA3/JA4 outside Enterprise, so the wire half is ClientHello length plus extension/cipher
    hashes (`packages/cli/README.md:234`). This is exactly the gap a JA4-capable `/api/net.json` would
    close (a server-side network observer was configured for that evaluation; the adapter is `planned — not implemented`).
-6. **Assistive-technology false positives are unmeasured by the oracle.** Applying motor-degradation
-   perturbations to *real* Balabit human feature vectors and asking the repo's detectors: tremor-dominant
-   **19.5 %** [19.0, 20.1], slow-and-steady **25.0 %** [24.4, 25.6], dystonic **0.5 %** [0.4, 0.6]
-   (n = 19,136 perturbed held-out movements each). One in four slow-and-steady users, and one in five
-   tremor-dominant ones, is flagged as a bot by a rule the oracle
-   exposes as proof-of-humanity.
+6. **Assistive-technology false positives are unmeasured by the oracle.** We applied synthetic
+   motor-degradation perturbations to *real* Balabit held-out human feature vectors (n = 19,136 per
+   condition) and scored them with the repo's local detectors, not the oracle. Flagged by either
+   detector: **19.5 %** [19.0, 20.1] of perturbed movements under the tremor-dominant condition,
+   **25.0 %** [24.4, 25.6] under slow-and-steady, and **0.5 %** [0.4, 0.6] under dystonic. Almost all
+   of the first two come from the local straightness rule `is_bot` in `measurement/kinematics.py`
+   (S > 0.9925, N = 1): 3,711 of 3,739 and 4,781 of 4,785 flags; the dystonic flags are all the
+   classifier's. These are perturbed vectors, not measured users with motor impairments, so the rates
+   are not a share of such users. The oracle did not score these vectors: its `driver-synthetic` check
+   pairs straightness with a second corroborating tell and its threshold is unpublished (`rules.json`),
+   so what it would do with them is unknown.
 7. **`cf-bot` versus fingerprint reputation.** The board mixes measured coherence with community
    verdicts (Iphey, CreepJS, BrowserScan) from other tools on other days — the snapshot itself labels
    each of those "independent".
@@ -353,7 +358,8 @@ the live artefact is the kept screenshot named above.
 > injected at the OS level, measured against a research paper's own kinematic detectors. The headline
 > number is 8 % flagged versus 35 % for the textbook min-jerk model it replaces — and the honest part
 > is *why*: the classifier is beaten, the paper's straightness rule isn't, and the same rule flags
-> 20–25 % of real humans whose motor control is degraded. Both numbers, and the reproducer, are in the
+> 19–25 % of real human movements once they are synthetically perturbed toward tremor-dominant or
+> slow-and-steady control (0.5 % under the dystonic condition). Both numbers, and the reproducer, are in the
 > repository.
 
 **5. Conference talk / SoK preprint artifact.**
@@ -399,8 +405,9 @@ the live artefact is the kept screenshot named above.
    published counts describe three real ones (28 / 40 / 52–57), and a scan's own result view adds a
    seventh.
 5. A physiological generator cuts the research classifier's flag rate from 35 % to 8 % (n = 25,
-   Wilson [2 %, 25 %]); the surviving flags are a straightness rule that also flags 20–25 % of real
-   humans with degraded motor control.
+   Wilson [2 %, 25 %]); the surviving flags are a straightness rule that also flags 19–25 % of real
+   human movements perturbed toward tremor-dominant or slow-and-steady control (0.5 % under the
+   dystonic condition; perturbed vectors, not measured users).
 6. A provisioned honest Linux desktop plus a hand on the pointer scores **100/100, grade A+** — reached
    with a Vulkan backend flag, a V8 memory flag and a German locale, all three chosen because of a
    check's table rather than because of the machine.
