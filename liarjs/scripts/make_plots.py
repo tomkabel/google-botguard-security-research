@@ -98,7 +98,7 @@ def plot_heatmap():
     off = {c["id"]: c.get("weight", 0) for c in base["checks"] if c["status"] in ("bad", "warn")}
     live_map = {"gl-ext-formfactor": 16, "voice-locale": 8, "heap-os": 8,
                 "driver-unverified": 8, "cjk-fonts": 6}
-    ids = sorted(set(off) | set(live_map), key=lambda i: -(off.get(i, 0) + live_map.get(i, 0)))
+    ids = sorted(set(off) | set(live_map), key=lambda i: (-(off.get(i, 0) + live_map.get(i, 0)), i))
     W, H = 760, 120 + 34 * len(ids)
     body = [f'<text x="20" y="26" font-size="14" font-weight="bold">check x run deductions (px)</text>',
             '<text x="20" y="44" font-size="11" fill="#555">left: npx liarjs@0.4.0 --offline (published ruleset, schema 2) · right: liarjs.dev live scan 2026-10-26</text>',
