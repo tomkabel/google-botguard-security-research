@@ -349,7 +349,10 @@ SEC_RE = re.compile(
     r"(?P<kw>§|Sections?)(?P<sp>\s?)(?P<body>" + NUM +
     r"(?:(?:–|-)§?" + NUM + r"|, §?\d+\.\d+|, §\d+|, " + NUM + r"(?=[,;)]| and)| and §?" + NUM + r")*)")
 TBL_RE = re.compile(r"(?P<kw>Tables?)(?P<sp> )(?P<body>" + NUM + r"(?:(?:–)" + NUM + r"|, " + NUM + r")*)")
-APP_RE = re.compile(r"(?P<kw>Appendix|Appendices)(?P<sp> )(?P<body>[A-F](?:(?:–|, | and )[A-F])*)(?![A-Za-z])")
+# Appendix letters the converter links. chapter_plan() dies on any H2 it does not plan, so a new appendix
+# fails the build until it is added there; widen this range in the same edit.
+APPENDIX_LETTERS = "A-F"
+APP_RE = re.compile(rf"(?P<kw>Appendix|Appendices)(?P<sp> )(?P<body>[{APPENDIX_LETTERS}](?:(?:–|, | and )[{APPENDIX_LETTERS}])*)(?![A-Za-z])")
 
 
 class Ctx:
@@ -413,7 +416,7 @@ def link_tokens(body, lookup, ctx, kind):
         tid = lookup.get(tok)
         ctx.xrefs.append((kind, tok, bool(tid)))
         return f"[{tok}](#{tid})" if tid else tok
-    return re.sub(NUM if kind != "appendix" else r"[A-F]", repl, body)
+    return re.sub(NUM if kind != "appendix" else rf"[{APPENDIX_LETTERS}]", repl, body)
 
 
 def xref_to_md(text, ctx):
@@ -613,7 +616,7 @@ def register_targets(sections, plan, parsed, ctx):
         m = re.match(r"^(\d+)\. ", h2)
         if m:
             ctx.sec_ids[m.group(1)] = hid
-        m = re.match(r"^Appendix ([A-F]):", h2)
+        m = re.match(rf"^Appendix ([{APPENDIX_LETTERS}]):", h2)
         if m:
             ctx.app_ids[m.group(1)] = hid
         h3s = {}
@@ -642,7 +645,7 @@ def register_tables(sections, plan, parsed, ctx):
     """tbl-<N-M> for numbered captions, tbl-<section>-<k> otherwise. Also returns table ids in document order."""
     for path, idx in plan:
         h2, body = sections[idx]
-        sec_no = (re.match(r"^(\d+)\.", h2) or re.match(r"^Appendix ([A-F])", h2) or [None, "x"])[1]
+        sec_no = (re.match(r"^(\d+)\.", h2) or re.match(rf"^Appendix ([{APPENDIX_LETTERS}])", h2) or [None, "x"])[1]
         blocks = parsed[path]
         k = 0
         for bi, b in enumerate(blocks):
