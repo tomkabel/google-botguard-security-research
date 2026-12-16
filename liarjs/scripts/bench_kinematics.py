@@ -44,6 +44,10 @@ def trace_sessions(path, tol_ms=50.0, skip=0):
       * the flush holds an event stamped earlier than the previous flush was sent. Events are buffered
         after a flush, so in one page their timeStamp is >= the previous flush's `t`; an earlier stamp
         means a new page clock (catches an early pagehide flush followed by the next page's 5 s flush).
+    The third rule assumes the browser does not dispatch an input event more than `tol_ms` after a
+    timer flush that was stamped later than the event; no spec guarantees that ordering, so a delayed
+    event beyond the tolerance would split one movement across two sessions. Only the offline analysis
+    of pre-`sid` traces depends on it; traces carrying `sid` use the first rule alone.
     Without `sid`, a reload whose new page records no event before the old page's last flush time stays
     undetectable; the committed traces were checked and show no such case with events in it.
     `skip` drops the first lines (records appended by earlier runs under the same label).
@@ -54,8 +58,11 @@ def trace_sessions(path, tol_ms=50.0, skip=0):
             continue
         e = json.loads(line)
         ts = [d["t"] for d in e.get("disp", [])] + [r["t"] for r in e.get("raw", [])]
-        if (prev is None or e["t"] < prev or e.get("sid", prev_sid) != prev_sid
-                or (ts and min(ts) < prev - tol_ms)):
+        if "sid" in e and prev_sid is not None:
+            new = e["sid"] != prev_sid
+        else:
+            new = prev is None or e["t"] < prev or bool(ts and min(ts) < prev - tol_ms)
+        if new:
             out.append([])
         prev, prev_sid = e["t"], e.get("sid")
         out[-1].append(e)

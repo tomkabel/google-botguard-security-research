@@ -359,7 +359,7 @@ the live artefact is the kept screenshot named above.
 > number is 8 % flagged versus 35 % for the textbook min-jerk model it replaces — and the honest part
 > is *why*: the classifier is beaten, the paper's straightness rule isn't, and the same rule flags
 > 19–25 % of real human movements once they are synthetically perturbed toward tremor-dominant or
-> slow-and-steady control (0.5 % under the dystonic condition). Both numbers, and the reproducer, are in the
+> slow-and-steady control (the dystonic condition's 0.5 % comes from the classifier, not the rule). Both numbers, and the reproducer, are in the
 > repository.
 
 **5. Conference talk / SoK preprint artifact.**
@@ -406,8 +406,8 @@ the live artefact is the kept screenshot named above.
    seventh.
 5. A physiological generator cuts the research classifier's flag rate from 35 % to 8 % (n = 25,
    Wilson [2 %, 25 %]); the surviving flags are a straightness rule that also flags 19–25 % of real
-   human movements perturbed toward tremor-dominant or slow-and-steady control (0.5 % under the
-   dystonic condition; perturbed vectors, not measured users).
+   human movements perturbed toward tremor-dominant or slow-and-steady control (perturbed vectors,
+   not measured users; the dystonic condition's 0.5 % comes from the classifier, not the rule).
 6. A provisioned honest Linux desktop plus a hand on the pointer scores **100/100, grade A+** — reached
    with a Vulkan backend flag, a V8 memory flag and a German locale, all three chosen because of a
    check's table rather than because of the machine.
