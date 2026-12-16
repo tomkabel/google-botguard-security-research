@@ -1,4 +1,4 @@
-# SoK: Where Input Enters — Client-Side Anti-Automation When AI Agents Drive Unmodified Browsers
+# Where Input Enters — Browser Automation, Delegation and Control of Attestation
 
 **Abel, T. K.** · 2026-12-11 · [CC BY 4.0](LICENSE)
 
@@ -6,9 +6,9 @@
 
 [![Read the paper: interactive edition](https://img.shields.io/badge/READ%20THE%20PAPER-interactive%20edition-0b7285?style=for-the-badge)](https://tomabel.ee/disclosures/why-vlms-break-client-side-anti-fraud/)
 
-The interactive edition is the canonical version of this paper. The [PDF](https://tomabel.ee/disclosures/why-vlms-break-client-side-anti-fraud/paper.pdf) is the secondary, print-format copy.
+The [working manuscript](paper.md) is the source for both editions. The published links above point to the public release. The December revision is under review.
 
-A Systematization of Knowledge paper arguing that what decides whether client-side anti-automation can detect a bot is where its input enters, inside the browser runtime or at the operating system, tested on a self-hosted testbed.
+A browser can report how a selection arrived while leaving the user's instructions unknown. This review compares what a click, signature or credential establishes and who can refuse access. It examines how a service can accept many sources of evidence while one intermediary controls admission.
 
 ## Build and verification
 

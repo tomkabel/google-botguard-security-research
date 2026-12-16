@@ -1,3 +1,21 @@
+# Attestation evidence for Table 6.1
+
+The table describes rules and possible decisions. No registry count or provider market share is carried forward. The earlier snapshots below are historical and their numeric citations belong to earlier editions. Use these stable identifiers for the revised comparison.
+
+| Source and locator | Supported inference | Limit |
+|---|---|---|
+| RFC 9576 §§3.5–3.6, 4 and RFC 9578 §§5–6 | Attestation is deployment-specific. Verification can require a secret or use a public key. | Transcript protection leaves context and collusion risks. |
+| WebAuthn Level 2 §7.2 | A relying party verifies a credential assertion. | Account recovery and a mandate to transact require separate evidence. |
+| draft-ietf-webbotauth-httpsig-protocol-01 §§4–7 | Signature verification and key discovery bind covered components to a signer. | The working group leaves access to origin policy. |
+| draft-kunstmann-webbotauth-initiation-assertion-00, introduction | An initiation assertion can accompany a request. | The individual draft explicitly excludes scoped delegation. |
+| draft-jms-mole-architecture-01 §§7–9, 11 | A Moderator can accept multiple Anchors. | See [the version comparison](pact-sources.md). |
+| CELEX 32024R1183, Articles 5a, 5b, 5f and 32024R2982 | Legal basis for comparing registration, reliance and alternatives. | EUR-Lex was unavailable during retrieval. Direct legal verification remains open. |
+| EUDI Wallet ARF v2.7.3 §§6.2–6.6 | Distinct provider, relying party and credential lifecycles. | Versioned architecture retrieved from the release source. Rollout and actual recovery remain unknown. |
+
+The EU comparison is provisional. The main claim about the scope of a Moderator's discretion also follows from the two-service example without the EU row.
+
+---
+
 # C3 evidence: attestation-market centralization
 
 Scope: reviewer requests (a) to (c) on C3 and the rate-limiting question from one board. Sources are primary only (IETF, RFC Editor, GitHub repos of the proposers, Apple/Google/Cloudflare developer docs and vendor posts). All were fetched on **2026-09-24** with the `firecrawl` CLI, or with `gh api` for GitHub repository contents. `paper.md` was not edited.

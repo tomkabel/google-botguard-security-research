@@ -22,9 +22,7 @@ local function tex_table(tbl)
   for _, b in ipairs(tbl.bodies) do for _, r in ipairs(b.body) do add(r) end end
   local total = 0
   for i, w in ipairs(width) do width[i] = math.sqrt(math.min(w, 120)); total = total + width[i] end
-  local raw = 0
-  for _, w in ipairs(width) do raw = raw + w * w end
-  local wide = #width >= 6 or raw > 110 * 110 / 2
+  local wide = #width >= 3
   local env = wide and "table*" or "table"
   local spec = {}
   for i, w in ipairs(width) do

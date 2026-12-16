@@ -1,3 +1,9 @@
+# Evidence quality for the December revision
+
+The September list rates in analysis/params.json have native units, provider identifiers and observation dates. Region and billed amounts are unknown. They serve only to reproduce the historical archive. Calculating a price from a rate and logged tokens cannot validate either input. The older solver, account and install markets describe other years or products. Asking prices lack retirement, utilization and residual value. No comparable 2026 labor, device, service or abandonment series was established. Section 5 therefore reports symbolic comparisons only. The ECB EXR convention is unused. The earlier notes below retain historical numbering.
+
+---
+
 # Fact-check log (Phase 1, item 6)
 
 Accessed 2026-09-23. Tool: local Firecrawl. WebFetch/WebSearch were used where noted.

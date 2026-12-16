@@ -56,3 +56,6 @@ accelerometer agentic anonymized arXiv benchmarking ePrivacy incentivized
 
 # Appendix F (server-side traffic-artifact continuity): protocol and fingerprint acronyms, category (a)
 CDN ClientHello JA MTU QUIC TCP TTL UDP
+
+# Accessibility, attestation and economic accounting
+AT-SPI BeCAPTCHA-Mouse chs eIDAS EUDI lifecycles Motoyama nullifier Prio recoding responder UI uncached WebViews

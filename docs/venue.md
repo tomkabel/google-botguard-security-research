@@ -1,3 +1,9 @@
+# Venue status as of 16 December 2026
+
+The November 2026 submission dates have passed. The previous page budget remains a layout check only. No replacement venue, anonymity decision or submission date has been confirmed. The following record applies only to that call.
+
+---
+
 # Target venue: IEEE S&P 2027 (SoK)
 
 Sources (accessed 2026-09-23):
