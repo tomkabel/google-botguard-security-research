@@ -1,0 +1,863 @@
+{
+ "source": "https://liarjs.dev/leaderboard/ fetched 2026-10-26",
+ "snapshot": "data/leaderboard-2026-08.html",
+ "measurement_month": "2026-08",
+ "rows": [
+  {
+   "rank": 1,
+   "name": "anti-detect-browser (antibrow.com)",
+   "engine": "Chromium fork",
+   "published_score": 92,
+   "grade": "A-",
+   "challenge_deduction": 8,
+   "challenge_cap": 92,
+   "deductions": [
+    {
+     "label": "Driver challenge",
+     "check_id": "driver-unverified",
+     "weight": 8,
+     "weight_matches_source": true,
+     "source_weights": [
+      8
+     ],
+     "bucket": "unverified-driver"
+    }
+   ],
+   "described_by": "source: Measured on liarjs.dev, 2026-08. Screenshot above.",
+   "deduction_total": 8,
+   "reconstructed_raw": 92,
+   "reconstructed_score": 92,
+   "exact_match": true,
+   "clamped": false,
+   "would_exceed_cap_without_driver": true,
+   "attempted_challenge": false,
+   "by_bucket": {
+    "unverified-driver": 8
+   },
+   "network_axis_checks_fired": []
+  },
+  {
+   "rank": 2,
+   "name": "Dolphin Anty",
+   "engine": "Chromium fork",
+   "published_score": 86,
+   "grade": "B+",
+   "challenge_deduction": 8,
+   "challenge_cap": 92,
+   "deductions": [
+    {
+     "label": "Driver challenge",
+     "check_id": "driver-unverified",
+     "weight": 8,
+     "weight_matches_source": true,
+     "source_weights": [
+      8
+     ],
+     "bucket": "unverified-driver"
+    },
+    {
+     "label": "CJK fonts vs locale",
+     "check_id": "cjk-fonts",
+     "weight": 6,
+     "weight_matches_source": true,
+     "source_weights": [
+      6
+     ],
+     "bucket": "host-provisioning"
+    }
+   ],
+   "described_by": "source: Measured on liarjs.dev, 2026-08. Screenshot above. Independent context: BHW first-hand (kunfuLamb); community.",
+   "deduction_total": 14,
+   "reconstructed_raw": 86,
+   "reconstructed_score": 86,
+   "exact_match": true,
+   "clamped": false,
+   "would_exceed_cap_without_driver": true,
+   "attempted_challenge": false,
+   "by_bucket": {
+    "unverified-driver": 8,
+    "host-provisioning": 6
+   },
+   "network_axis_checks_fired": []
+  },
+  {
+   "rank": 3,
+   "name": "undetected-chromedriver",
+   "engine": "Selenium + patched chromedriver, real local Chrome 151",
+   "published_score": 77,
+   "grade": "B-",
+   "challenge_deduction": 8,
+   "challenge_cap": 92,
+   "deductions": [
+    {
+     "label": "Window vs screen bounds",
+     "check_id": "window-screen",
+     "weight": 15,
+     "weight_matches_source": true,
+     "source_weights": [
+      0,
+      8,
+      15
+     ],
+     "bucket": "cross-layer-identity"
+    },
+    {
+     "label": "Driver challenge",
+     "check_id": "driver-unverified",
+     "weight": 8,
+     "weight_matches_source": true,
+     "source_weights": [
+      8
+     ],
+     "bucket": "unverified-driver"
+    }
+   ],
+   "described_by": "source: Measured on liarjs.dev, 2026-08. Screenshot above. Hard-wall behaviour: independent engine benchmarks (techinz/ianlpaterson), 2026.",
+   "deduction_total": 23,
+   "reconstructed_raw": 77,
+   "reconstructed_score": 77,
+   "exact_match": true,
+   "clamped": false,
+   "would_exceed_cap_without_driver": false,
+   "attempted_challenge": false,
+   "by_bucket": {
+    "cross-layer-identity": 15,
+    "unverified-driver": 8
+   },
+   "network_axis_checks_fired": []
+  },
+  {
+   "rank": 4,
+   "name": "Multilogin",
+   "engine": "Mimic (Chromium) / Stealthfox (Firefox)",
+   "published_score": 70,
+   "grade": "C+",
+   "challenge_deduction": 8,
+   "challenge_cap": 92,
+   "deductions": [
+    {
+     "label": "Generic font families",
+     "check_id": "font-generic",
+     "weight": 8,
+     "weight_matches_source": true,
+     "source_weights": [
+      0,
+      8,
+      16
+     ],
+     "bucket": "host-provisioning"
+    },
+    {
+     "label": "Speech voice vs locale",
+     "check_id": "voice-locale",
+     "weight": 8,
+     "weight_matches_source": true,
+     "source_weights": [
+      8
+     ],
+     "bucket": "host-provisioning"
+    },
+    {
+     "label": "Driver challenge",
+     "check_id": "driver-unverified",
+     "weight": 8,
+     "weight_matches_source": true,
+     "source_weights": [
+      8
+     ],
+     "bucket": "unverified-driver"
+    },
+    {
+     "label": "CJK fonts vs locale",
+     "check_id": "cjk-fonts",
+     "weight": 6,
+     "weight_matches_source": true,
+     "source_weights": [
+      6
+     ],
+     "bucket": "host-provisioning"
+    }
+   ],
+   "described_by": "source: Measured on liarjs.dev, 2026-08. Screenshot above. Independent context: vendor benchmarks (self-reported) + Vastel/niespodd notes.",
+   "deduction_total": 30,
+   "reconstructed_raw": 70,
+   "reconstructed_score": 70,
+   "exact_match": true,
+   "clamped": false,
+   "would_exceed_cap_without_driver": false,
+   "attempted_challenge": false,
+   "by_bucket": {
+    "host-provisioning": 22,
+    "unverified-driver": 8
+   },
+   "network_axis_checks_fired": []
+  },
+  {
+   "rank": 5,
+   "name": "NSTBrowser",
+   "engine": "Chromium fork",
+   "published_score": 66,
+   "grade": "C",
+   "challenge_deduction": 8,
+   "challenge_cap": 92,
+   "deductions": [
+    {
+     "label": "Generic font families",
+     "check_id": "font-generic",
+     "weight": 8,
+     "weight_matches_source": true,
+     "source_weights": [
+      0,
+      8,
+      16
+     ],
+     "bucket": "host-provisioning"
+    },
+    {
+     "label": "Driver challenge",
+     "check_id": "driver-unverified",
+     "weight": 8,
+     "weight_matches_source": true,
+     "source_weights": [
+      8
+     ],
+     "bucket": "unverified-driver"
+    },
+    {
+     "label": "CJK fonts vs locale",
+     "check_id": "cjk-fonts",
+     "weight": 6,
+     "weight_matches_source": true,
+     "source_weights": [
+      6
+     ],
+     "bucket": "host-provisioning"
+    },
+    {
+     "label": "Screen color depth",
+     "check_id": "colordepth",
+     "weight": 6,
+     "weight_matches_source": true,
+     "source_weights": [
+      6
+     ],
+     "bucket": "host-provisioning"
+    },
+    {
+     "label": "Browser version age",
+     "check_id": "browser-age",
+     "weight": 6,
+     "weight_matches_source": true,
+     "source_weights": [
+      0,
+      6
+     ],
+     "bucket": "host-provisioning"
+    }
+   ],
+   "described_by": "source: Measured on liarjs.dev, 2026-08. Screenshot above. Independent context: The Web Scraping Club Royal Rumble, 2026.",
+   "deduction_total": 34,
+   "reconstructed_raw": 66,
+   "reconstructed_score": 66,
+   "exact_match": true,
+   "clamped": false,
+   "would_exceed_cap_without_driver": false,
+   "attempted_challenge": false,
+   "by_bucket": {
+    "host-provisioning": 26,
+    "unverified-driver": 8
+   },
+   "network_axis_checks_fired": []
+  },
+  {
+   "rank": 6,
+   "name": "MoreLogin",
+   "engine": "Chromium fork",
+   "published_score": 64,
+   "grade": "C-",
+   "challenge_deduction": 8,
+   "challenge_cap": 92,
+   "deductions": [
+    {
+     "label": "ICE candidate gathering",
+     "check_id": "webrtc-candidates",
+     "weight": 12,
+     "weight_matches_source": true,
+     "source_weights": [
+      12
+     ],
+     "bucket": "cross-layer-identity"
+    },
+    {
+     "label": "GPU realism",
+     "check_id": "gpu-age",
+     "weight": 10,
+     "weight_matches_source": true,
+     "source_weights": [
+      0,
+      10
+     ],
+     "bucket": "other"
+    },
+    {
+     "label": "Driver challenge",
+     "check_id": "driver-unverified",
+     "weight": 8,
+     "weight_matches_source": true,
+     "source_weights": [
+      8
+     ],
+     "bucket": "unverified-driver"
+    },
+    {
+     "label": "CJK fonts vs locale",
+     "check_id": "cjk-fonts",
+     "weight": 6,
+     "weight_matches_source": true,
+     "source_weights": [
+      6
+     ],
+     "bucket": "host-provisioning"
+    }
+   ],
+   "described_by": "source: Measured on liarjs.dev, 2026-08. Screenshot above. Independent context: The Web Scraping Club Royal Rumble, 2026; BHW community.",
+   "deduction_total": 36,
+   "reconstructed_raw": 64,
+   "reconstructed_score": 64,
+   "exact_match": true,
+   "clamped": false,
+   "would_exceed_cap_without_driver": false,
+   "attempted_challenge": false,
+   "by_bucket": {
+    "cross-layer-identity": 12,
+    "other": 10,
+    "unverified-driver": 8,
+    "host-provisioning": 6
+   },
+   "network_axis_checks_fired": []
+  },
+  {
+   "rank": 7,
+   "name": "Kameleo",
+   "engine": "Chromium / Firefox forks",
+   "published_score": 63,
+   "grade": "C-",
+   "challenge_deduction": 8,
+   "challenge_cap": 92,
+   "deductions": [
+    {
+     "label": "Window vs screen bounds",
+     "check_id": "window-screen",
+     "weight": 15,
+     "weight_matches_source": true,
+     "source_weights": [
+      0,
+      8,
+      15
+     ],
+     "bucket": "cross-layer-identity"
+    },
+    {
+     "label": "Touch points vs pointer media",
+     "check_id": "touch-pointer",
+     "weight": 8,
+     "weight_matches_source": true,
+     "source_weights": [
+      8
+     ],
+     "bucket": "other"
+    },
+    {
+     "label": "Driver challenge",
+     "check_id": "driver-unverified",
+     "weight": 8,
+     "weight_matches_source": true,
+     "source_weights": [
+      8
+     ],
+     "bucket": "unverified-driver"
+    },
+    {
+     "label": "CJK fonts vs locale",
+     "check_id": "cjk-fonts",
+     "weight": 6,
+     "weight_matches_source": true,
+     "source_weights": [
+      6
+     ],
+     "bucket": "host-provisioning"
+    }
+   ],
+   "described_by": "source: Measured on liarjs.dev, 2026-08. Screenshot above. Independent context: The Web Scraping Club Royal Rumble; Vastel.",
+   "deduction_total": 37,
+   "reconstructed_raw": 63,
+   "reconstructed_score": 63,
+   "exact_match": true,
+   "clamped": false,
+   "would_exceed_cap_without_driver": false,
+   "attempted_challenge": false,
+   "by_bucket": {
+    "cross-layer-identity": 15,
+    "other": 8,
+    "unverified-driver": 8,
+    "host-provisioning": 6
+   },
+   "network_axis_checks_fired": []
+  },
+  {
+   "rank": 8,
+   "name": "Undetectable.io",
+   "engine": "Chromium fork",
+   "published_score": 58,
+   "grade": "D",
+   "challenge_deduction": 8,
+   "challenge_cap": 92,
+   "deductions": [
+    {
+     "label": "WebGL \u2194 WebGPU GPU identity",
+     "check_id": "gpu-triad",
+     "weight": 22,
+     "weight_matches_source": true,
+     "source_weights": [
+      0,
+      8,
+      22
+     ],
+     "bucket": "cross-layer-identity"
+    },
+    {
+     "label": "Driver challenge",
+     "check_id": "driver-unverified",
+     "weight": 8,
+     "weight_matches_source": true,
+     "source_weights": [
+      8
+     ],
+     "bucket": "unverified-driver"
+    },
+    {
+     "label": "CJK fonts vs locale",
+     "check_id": "cjk-fonts",
+     "weight": 6,
+     "weight_matches_source": true,
+     "source_weights": [
+      6
+     ],
+     "bucket": "host-provisioning"
+    },
+    {
+     "label": "Screen color depth",
+     "check_id": "colordepth",
+     "weight": 6,
+     "weight_matches_source": true,
+     "source_weights": [
+      6
+     ],
+     "bucket": "host-provisioning"
+    }
+   ],
+   "described_by": "source: Measured on liarjs.dev, 2026-08. Screenshot above. Independent context: The Web Scraping Club Royal Rumble, 2026.",
+   "deduction_total": 42,
+   "reconstructed_raw": 58,
+   "reconstructed_score": 58,
+   "exact_match": true,
+   "clamped": false,
+   "would_exceed_cap_without_driver": false,
+   "attempted_challenge": false,
+   "by_bucket": {
+    "cross-layer-identity": 22,
+    "unverified-driver": 8,
+    "host-provisioning": 12
+   },
+   "network_axis_checks_fired": []
+  },
+  {
+   "rank": 9,
+   "name": "AdsPower",
+   "engine": "SunBrowser (Chromium fork)",
+   "published_score": 38,
+   "grade": "F",
+   "challenge_deduction": 8,
+   "challenge_cap": 92,
+   "deductions": [
+    {
+     "label": "WebGL \u2194 WebGPU GPU identity",
+     "check_id": "gpu-triad",
+     "weight": 22,
+     "weight_matches_source": true,
+     "source_weights": [
+      0,
+      8,
+      22
+     ],
+     "bucket": "cross-layer-identity"
+    },
+    {
+     "label": "Installed fonts vs claimed OS",
+     "check_id": "os-fonts",
+     "weight": 14,
+     "weight_matches_source": true,
+     "source_weights": [
+      0,
+      14
+     ],
+     "bucket": "cross-layer-identity"
+    },
+    {
+     "label": "ICE candidate gathering",
+     "check_id": "webrtc-candidates",
+     "weight": 12,
+     "weight_matches_source": true,
+     "source_weights": [
+      12
+     ],
+     "bucket": "cross-layer-identity"
+    },
+    {
+     "label": "Driver challenge",
+     "check_id": "driver-unverified",
+     "weight": 8,
+     "weight_matches_source": true,
+     "source_weights": [
+      8
+     ],
+     "bucket": "unverified-driver"
+    },
+    {
+     "label": "CJK fonts vs locale",
+     "check_id": "cjk-fonts",
+     "weight": 6,
+     "weight_matches_source": true,
+     "source_weights": [
+      6
+     ],
+     "bucket": "host-provisioning"
+    }
+   ],
+   "described_by": "source: Measured on liarjs.dev, 2026-08. Screenshot above. Independent context: BHW/Reddit first-hand reports; DataDome JA4 timing (2026).",
+   "deduction_total": 62,
+   "reconstructed_raw": 38,
+   "reconstructed_score": 38,
+   "exact_match": true,
+   "clamped": false,
+   "would_exceed_cap_without_driver": false,
+   "attempted_challenge": false,
+   "by_bucket": {
+    "cross-layer-identity": 48,
+    "unverified-driver": 8,
+    "host-provisioning": 6
+   },
+   "network_axis_checks_fired": []
+  },
+  {
+   "rank": 10,
+   "name": "Playwright (vanilla, headed)",
+   "engine": "CDP automation, bundled Chromium 151",
+   "published_score": 37,
+   "grade": "F",
+   "challenge_deduction": 8,
+   "challenge_cap": 92,
+   "deductions": [
+    {
+     "label": "navigator.webdriver",
+     "check_id": "webdriver",
+     "weight": 40,
+     "weight_matches_source": true,
+     "source_weights": [
+      0,
+      40
+     ],
+     "bucket": "other"
+    },
+    {
+     "label": "Window vs screen bounds",
+     "check_id": "window-screen",
+     "weight": 15,
+     "weight_matches_source": true,
+     "source_weights": [
+      0,
+      8,
+      15
+     ],
+     "bucket": "cross-layer-identity"
+    },
+    {
+     "label": "Driver challenge",
+     "check_id": "driver-unverified",
+     "weight": 8,
+     "weight_matches_source": true,
+     "source_weights": [
+      8
+     ],
+     "bucket": "unverified-driver"
+    }
+   ],
+   "described_by": "source: Measured on liarjs.dev, 2026-08. Screenshot above.",
+   "deduction_total": 63,
+   "reconstructed_raw": 37,
+   "reconstructed_score": 37,
+   "exact_match": true,
+   "clamped": false,
+   "would_exceed_cap_without_driver": false,
+   "attempted_challenge": false,
+   "by_bucket": {
+    "other": 40,
+    "cross-layer-identity": 15,
+    "unverified-driver": 8
+   },
+   "network_axis_checks_fired": []
+  },
+  {
+   "rank": 11,
+   "name": "GoLogin",
+   "engine": "Orbita (Chromium fork)",
+   "published_score": 13,
+   "grade": "F",
+   "challenge_deduction": 8,
+   "challenge_cap": 92,
+   "deductions": [
+    {
+     "label": "Font metrics vs font names",
+     "check_id": "font-metrics",
+     "weight": 20,
+     "weight_matches_source": true,
+     "source_weights": [
+      0,
+      20
+     ],
+     "bucket": "other"
+    },
+    {
+     "label": "Window vs screen bounds",
+     "check_id": "window-screen",
+     "weight": 15,
+     "weight_matches_source": true,
+     "source_weights": [
+      0,
+      8,
+      15
+     ],
+     "bucket": "cross-layer-identity"
+    },
+    {
+     "label": "Installed fonts vs claimed OS",
+     "check_id": "os-fonts",
+     "weight": 14,
+     "weight_matches_source": true,
+     "source_weights": [
+      0,
+      14
+     ],
+     "bucket": "cross-layer-identity"
+    },
+    {
+     "label": "ICE candidate gathering",
+     "check_id": "webrtc-candidates",
+     "weight": 12,
+     "weight_matches_source": true,
+     "source_weights": [
+      12
+     ],
+     "bucket": "cross-layer-identity"
+    },
+    {
+     "label": "Driver challenge",
+     "check_id": "driver-unverified",
+     "weight": 8,
+     "weight_matches_source": true,
+     "source_weights": [
+      8
+     ],
+     "bucket": "unverified-driver"
+    },
+    {
+     "label": "CJK fonts vs locale",
+     "check_id": "cjk-fonts",
+     "weight": 6,
+     "weight_matches_source": true,
+     "source_weights": [
+      6
+     ],
+     "bucket": "host-provisioning"
+    },
+    {
+     "label": "Screen color depth",
+     "check_id": "colordepth",
+     "weight": 6,
+     "weight_matches_source": true,
+     "source_weights": [
+      6
+     ],
+     "bucket": "host-provisioning"
+    },
+    {
+     "label": "Browser version age",
+     "check_id": "browser-age",
+     "weight": 6,
+     "weight_matches_source": true,
+     "source_weights": [
+      0,
+      6
+     ],
+     "bucket": "host-provisioning"
+    }
+   ],
+   "described_by": "source: Measured on liarjs.dev, 2026-08. Screenshot above. Independent context: The Web Scraping Club Royal Rumble, 2026.",
+   "deduction_total": 87,
+   "reconstructed_raw": 13,
+   "reconstructed_score": 13,
+   "exact_match": true,
+   "clamped": false,
+   "would_exceed_cap_without_driver": false,
+   "attempted_challenge": false,
+   "by_bucket": {
+    "other": 20,
+    "cross-layer-identity": 41,
+    "unverified-driver": 8,
+    "host-provisioning": 18
+   },
+   "network_axis_checks_fired": []
+  },
+  {
+   "rank": 12,
+   "name": "Playwright (vanilla, headless)",
+   "engine": "CDP automation, bundled Chromium 151",
+   "published_score": 0,
+   "grade": "F",
+   "challenge_deduction": 8,
+   "challenge_cap": 92,
+   "deductions": [
+    {
+     "label": "navigator.webdriver",
+     "check_id": "webdriver",
+     "weight": 40,
+     "weight_matches_source": true,
+     "source_weights": [
+      0,
+      40
+     ],
+     "bucket": "other"
+    },
+    {
+     "label": "Headless token in UA",
+     "check_id": "headless-ua",
+     "weight": 30,
+     "weight_matches_source": true,
+     "source_weights": [
+      30
+     ],
+     "bucket": "other"
+    },
+    {
+     "label": "Notification permission consistency",
+     "check_id": "perm-notif",
+     "weight": 15,
+     "weight_matches_source": true,
+     "source_weights": [
+      0,
+      15
+     ],
+     "bucket": "other"
+    },
+    {
+     "label": "window.chrome object",
+     "check_id": "chrome-object",
+     "weight": 12,
+     "weight_matches_source": true,
+     "source_weights": [
+      12
+     ],
+     "bucket": "other"
+    },
+    {
+     "label": "Browser UI height",
+     "check_id": "headless-viewport",
+     "weight": 15,
+     "weight_matches_source": true,
+     "source_weights": [
+      15
+     ],
+     "bucket": "other"
+    },
+    {
+     "label": "Software renderer",
+     "check_id": "headless-gpu",
+     "weight": 15,
+     "weight_matches_source": true,
+     "source_weights": [
+      15
+     ],
+     "bucket": "other"
+    },
+    {
+     "label": "Plugins vs Chrome version",
+     "check_id": "plugins-ver",
+     "weight": 10,
+     "weight_matches_source": true,
+     "source_weights": [
+      0,
+      10,
+      15
+     ],
+     "bucket": "other"
+    },
+    {
+     "label": "Generic font families",
+     "check_id": "font-generic",
+     "weight": 8,
+     "weight_matches_source": true,
+     "source_weights": [
+      0,
+      8,
+      16
+     ],
+     "bucket": "host-provisioning"
+    },
+    {
+     "label": "Driver challenge",
+     "check_id": "driver-unverified",
+     "weight": 8,
+     "weight_matches_source": true,
+     "source_weights": [
+      8
+     ],
+     "bucket": "unverified-driver"
+    },
+    {
+     "label": "navigator.languages base tag",
+     "check_id": "lang-base",
+     "weight": 6,
+     "weight_matches_source": true,
+     "source_weights": [
+      6
+     ],
+     "bucket": "other"
+    },
+    {
+     "label": "Network Information rtt",
+     "check_id": "conn-rtt",
+     "weight": 3,
+     "weight_matches_source": true,
+     "source_weights": [
+      3
+     ],
+     "bucket": "other"
+    }
+   ],
+   "described_by": "source: Measured on liarjs.dev, 2026-08. Screenshot above.",
+   "deduction_total": 162,
+   "reconstructed_raw": -62,
+   "reconstructed_score": 0,
+   "exact_match": true,
+   "clamped": true,
+   "would_exceed_cap_without_driver": false,
+   "attempted_challenge": false,
+   "by_bucket": {
+    "other": 146,
+    "host-provisioning": 8,
+    "unverified-driver": 8
+   },
+   "network_axis_checks_fired": []
+  }
+ ]
+}

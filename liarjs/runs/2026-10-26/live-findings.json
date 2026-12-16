@@ -1,0 +1,43 @@
+{
+ "host": "Chrome 156.0.8078.47 on Plasma 6 / Wayland (X11/Xwayland client), Intel UHD 620",
+ "site": "https://liarjs.dev/",
+ "date": "2026-10-26",
+ "score": 54,
+ "grade": "D",
+ "verdict": "Provisional, and 8 points short (driver challenge not taken; cap 92)",
+ "deduction_total": 46,
+ "reconstruction_exact": true,
+ "findings": [
+  {
+   "n": "01",
+   "title": "WebGL extensions vs claimed GPU",
+   "severity": "CRIT",
+   "weight": 16
+  },
+  {
+   "n": "02",
+   "title": "Speech voice vs locale",
+   "severity": "WARN",
+   "weight": 8
+  },
+  {
+   "n": "03",
+   "title": "JS heap ceiling vs claimed OS",
+   "severity": "WARN",
+   "weight": 8
+  },
+  {
+   "n": "04",
+   "title": "Driver challenge",
+   "severity": "WARN",
+   "weight": 8
+  },
+  {
+   "n": "05",
+   "title": "CJK fonts vs locale",
+   "severity": "WARN",
+   "weight": 6
+  }
+ ],
+ "dom_snapshot": "runs/2026-10-26/05-live-dom.html"
+}

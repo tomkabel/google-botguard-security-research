@@ -1,0 +1,1481 @@
+{
+  "score": 72,
+  "label": "Suspicious",
+  "checks": [
+    {
+      "id": "font-metrics",
+      "title": "Font metrics vs font names",
+      "status": "bad",
+      "detail": "Not one OS's signature families produce their own metrics: Segoe UI, Consolas, Sylfaen, Franklin Gothic Medium and the rest all measure 1689.93px, which is exactly what a family nobody has ever installed measures. The font list is names the host cannot resolve.",
+      "weight": 20
+    },
+    {
+      "id": "voice-locale",
+      "title": "Speech voice vs locale",
+      "status": "warn",
+      "detail": "Default speech voice language \"de-DE\" doesn't match locale \"en-US\", which may reveal the real host OS language.",
+      "weight": 8
+    },
+    {
+      "id": "gpu-triad",
+      "title": "WebGL ↔ WebGPU GPU identity",
+      "status": "info",
+      "detail": "WebGPU not available; only WebGL GPU present.",
+      "weight": 0
+    },
+    {
+      "id": "api-formfactor",
+      "title": "API surface vs form factor",
+      "status": "info",
+      "detail": "12/53 probed interfaces present, but this is not a secure context, where most of them are unavailable regardless of platform. Re-run on https to evaluate.",
+      "weight": 0
+    },
+    {
+      "id": "tz",
+      "title": "IP timezone ↔ browser timezone",
+      "status": "info",
+      "detail": "Browser timezone UTC; no edge view of the IP timezone to compare against.",
+      "weight": 0
+    },
+    {
+      "id": "webrtc-ip",
+      "title": "WebRTC IP exposure",
+      "status": "info",
+      "detail": "WebRTC exposed public IP(s) 198.51.100.140, 2001:db8::1; no edge view of the connection IP to compare against.",
+      "weight": 0
+    },
+    {
+      "id": "webdriver",
+      "title": "navigator.webdriver",
+      "status": "ok",
+      "detail": "webdriver=false.",
+      "weight": 0
+    },
+    {
+      "id": "native-integrity",
+      "title": "Native function integrity",
+      "status": "ok",
+      "detail": "All probed APIs are genuine [native code]; no JS-level override detected.",
+      "weight": 0
+    },
+    {
+      "id": "worker-consistency",
+      "title": "Worker ↔ main-thread consistency",
+      "status": "ok",
+      "detail": "Worker and main thread agree on UA, languages, hardware, timezone, GPU and canvas output.",
+      "weight": 0
+    },
+    {
+      "id": "canvas-lie",
+      "title": "Canvas read stability",
+      "status": "ok",
+      "detail": "Canvas is stable across repeated identical reads.",
+      "weight": 0
+    },
+    {
+      "id": "plugins-ver",
+      "title": "Plugins vs Chrome version",
+      "status": "ok",
+      "detail": "Modern 5-plugin PDF face.",
+      "weight": 0
+    },
+    {
+      "id": "perm-notif",
+      "title": "Notification permission consistency",
+      "status": "ok",
+      "detail": "Both permission APIs agree.",
+      "weight": 0
+    },
+    {
+      "id": "tz-offset",
+      "title": "Timezone internal consistency",
+      "status": "ok",
+      "detail": "UTC and getTimezoneOffset() agree.",
+      "weight": 0
+    },
+    {
+      "id": "os-fonts",
+      "title": "Installed fonts vs claimed OS",
+      "status": "ok",
+      "detail": "Font set matches the claimed linux.",
+      "weight": 0
+    },
+    {
+      "id": "font-generic",
+      "title": "Generic font families",
+      "status": "ok",
+      "detail": "sans-serif, serif and monospace resolve to three different fonts.",
+      "weight": 0
+    },
+    {
+      "id": "domrect-lie",
+      "title": "DOMRect read stability",
+      "status": "ok",
+      "detail": "DOMRect is stable across repeated reads.",
+      "weight": 0
+    },
+    {
+      "id": "window-screen",
+      "title": "Window vs screen bounds",
+      "status": "ok",
+      "detail": "The window fits inside the screen it reports.",
+      "weight": 0
+    },
+    {
+      "id": "audio-params",
+      "title": "Audio parameter realism",
+      "status": "ok",
+      "detail": "AudioContext parameter defaults match the spec.",
+      "weight": 0
+    },
+    {
+      "id": "browser-age",
+      "title": "Browser version age",
+      "status": "ok",
+      "detail": "Chrome 155 is current (stable ≈155).",
+      "weight": 0
+    }
+  ],
+  "client": {
+    "meta": {
+      "tool": "liarjs-collect",
+      "schema": 4,
+      "sdk": "0.4.0",
+      "collectedAt": "2026-10-26T20:58:31.987Z",
+      "durationMs": 2115,
+      "heavy": true,
+      "probes": [
+        "navigator",
+        "screen",
+        "viewport",
+        "intl",
+        "integrity",
+        "webgl",
+        "webgl2",
+        "canvas",
+        "fonts",
+        "domrect",
+        "misc",
+        "apisurface",
+        "audio",
+        "storage",
+        "permissions",
+        "webgpu",
+        "media",
+        "speech",
+        "webrtc",
+        "worker"
+      ],
+      "timings": {
+        "navigator": 7,
+        "screen": 1,
+        "viewport": 1,
+        "intl": 41,
+        "integrity": 6,
+        "webgl": 16,
+        "webgl2": 6,
+        "canvas": 49,
+        "fonts": 1684,
+        "domrect": 6,
+        "misc": 3,
+        "apisurface": 3,
+        "webgpu": 24,
+        "storage": 24,
+        "speech": 26,
+        "audio": 110,
+        "permissions": 113,
+        "media": 113,
+        "webrtc": 243,
+        "worker": 43
+      },
+      "fpHash": "538b01cfda9a3eee",
+      "fpHashFull": "26c760690f359daf",
+      "machineKey": "64ad2d44241f6d6c",
+      "clientId": "32d4e7326e2f5656",
+      "href": "about:blank",
+      "origin": "null",
+      "referrer": ""
+    },
+    "navigator": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+      "appVersion": "5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+      "appName": "Netscape",
+      "appCodeName": "Mozilla",
+      "platform": "Linux x86_64",
+      "oscpu": null,
+      "vendor": "Google Inc.",
+      "vendorSub": "",
+      "product": "Gecko",
+      "productSub": "20030107",
+      "language": "en-US",
+      "languages": [
+        "en-US",
+        "en"
+      ],
+      "hardwareConcurrency": 6,
+      "deviceMemory": null,
+      "maxTouchPoints": 0,
+      "webdriver": false,
+      "cookieEnabled": true,
+      "pdfViewerEnabled": true,
+      "doNotTrack": null,
+      "globalPrivacyControl": null,
+      "onLine": true,
+      "uaData": null,
+      "plugins": [
+        {
+          "name": "PDF Viewer",
+          "filename": "internal-pdf-viewer",
+          "description": "Portable Document Format",
+          "mimeTypes": [
+            {
+              "type": "application/pdf",
+              "suffixes": "pdf",
+              "description": "Portable Document Format"
+            },
+            {
+              "type": "text/pdf",
+              "suffixes": "pdf",
+              "description": "Portable Document Format"
+            }
+          ]
+        },
+        {
+          "name": "Chrome PDF Viewer",
+          "filename": "internal-pdf-viewer",
+          "description": "Portable Document Format",
+          "mimeTypes": [
+            {
+              "type": "application/pdf",
+              "suffixes": "pdf",
+              "description": "Portable Document Format"
+            },
+            {
+              "type": "text/pdf",
+              "suffixes": "pdf",
+              "description": "Portable Document Format"
+            }
+          ]
+        },
+        {
+          "name": "Chromium PDF Viewer",
+          "filename": "internal-pdf-viewer",
+          "description": "Portable Document Format",
+          "mimeTypes": [
+            {
+              "type": "application/pdf",
+              "suffixes": "pdf",
+              "description": "Portable Document Format"
+            },
+            {
+              "type": "text/pdf",
+              "suffixes": "pdf",
+              "description": "Portable Document Format"
+            }
+          ]
+        },
+        {
+          "name": "Microsoft Edge PDF Viewer",
+          "filename": "internal-pdf-viewer",
+          "description": "Portable Document Format",
+          "mimeTypes": [
+            {
+              "type": "application/pdf",
+              "suffixes": "pdf",
+              "description": "Portable Document Format"
+            },
+            {
+              "type": "text/pdf",
+              "suffixes": "pdf",
+              "description": "Portable Document Format"
+            }
+          ]
+        },
+        {
+          "name": "WebKit built-in PDF",
+          "filename": "internal-pdf-viewer",
+          "description": "Portable Document Format",
+          "mimeTypes": [
+            {
+              "type": "application/pdf",
+              "suffixes": "pdf",
+              "description": "Portable Document Format"
+            },
+            {
+              "type": "text/pdf",
+              "suffixes": "pdf",
+              "description": "Portable Document Format"
+            }
+          ]
+        }
+      ],
+      "pluginsLength": 5,
+      "mimeTypes": [
+        "application/pdf",
+        "text/pdf"
+      ],
+      "mimeTypesLength": 2,
+      "connection": {
+        "effectiveType": "4g",
+        "rtt": 100,
+        "downlink": 1.5,
+        "downlinkMax": null,
+        "saveData": false,
+        "type": null
+      },
+      "hasChromeObject": true,
+      "chromeKeys": [
+        "app",
+        "csi",
+        "loadTimes"
+      ]
+    },
+    "screen": {
+      "width": 1920,
+      "height": 1080,
+      "availWidth": 1920,
+      "availHeight": 1080,
+      "availLeft": 0,
+      "availTop": 0,
+      "colorDepth": 24,
+      "pixelDepth": 24,
+      "devicePixelRatio": 1,
+      "orientation": {
+        "type": "landscape-primary",
+        "angle": 0
+      },
+      "isExtended": null
+    },
+    "viewport": {
+      "innerWidth": 945,
+      "innerHeight": 973,
+      "outerWidth": 945,
+      "outerHeight": 1060,
+      "screenX": 10,
+      "screenY": 10,
+      "chromeHeight": 87,
+      "visualViewportScale": 1,
+      "documentElementClientWidth": 945
+    },
+    "timezone": "UTC",
+    "intl": {
+      "timezone": "UTC",
+      "locale": "en-US",
+      "calendar": "gregory",
+      "numberingSystem": "latn",
+      "hourCycle": null,
+      "offsetMinutes": 0,
+      "janOffset": 0,
+      "julOffset": 0,
+      "observesDst": false,
+      "dateSample": "Fri Jan 15 2021 12:34:56 GMT+0000 (Coordinated Universal Time)",
+      "localeDateSample": "1/15/2021, 12:34:56 PM",
+      "localeDateUsSample": "1/15/2021, 12:34:56 PM Coordinated Universal Time",
+      "numberSample": "1,234,567.891",
+      "currencySample": "$1,234.50",
+      "relativeSample": "1 day ago",
+      "timeZoneCount": 418,
+      "collationCount": 10
+    },
+    "webgl": {
+      "present": false,
+      "kind": "webgl"
+    },
+    "webgl2": {
+      "present": false,
+      "kind": "webgl2"
+    },
+    "webgpu": {
+      "present": false
+    },
+    "canvas": {
+      "present": true,
+      "toDataURLHash": "a775f21d",
+      "getImageDataHash": "db033a67",
+      "dataUrlLength": 22042,
+      "stableAcrossReads": true,
+      "stableAcrossCanvases": true,
+      "stable": true,
+      "textMetrics": {
+        "14px Arial": {
+          "width": 487.949,
+          "actualBoundingBoxLeft": 0,
+          "actualBoundingBoxRight": 488.611,
+          "actualBoundingBoxAscent": 0.141,
+          "actualBoundingBoxDescent": 13.859,
+          "fontBoundingBoxAscent": 2.140625,
+          "fontBoundingBoxDescent": 13.859375,
+          "emHeightAscent": null
+        },
+        "18px \"Times New Roman\"": {
+          "width": 592.761,
+          "actualBoundingBoxLeft": 0,
+          "actualBoundingBoxRight": 592.762,
+          "actualBoundingBoxAscent": 0.266,
+          "actualBoundingBoxDescent": 17.734,
+          "fontBoundingBoxAscent": 2.265625,
+          "fontBoundingBoxDescent": 17.734375,
+          "emHeightAscent": null
+        },
+        "16px \"Segoe UI\"": {
+          "width": 526.898,
+          "actualBoundingBoxLeft": 0,
+          "actualBoundingBoxRight": 527.344,
+          "actualBoundingBoxAscent": -0.203,
+          "actualBoundingBoxDescent": 16.203,
+          "fontBoundingBoxAscent": 1.796875,
+          "fontBoundingBoxDescent": 15.203125,
+          "emHeightAscent": null
+        },
+        "16px monospace": {
+          "width": 712.828,
+          "actualBoundingBoxLeft": -1,
+          "actualBoundingBoxRight": 713.195,
+          "actualBoundingBoxAscent": -0.156,
+          "actualBoundingBoxDescent": 16.156,
+          "fontBoundingBoxAscent": 2.84375,
+          "fontBoundingBoxDescent": 16.15625,
+          "emHeightAscent": null
+        }
+      },
+      "webpSupported": true,
+      "contextAttributes": {
+        "alpha": true,
+        "colorSpace": "srgb",
+        "colorType": "unorm8",
+        "desynchronized": false,
+        "toneMapping": {
+          "mode": "standard"
+        },
+        "willReadFrequently": false
+      },
+      "offscreen": {
+        "present": true,
+        "getImageDataHash": "db033a67"
+      },
+      "offscreenMatchesMain": true
+    },
+    "audio": {
+      "present": true,
+      "sampleRate": 44100,
+      "channelCount": 1,
+      "maxChannelCount": 1,
+      "numberOfInputs": 1,
+      "numberOfOutputs": 0,
+      "channelCountMode": "explicit",
+      "channelInterpretation": "speakers",
+      "compressorDefaults": {
+        "threshold": -24,
+        "knee": 30,
+        "ratio": 12,
+        "attack": 0.003,
+        "release": 0.25,
+        "reduction": 0
+      },
+      "refSum": 124.04347776696522,
+      "fullSum": 110.89104398,
+      "online": {
+        "present": true,
+        "state": "running",
+        "sampleRate": 44100,
+        "baseLatency": 0.01,
+        "outputLatency": 0,
+        "maxChannelCount": 2
+      }
+    },
+    "fonts": {
+      "detected": [
+        "Arial",
+        "Calibri",
+        "Cambria",
+        "Courier New",
+        "DejaVu Sans",
+        "DejaVu Sans Mono",
+        "DejaVu Serif",
+        "FreeMono",
+        "FreeSans",
+        "FreeSerif",
+        "Helvetica",
+        "Liberation Mono",
+        "Liberation Sans",
+        "Liberation Serif",
+        "Noto Color Emoji",
+        "Times New Roman"
+      ],
+      "count": 16,
+      "hash": "084160d3",
+      "probedCount": 194,
+      "byMethod": {
+        "measure": [
+          "Arial",
+          "Calibri",
+          "Cambria",
+          "Courier New",
+          "DejaVu Sans",
+          "DejaVu Sans Mono",
+          "DejaVu Serif",
+          "FreeMono",
+          "FreeSans",
+          "FreeSerif",
+          "Helvetica",
+          "Liberation Mono",
+          "Liberation Sans",
+          "Liberation Serif",
+          "Noto Color Emoji",
+          "Times New Roman"
+        ],
+        "check": [
+          "Agency FB",
+          "Algerian",
+          "American Typewriter",
+          "Andale Mono",
+          "Apple Chancery",
+          "Apple Color Emoji",
+          "Apple SD Gothic Neo",
+          "Apple Symbols",
+          "AppleGothic",
+          "Arial",
+          "Arial Black",
+          "Arial Narrow",
+          "Avenir",
+          "Avenir Next",
+          "Bahnschrift",
+          "Baskerville",
+          "Batang",
+          "Big Caslon",
+          "Bodoni 72",
+          "Book Antiqua",
+          "Bookman Old Style",
+          "Bookshelf Symbol 7",
+          "Bradley Hand ITC",
+          "Calibri",
+          "Californian FB",
+          "Cambria",
+          "Cambria Math",
+          "Candara",
+          "Cantarell",
+          "Carrois Gothic SC",
+          "Cascadia Code",
+          "Cascadia Mono",
+          "Centaur",
+          "Century",
+          "Century Gothic",
+          "Century Schoolbook",
+          "Chalkboard",
+          "Chalkduster",
+          "Charter",
+          "Cochin",
+          "Comic Sans MS",
+          "Coming Soon",
+          "Consolas",
+          "Constantia",
+          "Copperplate",
+          "Copperplate Gothic Bold",
+          "Corbel",
+          "Courier New",
+          "Curlz MT",
+          "Cutive Mono",
+          "Dancing Script",
+          "DejaVu Sans",
+          "DejaVu Sans Mono",
+          "DejaVu Serif",
+          "Didot",
+          "Droid Sans",
+          "Droid Sans Mono",
+          "Ebrima",
+          "FangSong",
+          "Fira Code",
+          "Fira Sans",
+          "Franklin Gothic Medium",
+          "FreeMono",
+          "FreeSans",
+          "FreeSerif",
+          "Futura",
+          "Gabriola",
+          "Gadugi",
+          "Garamond",
+          "Geneva",
+          "Georgia",
+          "Gill Sans",
+          "Goudy Old Style",
+          "Gulim",
+          "Haettenschweiler",
+          "Harrington",
+          "Helvetica",
+          "Helvetica Neue",
+          "Herculanum",
+          "Hiragino Sans",
+          "Hoefler Text",
+          "HoloLens MDL2 Assets",
+          "Impact",
+          "Ink Free",
+          "Inter",
+          "Javanese Text",
+          "JetBrains Mono",
+          "KaiTi",
+          "Kristen ITC",
+          "Lato",
+          "Leelawadee UI",
+          "LiSu",
+          "Liberation Mono",
+          "Liberation Sans",
+          "Liberation Serif",
+          "Lucida Bright",
+          "Lucida Console",
+          "Lucida Grande",
+          "Lucida Handwriting",
+          "Lucida Sans Unicode",
+          "MS Gothic",
+          "MS PGothic",
+          "MT Extra",
+          "MV Boli",
+          "Malgun Gothic",
+          "Marker Felt",
+          "Marlett",
+          "Meiryo",
+          "Menlo",
+          "Microsoft Himalaya",
+          "Microsoft JhengHei",
+          "Microsoft New Tai Lue",
+          "Microsoft PhagsPa",
+          "Microsoft Sans Serif",
+          "Microsoft Tai Le",
+          "Microsoft YaHei",
+          "Microsoft Yi Baiti",
+          "MingLiU-ExtB",
+          "Monaco",
+          "Mongolian Baiti",
+          "Monotype Corsiva",
+          "Montserrat",
+          "Myanmar Text",
+          "Nimbus Mono PS",
+          "Nimbus Roman",
+          "Nimbus Sans",
+          "Nirmala UI",
+          "Noteworthy",
+          "Noto Color Emoji",
+          "Noto Sans",
+          "Noto Sans CJK SC",
+          "Noto Sans Mono",
+          "Noto Serif",
+          "Open Sans",
+          "Optima",
+          "Oswald",
+          "PT Sans",
+          "Palatino",
+          "Palatino Linotype",
+          "Papyrus",
+          "Perpetua",
+          "Phosphate",
+          "PingFang SC",
+          "Playbill",
+          "Poppins",
+          "Pristina",
+          "Raleway",
+          "Roboto",
+          "Roboto Condensed",
+          "Roboto Mono",
+          "Rockwell",
+          "STXihei",
+          "Savoye LET",
+          "Segoe Fluent Icons",
+          "Segoe MDL2 Assets",
+          "Segoe Print",
+          "Segoe Script",
+          "Segoe UI",
+          "Segoe UI Emoji",
+          "Segoe UI Historic",
+          "Segoe UI Symbol",
+          "Segoe UI Variable",
+          "Showcard Gothic",
+          "SignPainter",
+          "SimHei",
+          "SimSun",
+          "Sitka",
+          "Skia",
+          "Snap ITC",
+          "Snell Roundhand",
+          "Source Code Pro",
+          "Source Han Sans",
+          "Source Sans Pro",
+          "Stencil",
+          "Sylfaen",
+          "Symbol",
+          "Tahoma",
+          "Tempus Sans ITC",
+          "Times New Roman",
+          "Trattatello",
+          "Trebuchet MS",
+          "URW Bookman",
+          "URW Gothic",
+          "Ubuntu",
+          "Ubuntu Condensed",
+          "Ubuntu Mono",
+          "Verdana",
+          "Webdings",
+          "Wide Latin",
+          "Wingdings",
+          "YouYuan",
+          "Yu Gothic",
+          "Yu Mincho",
+          "Zapfino"
+        ],
+        "layout": [
+          "Arial",
+          "Calibri",
+          "Cambria",
+          "Courier New",
+          "DejaVu Sans",
+          "DejaVu Sans Mono",
+          "DejaVu Serif",
+          "FreeMono",
+          "FreeSans",
+          "FreeSerif",
+          "Helvetica",
+          "Liberation Mono",
+          "Liberation Sans",
+          "Liberation Serif",
+          "Noto Color Emoji",
+          "Times New Roman"
+        ]
+      },
+      "methodsRun": [
+        "measure",
+        "check",
+        "layout"
+      ],
+      "methodAgreement": 1,
+      "analysis": {
+        "guessedOs": "linux",
+        "scores": {
+          "windows": 0.078,
+          "macos": 0.024,
+          "linux": 0.455
+        },
+        "officeInstalled": false,
+        "hasCjk": false
+      },
+      "metrics": {
+        "control": 1689.93,
+        "generic": {
+          "sans-serif": 1756.13,
+          "serif": 1689.93,
+          "monospace": 1647.21,
+          "cursive": 1689.93,
+          "fantasy": 1689.93
+        },
+        "genericDistinct": 3,
+        "signature": {
+          "Segoe UI": 1689.93,
+          "Calibri": 1610.09,
+          "Cambria": 1610.14,
+          "Consolas": 1689.93,
+          "Sylfaen": 1689.93,
+          "Franklin Gothic Medium": 1689.93,
+          "MS Gothic": 1689.93,
+          "Ebrima": 1689.93,
+          "Helvetica Neue": 1689.93,
+          "Menlo": 1689.93,
+          "Geneva": 1689.93,
+          "Lucida Grande": 1689.93,
+          "Avenir Next": 1689.93,
+          "Optima": 1689.93,
+          "Chalkduster": 1689.93,
+          "Hoefler Text": 1689.93,
+          "Roboto": 1689.93,
+          "Noto Sans": 1689.93,
+          "Noto Serif": 1689.93,
+          "Noto Sans Mono": 1689.93,
+          "Droid Sans Mono": 1689.93,
+          "Dancing Script": 1689.93,
+          "Carrois Gothic SC": 1689.93,
+          "DejaVu Sans": 1968.64,
+          "DejaVu Serif": 1995.61,
+          "Liberation Sans": 1756.13,
+          "Liberation Serif": 1689.93,
+          "Ubuntu": 1689.93,
+          "Cantarell": 1689.93,
+          "Nimbus Sans": 1689.93
+        },
+        "signatureByOs": {
+          "windows": [
+            "Segoe UI",
+            "Calibri",
+            "Cambria",
+            "Consolas",
+            "Sylfaen",
+            "Franklin Gothic Medium",
+            "MS Gothic",
+            "Ebrima"
+          ],
+          "macos": [
+            "Helvetica Neue",
+            "Menlo",
+            "Geneva",
+            "Lucida Grande",
+            "Avenir Next",
+            "Optima",
+            "Chalkduster",
+            "Hoefler Text"
+          ],
+          "android": [
+            "Roboto",
+            "Noto Sans",
+            "Noto Serif",
+            "Noto Sans Mono",
+            "Droid Sans Mono",
+            "Dancing Script",
+            "Carrois Gothic SC"
+          ],
+          "linux": [
+            "DejaVu Sans",
+            "DejaVu Serif",
+            "Liberation Sans",
+            "Liberation Serif",
+            "Ubuntu",
+            "Cantarell",
+            "Nimbus Sans"
+          ]
+        },
+        "collapsed": [
+          "Segoe UI",
+          "Consolas",
+          "Sylfaen",
+          "Franklin Gothic Medium",
+          "MS Gothic",
+          "Ebrima",
+          "Helvetica Neue",
+          "Menlo",
+          "Geneva",
+          "Lucida Grande",
+          "Avenir Next",
+          "Optima",
+          "Chalkduster",
+          "Hoefler Text",
+          "Roboto",
+          "Noto Sans",
+          "Noto Serif",
+          "Noto Sans Mono",
+          "Droid Sans Mono",
+          "Dancing Script",
+          "Carrois Gothic SC",
+          "Liberation Serif",
+          "Ubuntu",
+          "Cantarell",
+          "Nimbus Sans"
+        ],
+        "osScores": {
+          "windows": 0.25,
+          "macos": 0,
+          "android": 0,
+          "linux": 0.429
+        },
+        "metricOs": "none"
+      }
+    },
+    "media": {
+      "devices": {
+        "present": false
+      },
+      "canPlayType": {
+        "video/mp4; codecs=\"avc1.42E01E\"": "probably",
+        "video/mp4; codecs=\"avc1.640028\"": "probably",
+        "video/mp4; codecs=\"hev1.1.6.L93.B0\"": "",
+        "video/mp4; codecs=\"av01.0.05M.08\"": "probably",
+        "video/webm; codecs=\"vp8\"": "probably",
+        "video/webm; codecs=\"vp9\"": "probably",
+        "video/webm; codecs=\"av01.0.05M.08\"": "probably",
+        "video/ogg; codecs=\"theora\"": "",
+        "audio/mp4; codecs=\"mp4a.40.2\"": "probably",
+        "audio/mpeg": "probably",
+        "audio/webm; codecs=\"opus\"": "probably",
+        "audio/webm; codecs=\"vorbis\"": "probably",
+        "audio/ogg; codecs=\"flac\"": "probably",
+        "audio/wav; codecs=\"1\"": "probably",
+        "audio/aac": "probably",
+        "audio/x-m4a": "maybe"
+      },
+      "mediaSource": {
+        "video/mp4; codecs=\"avc1.42E01E\"": true,
+        "video/mp4; codecs=\"avc1.640028\"": true,
+        "video/mp4; codecs=\"hev1.1.6.L93.B0\"": false,
+        "video/mp4; codecs=\"av01.0.05M.08\"": true,
+        "video/webm; codecs=\"vp8\"": true,
+        "video/webm; codecs=\"vp9\"": true,
+        "video/webm; codecs=\"av01.0.05M.08\"": true,
+        "video/ogg; codecs=\"theora\"": false,
+        "audio/mp4; codecs=\"mp4a.40.2\"": true,
+        "audio/mpeg": true,
+        "audio/webm; codecs=\"opus\"": true,
+        "audio/webm; codecs=\"vorbis\"": true,
+        "audio/ogg; codecs=\"flac\"": false,
+        "audio/wav; codecs=\"1\"": false,
+        "audio/aac": true,
+        "audio/x-m4a": false
+      },
+      "drm": {
+        "present": false
+      },
+      "decodingInfo": {
+        "supported": true,
+        "smooth": true,
+        "powerEfficient": false
+      }
+    },
+    "speech": {
+      "present": true,
+      "count": 19,
+      "timedOut": false,
+      "localCount": 0,
+      "langs": [
+        "de-DE",
+        "en-GB",
+        "en-US",
+        "es-ES",
+        "es-US",
+        "fr-FR",
+        "hi-IN",
+        "id-ID",
+        "it-IT",
+        "ja-JP",
+        "ko-KR",
+        "nl-NL",
+        "pl-PL",
+        "pt-BR",
+        "ru-RU",
+        "zh-CN",
+        "zh-HK",
+        "zh-TW"
+      ],
+      "defaultLang": "de-DE",
+      "voices": [
+        {
+          "name": "Google Deutsch",
+          "lang": "de-DE",
+          "default": true,
+          "localService": false,
+          "voiceURI": "Google Deutsch"
+        },
+        {
+          "name": "Google US English",
+          "lang": "en-US",
+          "default": false,
+          "localService": false,
+          "voiceURI": "Google US English"
+        },
+        {
+          "name": "Google UK English Female",
+          "lang": "en-GB",
+          "default": false,
+          "localService": false,
+          "voiceURI": "Google UK English Female"
+        },
+        {
+          "name": "Google UK English Male",
+          "lang": "en-GB",
+          "default": false,
+          "localService": false,
+          "voiceURI": "Google UK English Male"
+        },
+        {
+          "name": "Google español",
+          "lang": "es-ES",
+          "default": false,
+          "localService": false,
+          "voiceURI": "Google español"
+        },
+        {
+          "name": "Google español de Estados Unidos",
+          "lang": "es-US",
+          "default": false,
+          "localService": false,
+          "voiceURI": "Google español de Estados Unidos"
+        },
+        {
+          "name": "Google français",
+          "lang": "fr-FR",
+          "default": false,
+          "localService": false,
+          "voiceURI": "Google français"
+        },
+        {
+          "name": "Google हिन्दी",
+          "lang": "hi-IN",
+          "default": false,
+          "localService": false,
+          "voiceURI": "Google हिन्दी"
+        },
+        {
+          "name": "Google Bahasa Indonesia",
+          "lang": "id-ID",
+          "default": false,
+          "localService": false,
+          "voiceURI": "Google Bahasa Indonesia"
+        },
+        {
+          "name": "Google italiano",
+          "lang": "it-IT",
+          "default": false,
+          "localService": false,
+          "voiceURI": "Google italiano"
+        },
+        {
+          "name": "Google 日本語",
+          "lang": "ja-JP",
+          "default": false,
+          "localService": false,
+          "voiceURI": "Google 日本語"
+        },
+        {
+          "name": "Google 한국의",
+          "lang": "ko-KR",
+          "default": false,
+          "localService": false,
+          "voiceURI": "Google 한국의"
+        },
+        {
+          "name": "Google Nederlands",
+          "lang": "nl-NL",
+          "default": false,
+          "localService": false,
+          "voiceURI": "Google Nederlands"
+        },
+        {
+          "name": "Google polski",
+          "lang": "pl-PL",
+          "default": false,
+          "localService": false,
+          "voiceURI": "Google polski"
+        },
+        {
+          "name": "Google português do Brasil",
+          "lang": "pt-BR",
+          "default": false,
+          "localService": false,
+          "voiceURI": "Google português do Brasil"
+        },
+        {
+          "name": "Google русский",
+          "lang": "ru-RU",
+          "default": false,
+          "localService": false,
+          "voiceURI": "Google русский"
+        },
+        {
+          "name": "Google 普通话（中国大陆）",
+          "lang": "zh-CN",
+          "default": false,
+          "localService": false,
+          "voiceURI": "Google 普通话（中国大陆）"
+        },
+        {
+          "name": "Google 粤語（香港）",
+          "lang": "zh-HK",
+          "default": false,
+          "localService": false,
+          "voiceURI": "Google 粤語（香港）"
+        },
+        {
+          "name": "Google 國語（臺灣）",
+          "lang": "zh-TW",
+          "default": false,
+          "localService": false,
+          "voiceURI": "Google 國語（臺灣）"
+        }
+      ],
+      "hash": "ccc808d0"
+    },
+    "permissions": {
+      "present": true,
+      "states": {
+        "ambient-light-sensor": "unsupported",
+        "push": "unsupported",
+        "accelerometer": "denied",
+        "background-sync": "denied",
+        "camera": "denied",
+        "clipboard-read": "denied",
+        "clipboard-write": "denied",
+        "geolocation": "denied",
+        "gyroscope": "denied",
+        "local-fonts": "denied",
+        "magnetometer": "denied",
+        "microphone": "denied",
+        "midi": "denied",
+        "notifications": "denied",
+        "payment-handler": "denied",
+        "persistent-storage": "denied",
+        "screen-wake-lock": "denied",
+        "storage-access": "prompt",
+        "window-management": "denied"
+      },
+      "notificationPermission": "denied",
+      "notificationConsistent": true,
+      "supportedCount": 17
+    },
+    "storage": {
+      "localStorage": false,
+      "sessionStorage": false,
+      "indexedDB": true,
+      "caches": false,
+      "cookieEnabled": true,
+      "opfs": false,
+      "persisted": null
+    },
+    "domrect": {
+      "present": true,
+      "rects": {
+        "plain": {
+          "x": -99987.640625,
+          "y": -99991.875,
+          "width": 53.703125,
+          "height": 19.28125,
+          "top": -99991.875,
+          "left": -99987.640625,
+          "right": -99933.9375,
+          "bottom": -99972.59375
+        },
+        "transformed": {
+          "x": -100003.375,
+          "y": -100007.515625,
+          "width": 129.25,
+          "height": 57.28125,
+          "top": -100007.515625,
+          "left": -100003.375,
+          "right": -99874.125,
+          "bottom": -99950.234375
+        },
+        "text": {
+          "x": -99999,
+          "y": -99999,
+          "width": 79.96875,
+          "height": 53,
+          "top": -99999,
+          "left": -99999,
+          "right": -99919.03125,
+          "bottom": -99946
+        }
+      },
+      "stable": true,
+      "clientRects": [
+        {
+          "x": -99999,
+          "y": -99999,
+          "width": 32.890625,
+          "height": 17
+        },
+        {
+          "x": -99999,
+          "y": -99981,
+          "width": 58.703125,
+          "height": 17
+        },
+        {
+          "x": -99999,
+          "y": -99963,
+          "width": 79.96875,
+          "height": 17
+        }
+      ],
+      "rangeRects": [
+        {
+          "width": 32.890625,
+          "height": 17
+        },
+        {
+          "width": 58.703125,
+          "height": 17
+        },
+        {
+          "width": 79.96875,
+          "height": 17
+        }
+      ],
+      "hasSubpixel": true
+    },
+    "webrtc": {
+      "present": true,
+      "candidateCount": 4,
+      "typeCounts": {
+        "host": 2,
+        "srflx": 2
+      },
+      "mdnsObfuscated": true,
+      "hasHost": true,
+      "hasSrflx": true,
+      "candidates": [
+        {
+          "type": "host",
+          "protocol": "udp",
+          "mdns": true,
+          "address": "06e8f349-9d15-4660-a987-1855ade36000.local"
+        },
+        {
+          "type": "host",
+          "protocol": "udp",
+          "mdns": true,
+          "address": "f256e958-dd52-4618-b2ce-5af58ad06adc.local"
+        },
+        {
+          "type": "srflx",
+          "protocol": "udp",
+          "mdns": false,
+          "address": "198.51.100.140"
+        },
+        {
+          "type": "srflx",
+          "protocol": "udp",
+          "mdns": false,
+          "address": "2001:db8::1"
+        }
+      ],
+      "publicIps": [
+        "198.51.100.140",
+        "2001:db8::1"
+      ],
+      "privateIps": [],
+      "capabilities": {
+        "audio": {
+          "codecs": [
+            "audio/CN|8000|",
+            "audio/G722|8000|",
+            "audio/PCMA|8000|",
+            "audio/PCMU|8000|",
+            "audio/opus|48000|minptime=10;useinbandfec=1",
+            "audio/red|48000|",
+            "audio/telephone-event|48000|",
+            "audio/telephone-event|8000|"
+          ],
+          "headerExtensions": [
+            "http://www.ietf.org/id/draft-holmer-rmcat-transport-wide-cc-extensions-01",
+            "http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time",
+            "urn:ietf:params:rtp-hdrext:sdes:mid",
+            "urn:ietf:params:rtp-hdrext:ssrc-audio-level"
+          ]
+        },
+        "video": {
+          "codecs": [
+            "video/AV1|90000|level-idx=5;profile=0;tier=0",
+            "video/AV1|90000|level-idx=5;profile=1;tier=0",
+            "video/H264|90000|level-asymmetry-allowed=1;packetization-mode=0;profile-level-id=42001f",
+            "video/H264|90000|level-asymmetry-allowed=1;packetization-mode=0;profile-level-id=42e01f",
+            "video/H264|90000|level-asymmetry-allowed=1;packetization-mode=0;profile-level-id=4d001f",
+            "video/H264|90000|level-asymmetry-allowed=1;packetization-mode=0;profile-level-id=f4001f",
+            "video/H264|90000|level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42001f",
+            "video/H264|90000|level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f",
+            "video/H264|90000|level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=4d001f",
+            "video/H264|90000|level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=f4001f",
+            "video/VP8|90000|",
+            "video/VP9|90000|profile-id=0",
+            "video/VP9|90000|profile-id=1",
+            "video/VP9|90000|profile-id=2",
+            "video/VP9|90000|profile-id=3",
+            "video/flexfec-03|90000|repair-window=10000000",
+            "video/red|90000|",
+            "video/rtx|90000|",
+            "video/ulpfec|90000|"
+          ],
+          "headerExtensions": [
+            "http://www.ietf.org/id/draft-holmer-rmcat-transport-wide-cc-extensions-01",
+            "http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time",
+            "http://www.webrtc.org/experiments/rtp-hdrext/color-space",
+            "http://www.webrtc.org/experiments/rtp-hdrext/playout-delay",
+            "http://www.webrtc.org/experiments/rtp-hdrext/video-content-type",
+            "http://www.webrtc.org/experiments/rtp-hdrext/video-timing",
+            "urn:3gpp:video-orientation",
+            "urn:ietf:params:rtp-hdrext:sdes:mid",
+            "urn:ietf:params:rtp-hdrext:sdes:repaired-rtp-stream-id",
+            "urn:ietf:params:rtp-hdrext:sdes:rtp-stream-id",
+            "urn:ietf:params:rtp-hdrext:toffset"
+          ]
+        }
+      }
+    },
+    "misc": {
+      "matchMedia": {
+        "prefers-color-scheme: dark": false,
+        "prefers-color-scheme: light": true,
+        "prefers-reduced-motion: reduce": false,
+        "prefers-reduced-transparency: reduce": false,
+        "prefers-contrast: more": false,
+        "prefers-contrast: less": false,
+        "forced-colors: active": false,
+        "inverted-colors: inverted": false,
+        "color-gamut: srgb": true,
+        "color-gamut: p3": false,
+        "color-gamut: rec2020": false,
+        "dynamic-range: high": false,
+        "video-dynamic-range: high": false,
+        "any-pointer: coarse": false,
+        "any-pointer: fine": true,
+        "any-pointer: none": false,
+        "pointer: coarse": false,
+        "pointer: fine": true,
+        "pointer: none": false,
+        "any-hover: hover": true,
+        "hover: hover": true,
+        "monochrome: 0": true,
+        "display-mode: browser": true,
+        "display-mode: standalone": false,
+        "scripting: enabled": true,
+        "update: fast": true,
+        "overflow-block: scroll": true
+      },
+      "battery": {
+        "present": false
+      },
+      "keyboard": null,
+      "engine": {
+        "nativeFnToString": "function query() { [native code] }",
+        "nativeFnLooksNative": true,
+        "errorStackLines": 6,
+        "errorStackFirstLine": "TypeError: Cannot read properties of null (reading 'f')",
+        "mathHash": "fb874d21",
+        "toFixedSample": "1.00|0.30000000000000004",
+        "intlPluralSample": "other",
+        "hasWebAssembly": true,
+        "hasSharedArrayBuffer": false,
+        "hasBigInt": true,
+        "hasCredentialsApi": false,
+        "condMediation": null
+      },
+      "sensors": {
+        "hasDeviceMotionEvent": false,
+        "hasDeviceOrientationEvent": false,
+        "hasAccelerometer": false,
+        "hasTouchEvent": false,
+        "maxTouchPoints": 0,
+        "pointerCoarse": false
+      },
+      "performanceMemory": {
+        "jsHeapSizeLimitMb": 3586,
+        "totalJSHeapSizeMb": 10
+      },
+      "timing": {
+        "timeOriginFraction": 0.300049,
+        "nowResolution": 0
+      },
+      "secureContext": false,
+      "prefersColorScheme": "light",
+      "prefersReducedMotion": false,
+      "forcedColors": false
+    },
+    "integrity": {
+      "toStringNative": true,
+      "tampered": [],
+      "ownProps": [],
+      "redefined": []
+    },
+    "apiSurface": {
+      "present": [
+        "navigator.ink",
+        "navigator.windowControlsOverlay",
+        "window.launchQueue",
+        "HTMLMediaElement.prototype.setSinkId",
+        "MediaStreamTrack.prototype.getCaptureHandle",
+        "navigator.vibrate",
+        "window.TouchEvent",
+        "window.SharedWorker",
+        "navigator.scheduling",
+        "window.SpeechRecognition",
+        "window.webkitSpeechRecognition",
+        "window.Notification"
+      ],
+      "absent": [
+        "navigator.hid",
+        "navigator.serial",
+        "navigator.usb",
+        "navigator.bluetooth",
+        "navigator.keyboard",
+        "navigator.virtualKeyboard",
+        "navigator.presentation",
+        "navigator.xr",
+        "window.getScreenDetails",
+        "window.EyeDropper",
+        "window.IdleDetector",
+        "window.PressureObserver",
+        "window.documentPictureInPicture",
+        "window.queryLocalFonts",
+        "window.showOpenFilePicker",
+        "window.showSaveFilePicker",
+        "window.showDirectoryPicker",
+        "navigator.storage.getDirectory",
+        "navigator.mediaDevices.getDisplayMedia",
+        "window.CaptureController",
+        "window.orientation",
+        "window.onorientationchange",
+        "window.ontouchstart",
+        "window.NDEFReader",
+        "navigator.contacts",
+        "navigator.getDigitalGoodsService",
+        "navigator.connection.type",
+        "navigator.connection.downlinkMax",
+        "navigator.setAppBadge",
+        "navigator.share",
+        "navigator.canShare",
+        "navigator.wakeLock",
+        "window.DeviceMotionEvent",
+        "window.DeviceOrientationEvent",
+        "window.BarcodeDetector",
+        "window.LanguageDetector",
+        "window.Translator",
+        "window.Summarizer",
+        "navigator.registerProtocolHandler",
+        "navigator.getInstalledRelatedApps",
+        "navigator.deviceMemory"
+      ],
+      "probedCount": 53,
+      "hash": "a03285eb",
+      "notificationConstructor": "ok"
+    },
+    "worker": {
+      "present": true,
+      "navigator": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+        "platform": "Linux x86_64",
+        "language": "en-US",
+        "languages": [
+          "en-US",
+          "en"
+        ],
+        "hardwareConcurrency": 6,
+        "deviceMemory": null,
+        "vendor": null,
+        "webdriver": null,
+        "timezone": "UTC",
+        "janOffset": 0,
+        "julOffset": 0,
+        "uaDataBrands": [],
+        "uaDataPlatform": null,
+        "offscreenCanvasHash": "db033a67",
+        "webgl": null
+      },
+      "mismatches": [],
+      "consistent": true
+    },
+    "summary": {
+      "os": "linux",
+      "osByFonts": "linux",
+      "browser": "Chrome 155",
+      "webview": null,
+      "mobile": false,
+      "gpu": null,
+      "screen": "1920x1080@1",
+      "timezone": "UTC",
+      "languages": [
+        "en-US",
+        "en"
+      ],
+      "fontCount": 16,
+      "fpHash": "538b01cfda9a3eee",
+      "machineKey": "64ad2d44241f6d6c"
+    }
+  },
+  "server": null,
+  "meta": {
+    "scannedAt": "2026-10-26T20:58:32.044Z",
+    "endpoint": null,
+    "page": "about:blank",
+    "offline": true,
+    "schema": 2
+  }
+}

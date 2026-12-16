@@ -1,0 +1,4 @@
+font_families=44
+cjk_font_faces=3
+voices=19
+speech_backend=5

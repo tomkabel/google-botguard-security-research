@@ -1,0 +1,7 @@
+host=vps-host date=2026-10-26T20:56:28+00:00
+chrome=Google Chrome 155.0.8059.84 
+font_families=42
+cjk_font_faces=3
+locale=LANG=C.UTF-8
+mem_total=25G
+dri=by-path card0 

@@ -1,0 +1,369 @@
+{
+ "detectors": {
+  "rule": {
+   "N": 1,
+   "S": 0.9925
+  },
+  "classifier": {
+   "mu": [
+    4.302166585192439,
+    0.9476668363147117,
+    5.49067103957295,
+    5.293195846641031,
+    8.592896862669118,
+    12.299573829266615,
+    0.14004002016787742,
+    0.07194322571851992,
+    -1.9613051639938683
+   ],
+   "sd": [
+    0.6839597863470822,
+    0.4183424524826807,
+    0.7743148741677727,
+    1.002411688352109,
+    0.8477045136301521,
+    0.9455137522588224,
+    0.20069105003159943,
+    0.1751868416856201,
+    1.4109347644172667
+   ],
+   "w": [
+    -1.1837739300274488,
+    1.237202595522721,
+    4.350958782450937,
+    0.6510856160070853,
+    -8.848469565503523,
+    7.122162803151097,
+    12.647126960745968,
+    -0.04925185543926432,
+    -0.7403931887178388,
+    1.9420490566665307
+   ],
+   "threshold": 3.765762317237172,
+   "auc": 0.998484122145236,
+   "test_bot_tpr": 0.8999790969899666,
+   "test_human_fpr": 0.0022470735785953175,
+   "n_train": 68578,
+   "n_test": 38272
+  },
+  "classifier_features": [
+   "samples",
+   "duration_s",
+   "v_mean",
+   "v_std",
+   "a_std",
+   "jerk_mean",
+   "curvature",
+   "pause_s",
+   "straightness"
+  ],
+  "trained_on": {
+   "train_users": [
+    "user15",
+    "user16",
+    "user21",
+    "user23",
+    "user35",
+    "user7"
+   ],
+   "test_users": [
+    "user12",
+    "user20",
+    "user29",
+    "user9"
+   ],
+   "n_train": 68578,
+   "n_test": 38272
+  },
+  "held_out": {
+   "human_flagged": 0.08977842809364549,
+   "bot_flagged": 0.9544314381270903,
+   "auc": 0.998484122145236,
+   "human_fpr": 0.0022470735785953175,
+   "bot_tpr": 0.8999790969899666
+  }
+ },
+ "references": {
+  "balabit_human_held_out": {
+   "movements": 19136,
+   "flagged_bot": 1718,
+   "flagged_clf": 43,
+   "median_samples": 61.0,
+   "median_straightness": 0.8271127555202168,
+   "median_duration_s": 1.217000000000553,
+   "median_pause_s": 0.0,
+   "median_v_std": 335.34695321064623
+  },
+  "synthetic_minjerk_held_out": {
+   "movements": 19136,
+   "flagged_bot": 287,
+   "flagged_clf": 17222,
+   "median_samples": 61.0,
+   "median_straightness": 0.8822388599319384,
+   "median_duration_s": 1.217000000000553,
+   "median_pause_s": 0.0,
+   "median_v_std": 118.52870729374462
+  }
+ },
+ "traces": {
+  "warp": {
+   "movements": 2,
+   "flagged_rule": 0,
+   "flagged_clf": 0,
+   "flag_rate_clf": 0.0,
+   "wilson95": [
+    0.0,
+    0.6576280471103807
+   ],
+   "median": {
+    "samples": 62.5,
+    "straightness": 0.5804194470138707,
+    "duration_s": 1.232,
+    "curvature": 0.005760403226359352,
+    "v_mean": 866.9088480961666,
+    "v_std": 1176.9881138102555,
+    "a_std": 34330.58586442059,
+    "jerk_mean": 946977.407898313
+   },
+   "per_movement_straightness": [
+    0.8481,
+    0.3127
+   ],
+   "per_movement_flagged": [
+    false,
+    false
+   ]
+  },
+  "esmooth": {
+   "movements": 52,
+   "flagged_rule": 9,
+   "flagged_clf": 21,
+   "flag_rate_clf": 0.40384615384615385,
+   "wilson95": [
+    0.28159535424282284,
+    0.5393266823750391
+   ],
+   "median": {
+    "samples": 28.0,
+    "straightness": 0.9124983507654782,
+    "duration_s": 0.5541,
+    "curvature": 0.01585515205786786,
+    "v_mean": 1133.3219844580476,
+    "v_std": 714.9365259721153,
+    "a_std": 8933.379190453219,
+    "jerk_mean": 489564.3655467427
+   },
+   "per_movement_straightness": [
+    0.9454,
+    0.0741,
+    1.0,
+    1.0,
+    0.9865,
+    0.1037,
+    0.9988,
+    0.9918,
+    0.2305,
+    0.069,
+    1.0,
+    0.9778,
+    0.3229,
+    0.0926,
+    0.9976,
+    0.8189,
+    0.4939,
+    0.4365,
+    0.1887,
+    0.9505,
+    0.2859,
+    0.1287,
+    0.2753,
+    0.0474,
+    0.1306,
+    0.9164,
+    0.0638,
+    0.9849,
+    0.3899,
+    0.9324,
+    0.4307,
+    0.9957,
+    0.2361,
+    0.996,
+    0.3119,
+    0.981,
+    0.3673,
+    0.9851,
+    0.337,
+    0.9917,
+    0.7782,
+    0.9804,
+    0.5142,
+    0.996,
+    0.7943,
+    0.9854,
+    0.9517,
+    0.9957,
+    0.9086,
+    0.9808,
+    0.9568,
+    0.9806
+   ],
+   "per_movement_flagged": [
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    true,
+    true,
+    false,
+    true,
+    false,
+    true,
+    false,
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    true,
+    false,
+    false,
+    false,
+    true,
+    false,
+    true,
+    false,
+    true,
+    false,
+    true,
+    false,
+    true,
+    false,
+    true,
+    false,
+    true,
+    false,
+    true,
+    false,
+    true,
+    false,
+    false,
+    false,
+    true,
+    false,
+    false,
+    false,
+    false,
+    true,
+    true,
+    false,
+    false
+   ]
+  },
+  "physio": {
+   "movements": 25,
+   "flagged_rule": 1,
+   "flagged_clf": 2,
+   "flag_rate_clf": 0.08,
+   "wilson95": [
+    0.02221993369109193,
+    0.24966512122957818
+   ],
+   "median": {
+    "samples": 36.0,
+    "straightness": 0.9763369657080058,
+    "duration_s": 0.7079999999999984,
+    "curvature": 0.02985104773492433,
+    "v_mean": 581.9988749718672,
+    "v_std": 403.37742599972444,
+    "a_std": 5790.297173561227,
+    "jerk_mean": 190448.3970373058
+   },
+   "per_movement_straightness": [
+    0.9905,
+    0.986,
+    0.9851,
+    0.991,
+    0.9763,
+    0.9864,
+    0.9872,
+    0.9913,
+    0.9939,
+    0.9828,
+    0.9326,
+    0.9918,
+    0.9536,
+    0.9692,
+    0.9651,
+    0.9326,
+    0.872,
+    0.9392,
+    0.9898,
+    0.9504,
+    0.9898,
+    0.9421,
+    0.932,
+    0.9346,
+    0.9553
+   ],
+   "per_movement_flagged": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false
+   ]
+  }
+ },
+ "botbench": {
+  "tremor_dominant": {
+   "n": 38272,
+   "flagged": 5482,
+   "rate": 0.1432378762541806,
+   "wilson95": [
+    0.13976393970905768,
+    0.1467834265022185
+   ]
+  },
+  "slow_steady": {
+   "n": 38272,
+   "flagged": 6528,
+   "rate": 0.1705685618729097,
+   "wilson95": [
+    0.1668332850009484,
+    0.17436996629477225
+   ]
+  },
+  "dystonic": {
+   "n": 38272,
+   "flagged": 1845,
+   "rate": 0.048207566889632104,
+   "wilson95": [
+    0.046106468576561345,
+    0.05039935456385001
+   ]
+  }
+ }
+}

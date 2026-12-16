@@ -1,0 +1,69 @@
+{
+ "rule": {
+  "S": 0.9925,
+  "min_h_over_d": 0.05323300807407576,
+  "path_excess_at_rule": 0.007556675062972307
+ },
+ "humans_raw_balabit": {
+  "n": 6269,
+  "median_S": 0.6551711191179916,
+  "p10": 0.12585936054344773,
+  "p90": 0.9703282996600211,
+  "max": 1.0,
+  "median_h_over_d": 0.44426293127202343,
+  "share_above_rule": 0.0370074972084862,
+  "note": "raw corpus, before measurement/kinematics.py's 50 Hz resampling; the paper's feature-space held-out median is 0.827 for the same human data"
+ },
+ "generator_planned": {
+  "n": 200,
+  "median_S": 0.9839976757322066,
+  "p10": 0.9513998557209805,
+  "p90": 0.9937514007141657,
+  "max": 0.9974339305503227,
+  "median_h_over_d": 0.07809264468138245,
+  "share_that_would_breach_if_delivered": 0.185,
+  "bow_draw": "abs(N(0, 0.045)) of the chord; it exceeds the required h/d in a minority of draws"
+ },
+ "delivered": {
+  "esmooth": {
+   "median_S": 0.9124983507654782,
+   "h_over_d": 0.18963028995906211,
+   "margin_x_rule_minimum": 3.5622689158422975,
+   "rule_flags": "9/52",
+   "clf_flags": "21/52"
+  },
+  "physio": {
+   "median_S": 0.9763369657080058,
+   "h_over_d": 0.0953346955632359,
+   "margin_x_rule_minimum": 1.7908943907617252,
+   "rule_flags": "1/25",
+   "clf_flags": "2/25"
+  }
+ },
+ "calibration_targets": {
+  "S=0.993": {
+   "h_over_d": 0.05323300807407576,
+   "path_excess": 0.007556675062972307
+  },
+  "S=0.950": {
+   "h_over_d": 0.14048787173725402,
+   "path_excess": 0.05263157894736836
+  },
+  "S=0.900": {
+   "h_over_d": 0.20412414523193156,
+   "path_excess": 0.11111111111111116
+  },
+  "S=0.850": {
+   "h_over_d": 0.2572478777137633,
+   "path_excess": 0.17647058823529416
+  },
+  "S=0.827": {
+   "h_over_d": 0.28008247187568736,
+   "path_excess": 0.2091898428053205
+  },
+  "S=0.800": {
+   "h_over_d": 0.30618621784789724,
+   "path_excess": 0.25
+  }
+ }
+}

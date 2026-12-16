@@ -1,0 +1,20 @@
+[
+ {
+  "idx": 0,
+  "planned_n": 417,
+  "delevered_n": 52,
+  "coverage": 0.07756250541952876,
+  "endpoint_error_px": 538.9062998332827,
+  "straightness_planned": 0.0348795714093735,
+  "straightness_delivered": 0.03976551207024679
+ },
+ {
+  "idx": 1,
+  "planned_n": 387,
+  "delevered_n": 47,
+  "coverage": 0.1647823451216855,
+  "endpoint_error_px": 470.09148045885706,
+  "straightness_planned": 0.042361700919919136,
+  "straightness_delivered": 0.08158776257000934
+ }
+]
