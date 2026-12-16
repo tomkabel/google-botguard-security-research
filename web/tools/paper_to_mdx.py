@@ -28,7 +28,7 @@ CONTENT = os.path.join(REPO, "web", "app", "src", "content")
 PUBLIC = os.path.join(REPO, "web", "app", "public")
 GEN_JSX = "{/* GENERATED from paper.md by web/tools/paper_to_mdx.py - do not edit */}"
 GEN_YAML = "# GENERATED from paper.md by web/tools/paper_to_mdx.py - do not edit"
-N_REFS_EXPECTED = 128
+N_REFS_EXPECTED = 140
 
 
 class ConvertError(Exception):
@@ -612,6 +612,7 @@ def chapter_plan(sections):
         ("back/appendix-c-ai-tools.mdx", find(lambda h: h.startswith("Appendix C:"), "Appendix C")),
         ("back/appendix-d-legal.mdx", find(lambda h: h.startswith("Appendix D:"), "Appendix D")),
         ("back/appendix-e-supplementary.mdx", find(lambda h: h.startswith("Appendix E:"), "Appendix E")),
+        ("back/appendix-f-server-side.mdx", find(lambda h: h.startswith("Appendix F:"), "Appendix F")),
     ]
     if sorted(i for _, i in plan) != list(range(len(sections))):
         die("chapter plan does not cover every H2 section exactly once")

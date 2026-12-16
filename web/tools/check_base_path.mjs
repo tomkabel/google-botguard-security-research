@@ -63,7 +63,7 @@ try {
   const ld = meta.jsonld[0] ?? {};
   check(ld['@type'] === 'ScholarlyArticle' && ld.author?.[0]?.name && ld.url === canon, `json-ld ${JSON.stringify(ld).slice(0, 160)}`);
   check(meta.header && meta.footer, `pdf link in header: ${meta.header}, footer: ${meta.footer}`);
-  check(meta.refs === 128, `references in footer: ${meta.refs}`);
+  check(meta.refs === 140, `references in footer: ${meta.refs}`);
 
   // every URL under the site's own paths must be fetched from the mirror: PDF, preview image, sitemap, robots
   const get = async (p) => page.request.get(`${mirror.origin}${p}`);
