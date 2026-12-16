@@ -1,9 +1,9 @@
 # paper.pdf: IEEE S&P submission build (IEEEtran compsoc, see docs/venue.md).
 # ieee/ieee.lua maps the markdown structure onto IEEEtran; ieee/template.tex maps the Unicode
 # symbols used in the text (✓ ✗ ∼ × € …) for pdflatex.
-paper.pdf: paper.md ieee/ieee.lua ieee/template.tex figures/cost_shift.pdf
+paper.pdf: paper.md ieee/ieee.lua ieee/template.tex
 	mkdir -p build
-	pandoc paper.md -o build/paper.tex --lua-filter ieee/ieee.lua --template ieee/template.tex --syntax-highlighting=none
+	pandoc --from=markdown+autolink_bare_uris paper.md -o build/paper.tex --lua-filter ieee/ieee.lua --template ieee/template.tex --syntax-highlighting=none
 	cd build && pdflatex -interaction=nonstopmode -halt-on-error paper.tex >/dev/null && pdflatex -interaction=nonstopmode -halt-on-error paper.tex >/dev/null
 	cp build/paper.pdf paper.pdf
 	@python3 ieee/pages.py build/paper.pdf
@@ -14,12 +14,13 @@ clean:
 
 numbers:
 	python3 analysis/cost_model.py
-	python3 measurement/analyze.py --check-paper
+	python3 analysis/screen_corpus.py audit
+	python3 measurement/analyze.py --check-archive
 
 # Artifact export: tracked files only; HEAD^{tree} so the zip carries no commit id, history or author metadata.
 artifact:
 	mkdir -p build
-	git archive --format=zip -o build/artifact.zip HEAD^{tree} analysis measurement figures ieee docs/corpus.csv paper.md Makefile
+	git archive --format=zip -o build/artifact.zip HEAD^{tree} analysis measurement ieee docs paper.md Makefile
 
 # Web edition (public build, published at https://tomabel.ee/disclosures/why-vlms-break-client-side-anti-fraud/ by
 # copying web/app/dist/ into the site repo; see docs/web-edition.md). Generated from paper.md, never hand-edited.
@@ -50,7 +51,7 @@ web-check:
 	python3 -I web/tools/check_parity.py
 
 # Serves web/app/dist under its public base path (GitHub Pages semantics) and checks it in headless Chromium:
-# no console error or failed request, every URL under the base path, embeds rendered, paper.pdf served, metadata.
+# no console error or failed request, every URL under the base path, numbered tables linked, paper.pdf served, metadata.
 web-verify:
 	node web/tools/check_base_path.mjs
 

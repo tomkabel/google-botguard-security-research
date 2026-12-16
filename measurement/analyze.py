@@ -1,4 +1,4 @@
-"""Aggregate testbed + attacker logs into per-config metrics (feeds paper §5.6).
+"""Aggregate testbed + attacker logs into per-config metrics (historical pilot only).
 
   python analyze.py [--logs logs] [--params ../analysis/params.json] [--json]
   python analyze.py --selfcheck
@@ -10,8 +10,9 @@ model's price currency. `--summary` writes results/summary.md + results/summary.
 Experiment B (logs/xsite/, cross-site variants) and Experiment A (logs/kinematics.jsonl scored by the
 kinematics.py detector trained on Balabit in data/) when their inputs exist.
 """
-import argparse, glob, json, math, os, statistics, sys
+import argparse, glob, hashlib, json, math, os, statistics, sys
 from collections import defaultdict
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # kinematics.py
 
@@ -107,7 +108,7 @@ def load_prices(path=DEFAULT_PARAMS):
 
 
 def summary_md(m):
-    """Two markdown tables (behaviour; VLM cost) plus totals. Rows are pasted verbatim into paper §5.7."""
+    """Two markdown tables (behaviour; VLM cost) plus totals. The archived rows come from the former §5.7."""
     f = lambda v, s="{:.2f}": "–" if v is None else s.format(v)
     beh = ["| Config | Model | Pass | Honeypot hit | `navigator.webdriver` | Action p50 / p90 (s) | Run p50 (s) |",
            "|---|---|---|---|---|---|---|"]
@@ -380,7 +381,7 @@ def main():
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--selfcheck", action="store_true")
     ap.add_argument("--summary", action="store_true", help="write results/summary.md and summary.json")
-    ap.add_argument("--check-paper", action="store_true", help="assert every summary table row appears in paper.md")
+    ap.add_argument("--check-archive", "--check-paper", action="store_true", help="verify the frozen September pilot")
     a = ap.parse_args()
     if a.selfcheck:
         return selfcheck()
@@ -389,16 +390,34 @@ def main():
     events = read_jsonl(srv) if os.path.exists(srv) else []
     prices = load_prices(a.params)
     m = analyze(runs, events, prices)
-    if a.check_paper:
-        paper = open(os.path.join(here, "..", "paper.md")).read()
+    if a.check_archive:
+        root = Path(here)
+        for line in (root / "baseline.sha256").read_text().splitlines():
+            digest, name = line.split("  ", 1)
+            assert hashlib.sha256((root.parent / name).read_bytes()).hexdigest() == digest, name
+        paper = (root / "historical-rows.txt").read_text()
+        saved = json.loads((root / "results/summary.json").read_text())
+        variants = read_runs(os.path.join(a.logs, "xsite"))
+        repairs = read_runs(os.path.join(a.logs, "repair"))
+        motion = read_runs(os.path.join(a.logs, "kin"))
+        groups = [runs, variants, repairs, motion]
+        ids = {r["run_id"] for group in groups for r in group}
+        assert list(map(len, groups)) == [70, 306, 9, 20] and len(ids) == 405
+        assert ids <= {e["run"] for e in events}
+        assert m == {k: v for k, v in saved.items() if not k.startswith("experiment_")}
+        cells = xsite(variants, events, prices)
+        assert json.loads(json.dumps(cells)) == saved["experiment_b_xsite"]["cells"]
+        assert json.loads(json.dumps(repair(repairs, events, prices))) == saved["experiment_b_repair"]
+        base = sum(v["spend"] for v in m.values())
+        extra = sum(c["spend"] for agent in cells.values() for c in agent.values())
+        assert (round(base, 4), round(extra, 4), round(base + extra, 4)) == (0.2779, 0.9960, 1.2739)
         rows = [l for l in summary_md(m).splitlines() if l.startswith("| ")]
-        sj = os.path.join(here, "results", "summary.json")
-        rows += paper_extra_md(json.load(open(sj))) if os.path.exists(sj) else []  # Tables 5.6/5.7 (A needs Balabit to recompute)
+        rows += paper_extra_md(saved)  # Experiment A is frozen, no external dataset required.
         missing = [l for l in rows if l not in paper]
         # reverse direction: a measured-looking row in the paper that the logs no longer produce
         stale = [l for l in paper.splitlines() if l.startswith(("| a-", "| b-", "| c-vlm", "| d-hybrid")) and l not in rows]
-        assert not missing and not stale, f"paper.md §5.7 out of sync with logs: missing={missing} stale={stale}"
-        return print("paper check OK: every measured row appears verbatim in paper.md")
+        assert not missing and not stale, f"historical rows out of sync with logs: missing={missing} stale={stale}"
+        return print("archive OK: 405 unique runs, historical rows and frozen files match")
     if a.summary:
         res = os.path.join(here, "results")
         os.makedirs(res, exist_ok=True)

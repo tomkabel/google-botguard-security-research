@@ -1,3 +1,5 @@
+> **Historical archive.** Read [scope and reconciliation](ARCHIVE.md) first. Original labels and interpretations below refer to the September manuscript. The former paper check now targets frozen rows.
+
 # Measurement harness (REVISION_PLAN Phase 4)
 
 The harness behind paper §5.7 "Measured Costs on a Self-Hosted Testbed" (Tables 5.4, 5.5). Raw logs are
@@ -80,7 +82,7 @@ python3 b_osinput.py   --runs 10
 VLM_PROVIDER=melious MELIOUS_MODEL=<id> python3 c_vlm.py --runs 10
 VLM_PROVIDER=melious MELIOUS_MODEL=<id> python3 d_hybrid.py --runs 10 --start '/turnstile?mode=pass'
 cd .. && python3 grounding_probe.py --trials 5  # optional: pick models
-python3 analyze.py [--json | --summary | --check-paper]
+python3 analyze.py [--json | --summary | --check-archive]
 ```
 
 Prices for cost per success come from `../analysis/params.json`:
@@ -104,7 +106,7 @@ tokens, and error. `logs/server.jsonl` holds the server events. `analyze.py` pri
 
 - 70 runs: a-dom, a-role, b-xdotool 10 each; c-vlm and d-hybrid 10 each for glm-5.3-flash and qwen3.8-27b.
   (b)–(d) ran on Xvfb displays at 1280×800. Total LLM spend €0.28. Gemma runs were dropped (not used).
-- `analyze.py --summary` writes `results/summary.md` / `summary.json`; `--check-paper` (run by `make numbers`)
+- `analyze.py --summary` writes `results/summary.md` / `summary.json`; `--check-archive` (run by `make numbers`)
   asserts that every table row appears verbatim in `paper.md`.
 - Pass = server-side `flow_done`. For d-hybrid the attacker's own flag means "scripted control resumed after
   the VLM step" and is reported separately (glm 9/10, qwen 0/10).
@@ -117,7 +119,7 @@ Both keep the base tables untouched. Experiment runs go to `logs/xsite/` and `lo
 `analyze.py` does not glob for Tables 5.4/5.5. `analyze.py --summary` appends both experiments to
 `results/summary.md` and adds `experiment_a_kinematics` / `experiment_b_xsite` to `summary.json`.
 The new table rows start with `| base`, `| v<k>`, `| All`, `| Balabit`, `| Synthetic`, `| (a)`–`| (e)`, so
-`--check-paper` (which matches `| a-`, `| b-`, `| c-vlm`, `| d-hybrid`) is unaffected.
+`--check-archive` (which matches `| a-`, `| b-`, `| c-vlm`, `| d-hybrid`) is unaffected.
 
 ### How to run
 
