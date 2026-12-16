@@ -1,3 +1,157 @@
+# Revision plan for *Where Input Enters*
+
+**Active review · 16 December 2026 · baseline `7941f9f` · planning only**
+
+The September plan below is historical. Its completion labels do not close this review.
+All work packages here are open. Line tags refer to the supplied `critique.md` at SHA-256
+`868eac39a6804a9088dc51d19f5d25ac48644a801f482057684f15ae5e01d1dc`.
+The descriptions stand on their own if the local review file is absent.
+
+## 1. Goal beyond the goal
+
+Give a reader enough evidence to decide **what an observation can establish about an automated interaction, who vouches for it, and where that inference stops**. [L3, 4, 6, 8, 9, 10, 11, 13, 104]
+
+## 2. Selected axes
+
+- **Altitude.** Decide which contributions survive and which claims to withdraw before editing prose.
+- **Depth.** Reconcile each claim with a study, a versioned specification or a reproducible calculation.
+- **Range.** Use evidence synthesis, statistical reasoning and protocol governance to test different parts of the argument. Skip new experiments and continuous monitoring. Neither is needed to decide the scope of this SoK.
+
+## 3. Revision sequence and decisions
+
+### Three decisions in priority order
+
+| Priority | Recommended decision | Trade-off and evidence that would change it |
+|---|---|---|
+| 1 | Rebuild §3.1 first. Treat the September search as a pilot. | Only 24 of 195 inclusions carry Type I–V labels. Without independent human review, narrow the stated coverage and withhold the comprehensive SoK claim. |
+| 2 | Take the reviewer's cut option for §5.7. Archive the pilot separately. | Four tables leave the body. The paper gives up its empirical headline. Reconsider only on independent, comparable evidence that separates the variables in question. |
+| 3 | Retain C1 as a classification and make C2 the main synthesis. Fold C3 into an evidence audit. | Three advertised contributions become two. If the governance comparison reveals no distinction beyond prior surveys, report the overlap and narrow the novelty claim. |
+
+**Sequence.** Rung 1 diagnoses the baseline below. Rung 2 turns the diagnosis into the decisions and acceptance tests in A–G. Rung 3 would replay the evidence checks on a later corpus and draft revision. Defer automation until independent decisions and a second snapshot exist. Rung 2 is the ceiling today.
+
+**Specialist audit.** (1) Test whether a reader can reach the same conclusion after removing the pilot and every unsupported grey source. (2) Start from the record IDs, abstracts, screening decisions, published documents and original run records. (3) Use Python CSV/JSON joins for provenance, version comparisons for specifications and rendered proofs for layout. (4) Freeze the critique and checks in §5. Require a second reader for interpretation. Aim for a traceable disposition for every included work and every substantive table cell. Unresolved evidence stays visible as unknown.
+
+**Order of work.** Freeze eligibility and claim definitions in A. B can proceed immediately. Complete C and D against the reviewed corpus, then E against the same scope. F integrates the results. G checks the final editions. Each package names the evidence required to close it.
+
+### A. Rebuild the review around the questions (§§2.5, 3.1 and Appendix C)
+
+- [ ] **Recover provenance.** [L20, 21, 106] Preserve the unlogged discovery set and the September run as distinct sources. Freeze a dated protocol asking which mechanisms are documented, what each establishes, and who controls access. Search separate strands for mechanisms I–V, challenges and compute, browser and cross-layer measurement, agent interaction, attestation, governance and economics. Translate the queries for IEEE Xplore, ACM DL, USENIX Security, NDSS and PETS proceedings, arXiv and Semantic Scholar. Document DBLP and Google Scholar coverage or access gaps. Search standards separately. Save exact queries, dates, filters, exports, duplicates, version merges and citation trails. Test retrieval against an independently selected set of known papers per strand. Explain missed papers and rerun affected strands before screening.
+- [ ] **Make human judgment independent.** [L22] Have two human readers pilot a codebook, then independently screen the deduplicated set blind to prior labels. Retrieve missing abstracts or full texts for the 110 title-only records. Preserve inaccessible records separately. Resolve disagreements through documented human adjudication. Keep original model labels and the 46 screening and 14 coding disputes for comparison. Report agreement before adjudication, reasons for exclusion and any changes by stratum. Model κ measures consistency. Any accuracy claim requires a separate human reference set. Without reviewers, leave this gate open.
+- [ ] **Connect selection to conclusions.** [L23] Reconsider all 195 old includes, including the 188 described as new. Resolve companion papers into study families. Extract setting, population, method, measured endpoint, mechanism, limitations, contrary results and a page or section locator from full text. Track background, excluded and unresolved records separately. Map every final inclusion to a named synthesis row or finding and cite the works supporting each claim. Report counts by strand, including the 162 pilot CAPTCHA records, without treating retrieval frequency as deployment prevalence. Preserve the possibility that a new class is needed.
+- [ ] **Reconcile identities.** In `docs/corpus.csv`, six “already cited” annotations carry stale numbers. The title of current [61] also matches an include without that annotation. Verify the seven candidate matches by author, year and persistent ID. Keep the original decisions intact and join on stable IDs. Generate citation numbers only after the text settles. Reconcile `docs/screening.md`, both adjudication CSVs and the search and screening scripts with the new record format.
+
+**Close A when** an independent reader can reconstruct the selection flow from saved exports, reconcile every decision and trace each synthesis claim in both directions. Report which findings change when grey sources and pilot-only records are removed. A source that merely appears in the bibliography does not pass.
+
+### B. Withdraw the experiment as validation (§5.7, Tables 5.4–5.7)
+
+- [ ] **Remove the causal claim.** [L27, 29] The comparison changes observation, controller and action channel together. Accessibility semantics can be exposed through OS APIs. Verify the platform documentation before describing coverage or equivalence. Remove the necessity-of-vision claim from the abstract, C1, §§1.4, 3.4, 4, 5, 7, 8 and all summaries. Keep the narrower distinction between semantic observation and action delivery.
+- [ ] **Cut the pilot from the argument.** [L32, 33, 34, 107] The local form, unconditional test key, runtime flag and selector-dependent decoy establish neither production detection nor comparative security. Retain the historical files with a scope note. Delete dependent figure claims, unsupported “never” statements, and references to this exercise as validation. Record that real detectors, matched human sessions, richer telemetry and frontier models were outside this study. No new testing is required for the cut option.
+- [ ] **Withdraw comparisons across tasks and models.** [L35, 36, 37, 38, 39] Remove the CAPTCHA price equivalence, general latency refutation and extrapolation to untested model families. In the archive preserve per-model denominators, failures, stalls, hand-back failures and the six-variant single-run subset. Distinguish repeated trials from independent tasks. Replace “small” with a dated model identifier. Verify total and active parameters, license and provider mapping before giving any size claim.
+- [ ] **Explain the statistical exclusions once in the archive.** [L42, 43, 44, 45, 46] Different populations, tasks, devices and sampling make the old remote-desktop data an unsuitable browser baseline. The 90% and 35% recalls imply a 55 percentage point gap across settings. They do not identify its cause. A 9% movement false-positive rate gives about 61% for ten independent opportunities under an any-flag rule. Neither independence nor that session policy was measured. One classifier family with no matched human, dwell or typing baseline cannot characterize Type III.
+- [ ] **Reconcile the historical accounting.** [L88, 89] Define the base round, A (kinematics), B (variants), (e) smoothed motion and (t) text-only observation before first use in the archive. `measurement/results/summary.md` reports €0.2779 base and €0.9960 B. Their sum is €1.2739, consistent with €1.27 rounded. The €1.00 label may describe B alone. Reconcile unique run IDs, shared traces, probes, failures, exclusions and list prices against logs before saying “total”. Separate estimated usage from billed spend. Update Appendices A–C to reflect what was used and retain truthful AI disclosures.
+
+**Close B when** deleting the pilot from a reading copy leaves every remaining result independently supported. The archived results must still be reproducible and labeled as historical. No paper or web claim may depend on the pilot.
+
+### C. Repair the classification (§§1–4, Figure 1 and Appendix E)
+
+- [ ] **Separate the dimensions.** [L53, 54, 55, 108] Give Axis C one meaning, the point of input delivery. Code observation modality, decision maker, browser integrity, platform and authorization separately. Use an example pair holding the input channel fixed while changing the decision maker, then the converse. Include semantic accessibility, modified browsers and uncertain OS provenance as scope cases. Cover mobile web and WebViews separately or limit inference explicitly to desktop. Distinguish client evidence from server policy, including transport consistency, reputation and rate limits. Remove universal claims that either side decides the outcome.
+- [ ] **Cover the missing mechanisms.** [L59, 60, 61] Keep I–V for continuity. Add an explicit challenge category separating human puzzles from computational work. Crosswalk it to the earlier quadrants, separate challenge labor from Type III, and allow multiple codes for hybrid systems. Replace numbered strength tiers with nonexclusive descriptions of state, orchestration, device and account dependencies. Apply the same substitutability question to every category. Retire the duplicate columns in Figure 1. Use one sourced matrix of mechanism, observation, inference limit and evidence. Put maintenance versus recurrent costs in §5.
+- [ ] **Demote L1–L4.** [L24, 64, 87] Remove “Path B”, C3 novelty language and the latency hypothesis as a finding. The current §3.4 table has 14 rows. Audit each claim individually, including the four single-source claims on event collection, rotation, execution and timing. Require two independent sources for the same grey claim, checking shared upstream evidence and deployment versions even for paired citations. Verify publication type, including the Black Hat white paper [63]. Move unsupported claims out of the coded synthesis. Keep contested findings explicit and remove the layered table if it adds no explanatory value.
+
+**Close C when** a second reader can classify the contrasting examples without inferring authorization from input, every retained mechanism has an evidence locator or explicit unknown, and removing C3 leaves no unsupported premise in Part II.
+
+### D. Make attestation governance the central comparison (§6 and Appendix D)
+
+- [ ] **Reconstruct the protocol from versioned sources.** [L77, 110] Pin RFCs 9576 and 9578, the cited MoLE architecture draft `-00`, the reported `-01` and the latest revision at the review cutoff. Compare those texts with Mozilla's post, companion drafts and `docs/pact-sources.md`. Trace Anchor endorsement, Moderator selection, credential updates, presentation and refusal. Explain what Anonymous Credit Tokens (ACTs) can hide, who can increase or reduce credit, and how this differs from Anonymous Rate-Limited Credentials. Verify whether MPC/Prio aggregate feedback is required, proposed or absent, what it summarizes and who sees it. Distinguish feedback about an Anchor from updating one credential. Retire the blanket “TODO” and “weakest Anchor” claims unless specifically supported. Separate published specifications, design goals and observed deployment.
+- [ ] **Make authorization a first-class question.** [L78] Use the same user-authorized agent and unrecognized automated client in §§1.3, 2.5, 3.2 and 6. Check the current Web Bot Auth documents for precisely what is authenticated. Distinguish signer identity, user delegation, consent scope, proof of possession and site policy. Give a case where identification leaves authorization unresolved.
+- [ ] **Make Table 6.1 self-contained.** [L79, 90] For each scheme, state who admits participants, who can restrict use, what remains linkable under which collusion assumptions, and who can contest exclusion. Give each rating a short reason and primary-source locator in the paper. Recheck dated registry counts and deployment status. Rename `docs/c3-evidence.md` to a topic-based filename such as `docs/attestation-evidence.md`, update live links and replace stale citation keys in both evidence notes. Keep extended quotations in the artifact.
+- [ ] **Test the concentration thesis against a public alternative.** Compare eIDAS 2.0 and the EUDI Wallet using the enacted regulation, implementing acts and dated wallet architecture. Distinguish legal availability, actual rollout, selective disclosure, zero-knowledge capability and uniqueness guarantees. Compare issuer diversity, relying-party access, recovery, exclusion and fallback. Revisit the GDPR, ePrivacy and DMA discussion with jurisdiction and applicability explicit. Narrow any exclusivity claim contradicted by a public credential model.
+
+**Close D when** the PDF alone lets a reader reconstruct every rating, identify what changed between draft versions and explain whether diverse issuers can coexist with concentrated admission decisions. If a counterexample defeats the thesis, revise the thesis.
+
+### E. Make §5 a bounded two-sided economic analysis
+
+- [ ] **Freeze units and evidence quality.** [L67, 68, 69, 70, 109] Select one reporting currency, a valuation date and a cited exchange-rate series. Keep native amounts, dates, service units, geography and provenance in `analysis/params.json`. Separate quotes, actual charges, assumptions and historical observations. Remove present-day inferences from 2010–13 solver, Windows install and account studies and the Android-to-iPhone substitution. For labor, network, compute and device costs, require comparable dated 2026 evidence or leave the cell unknown. Remove claims that rely on missing inputs. Record source quality separately from arithmetic in `docs/fact-check.md`.
+- [ ] **Distinguish development, maintenance and use.** [L56, 71, 72] Separate one-time authoring, offline model-assisted maintenance and recurring inference. Changed lines do not establish labor, repair frequency or reliability. Use provider-specific cache eligibility, read/write rates and expiry only when documented. Separate browser compute, memory, rendering, duration and utilization from API billing. Public tariffs establish unit prices. They cannot establish resource use. Distinguish per-attempt and completed-task denominators and account for failures.
+- [ ] **Withdraw the universal token price.** [L73] Audit the unit of any documented limit, shared versus origin-specific capacity, realized use, residual value, early retirement and revocation. Test for double counting and unsupported independence assumptions. Drop the numerical device table and its conclusions where these inputs are unknowable. Do not infer either a global quota or linear scaling across origins from a hypothetical policy.
+- [ ] **Include legitimate users and operators.** [L74] Define a common observation period and denominators for service cost, review and support, legitimate challenges, false rejections, abandonment and residual loss. Separate user burden from operator losses. Do not count the same lost transaction twice. Treat one token per day as hypothetical. Report unknown conversion effects as unknown. Discuss accessibility and delegated use explicitly.
+
+**Close E when** a second reader can reproduce every retained amount in `analysis/cost_model.py` from documented inputs, validate dimensions and rounding, and identify which conclusions survive removal of uncertain inputs. Check zero usage, unavailable denominators, no caching, premature retirement and overlapping costs. Keep symbolic comparisons where the data cannot support estimates.
+
+### F. Integrate the argument and clean the artifact
+
+- [ ] **Rewrite outward from the findings.** [L85, 91] Keep Part I historical and Part II analytical. In §2.5 compare the closest SoKs on observation, authorization and governance. Rewrite the abstract, §1.2, §7 and §8 last. Give each contribution a concrete finding, strongest counterexample and boundary. Replace “earliest committed draft” with the actual ascertainable search window. Use a descriptive artifact title and stable version link in Appendix B. Keep the existing repository URL for continuity. A public rename and any anonymous submission package are separate decisions.
+- [ ] **Make the cuts safe for downstream readers.** Keep `paper.md` canonical. Update the abstract in `docs/BUILD.md`, the figure generator and references to `figures/cost_shift.*`, and the numeric checks in the same revision as the cuts. Preserve the old logs and verify archived results against a frozen historical baseline. Keep checks for every surviving number. Document the revised contract only in the Build section. Update `web/tools/components.json` anchors, glossary, notes and table embeds, the converter, data generation, parity and browser assertions for the intended content. Verify removed charts disappear from navigation and metadata. Regenerate derived files. Review the social preview if its inputs change.
+- [ ] **Maintain the publication record.** Renumber inline citations and references together. Recheck evidence files against stable study IDs. Preserve the true AI and ethics history. Distinguish the public edition from any future anonymous submission. The last submission date recorded in `docs/venue.md` has passed. Verify the next venue's rules separately.
+
+**Close F when** the PDF, public summary and generated web edition make the same two supported claims, every remaining reference resolves, and the historical data can be interpreted without the main text.
+
+### G. Prove the layout on the final PDF
+
+[L92, 98] Give every retained table one caption, a unique consistent number and a matching prose reference. Include the seven early captions and normalize the manually styled Table 5.1. Check `ieee/ieee.lua`, `ieee/template.tex` and web caption recognition together. Use content changes, wrapping and column allocation within the venue template. Keep type size, margins, spacing and symbol mapping intact.
+
+| Original location | Required proof on the rebuilt edition |
+|---|---|
+| p. 3 [L93] | The tracker/fingerprinter label and “survey” occupy separate cells with visible space. |
+| p. 4 [L94] | Passkeys/WebAuthn stays aligned with its check mark and citation. |
+| p. 10 [L95] | If Table 5.3 survives, move long rate units into the caption and verify distinct device headings. Otherwise confirm removal of all callouts. |
+| p. 11 [L96] | Confirm Table 5.4 and its header are gone. Check any retained archive rendering for correct header alignment. |
+| p. 16 [L97] | Locate former [95] by title after renumbering. Verify a breakable archive URL, complete visible text and correct link destination, or document removal. |
+
+**Close G when** a fresh build meets the working 13-body/18-total budget, every overfull box has been inspected, and rendered pages show no clipped text, collisions, detached rows or missing numbers. The saved baseline log has 12 overfull boxes. A warning count alone cannot establish visual quality.
+
+## 4. Access and prerequisites
+
+- **[PRESENT]** Local manuscript and prior plan, the supplied review, 444 corpus records, 334 cached abstracts, adjudication files, historical logs and summaries, evidence notes, Python, Pandoc, pdfLaTeX and PDF utilities.
+- **[MISSING]** A complete independently screened full-text corpus, adjudicated human reference labels, verified current protocol and legal snapshots, comparable cost and user-impact evidence, and a confirmed future venue. These are dependencies for closing claims. They do not prevent planning or removing unsupported text.
+
+## 5. Outside verification and limits
+
+**V for this plan.** With the supplied review at the hash above, compare its nonblank, non-heading, non-divider line numbers to the line tags in the active plan. The old plan has zero such mappings. Require all 66 source lines exactly once, no extras, a clean whitespace check and byte-identical historical content. This measures coverage only.
+
+```sh
+python3 - <<'PY'
+from pathlib import Path
+import hashlib, re, subprocess
+source = Path("critique.md").read_bytes()
+assert hashlib.sha256(source).hexdigest() == "868eac39a6804a9088dc51d19f5d25ac48644a801f482057684f15ae5e01d1dc"
+old = subprocess.check_output(["git", "show", "7941f9f:REVISION_PLAN.md"])
+plan = Path("REVISION_PLAN.md").read_bytes()
+assert plan.endswith(old)
+expected = [i for i, s in enumerate(source.decode().splitlines(), 1)
+            if s.strip() and not s.startswith(("#", "---"))]
+def tags(text):
+    return sorted(int(n) for group in re.findall(r"\[L([0-9, ]+)\]", text)
+                  for n in group.split(","))
+assert not tags(old.decode())
+assert tags(plan[:-len(old)].decode()) == expected
+print(len(expected), "review lines mapped once")
+PY
+git diff --check 7941f9f -- REVISION_PLAN.md
+```
+
+**V for the future revision.** Freeze the review, raw records, original checks and evidence criteria before edits. Capture baseline failures separately from passing build checks. Use the authoritative Build section in `docs/BUILD.md` on a clean revision, regenerate the web edition before parity checks, and inspect rendered proofs. Where a table is withdrawn, require explicit review of its replacement check against the archived baseline. Never weaken a check to pass the candidate. Keep a closing record for each checkbox giving the changed passage, evidence locator, result and unresolved limitation.
+
+Ambition type editorial quality uses proxy judge: the A–G closure criteria. Full verification requires independent human review of the revised paper and primary evidence. Proceeding with K=1 cap.
+
+Limit mechanical repair to three attempts. Report residual failures with their location and effect. No external publication, paid retrieval, new experiments or repository rename is part of this plan.
+
+## 6. Rewritten task
+
+```text
+Revise the two-part SoK around what client observations establish and who controls attestation.
+Rebuild the corpus under human review, withdraw the pilot as validation, and ground the classification, governance comparison and two-sided accounting in primary evidence.
+Use verifier V in §5 and record the disposition of every item in A–G before claiming readiness.
+```
+
+## 7. Next decision
+
+**Rung 2 is complete for planning only.** Begin implementation with the eligibility protocol and independent readers in A. The withdrawals in B can proceed in parallel. Keep the paper below submission-ready status until the evidence, human review and publication checks close.
+
+---
+
+**Historical record follows.** The text below predates this critique. Its tasks and status labels are preserved for provenance.
+
 # Revision Plan — SoK: Client-Side Anti-Automation Under VLM-Based Attack
 
 Consolidates every finding from the five mock review boards (IEEE S&P, USENIX Sec '27, ACM CCS '27,
