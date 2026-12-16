@@ -42,3 +42,11 @@ analysis/cache/
 
 # Third-party datasets (Balabit mouse dynamics; cloned, never committed)
 measurement/data/
+
+# agent-graph local files
+/.agent-graph/
+/.pi/mcp.json
+/.claude/settings.json.bak
+/graphify-out/
+/.code-review-graph/
+/.mcp.json
