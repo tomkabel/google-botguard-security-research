@@ -1,30 +1,11 @@
 #!/usr/bin/env python3
 """Parity gate: the generated web edition matches the canonical manuscript paper.md. Python 3 stdlib only.
 
-Run (from anywhere):  python3 -I web/tools/check_parity.py        (or: make web-check, which regenerates first)
-Reads:   paper.md (canonical), web/app/src/content/{_article.mdx,bibliography.bib,chapters/**,embeds/*.html,
-         assets/data/*.json}, analysis/figure_cost_shift.py, analysis/params.json, measurement/results/*,
-         analysis/check_refs.py (imported for the canonical citation regex and range expansion);
-         web/app/dist/index.html when present (headings only, informational when stale).
-Writes:  nothing. Exit 1, listing every difference, unless all three gates pass:
-  1. citations   reference text per key r001..r140 in bibliography.bib and in the References chapter equals paper.md;
-                 per heading region and per paragraph / list item / table row, the ordered citation groups (ranges
-                 expanded) equal the web chapter's linked groups; every web citation is a link to its own #bib-rNNN,
-                 and every reference 1..140 is the target of at least one link (range-interior links are visually hidden)
-  2. headings    every paper.md heading (all levels) appears verbatim, in order, at the mapped level
-  3. numbers     bidirectional, per chapter, as a multiset: every numeric token of the web prose equals one of paper.md's
-                 and vice versa; embed data and embed HTML numbers must be in paper.md or a declared source
-
-It never imports or reads paper_to_mdx.py; the parsing here is deliberately independent of the converter's.
-Numeric exclusions (the only ones, all explicit below): citation groups and reference labels; link targets, ids,
-class names, src/data/href attributes and image paths (markup); the text of <style>, code comments and SVG/CSS
-geometry in embed HTML; the WCAG contrast constants in embed script code (WCAG_CONSTANTS); hex colours that are
-exactly the COLORS of analysis/figure_cost_shift.py; the SHA-256 fingerprints under `inputs` (re-verified instead).
+Checks citation targets, headings and numeric multisets independently of the converter.
+The revised edition has no data embeds.
 """
-import ast
 import collections
 import difflib
-import hashlib
 import html
 import html.parser
 import importlib.util
@@ -32,7 +13,6 @@ import json
 import os
 import re
 import sys
-from decimal import Decimal
 
 sys.dont_write_bytecode = True
 
@@ -41,29 +21,7 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 PAPER = os.path.join(REPO, "paper.md")
 CONTENT = os.path.join(REPO, "web", "app", "src", "content")
 DIST = os.path.join(REPO, "web", "app", "dist", "index.html")
-N_REFS = 140
-
-# The WCAG 2.x relative-luminance and contrast-ratio constants: arithmetic in an embed's text-colour picker,
-# not data and not prose. Nothing else in embed script code is exempt.
-WCAG_CONSTANTS = {"255", "0.03928", "12.92", "0.055", "1.055", "2.4", "0.2126", "0.7152", "0.0722", "0.05", "1.05"}
-
-# Layout constants in embed script code that are not data and not prose, per file, each with its reason.
-# Anything else in embed script code must be present in paper.md or a declared source.
-EMBED_LAYOUT = {
-    "d3-cost-shift.html": {"560": "NARROW: container width in px below which the grid switches to its narrow layout",
-                            "-1": "tabindex -1 removes non-focused cells from the tab order"},
-    "d3-tier1-token-cost.html": {
-        "520": "narrow-layout breakpoint (px)", "190": "right margin (px) that holds the series labels",
-        "48": "bottom margin (px)", "280": "minimum chart height (px)", "400": "maximum chart height (px)",
-        "0.35": "SVG text dy offset (em) that centres a label vertically",
-    },
-    "d3-pass-intervals.html": {
-        "600": "stacked-layout breakpoint (px)", "250": "maximum row-label width (px)", "0.36": "row-label width as a fraction of the chart width",
-        "38": "x-axis title offset (px)", "4.5": "legend marker circle radius (SVG path geometry in a string)",
-        "-1": "loop sentinel k = -1 before scanning the variant columns",
-        "11.5": "legend marker diamond coordinate (SVG path geometry in a string)",
-    },
-}
+N_REFS = 38
 
 UNLINKED = set()   # reference numbers that appear on the web without a link
 
@@ -430,72 +388,6 @@ def prose_tokens(flow, paper_side):
     return NUM_ANY.findall(flow)
 
 
-def canon(tok):
-    """Numeric value of a token ('15.60' == '15.6', '1,269' == '1269'); JSON numbers parsed from printed strings are
-    compared by value, everything else by exact text."""
-    try:
-        return str(Decimal(tok.replace(",", "")).normalize())
-    except Exception:
-        return tok
-
-
-def tokens_of_value(v):
-    if isinstance(v, bool) or v is None:
-        return []
-    if isinstance(v, (int, float)):
-        return NUM_ANY.findall(json.dumps(v))
-    if isinstance(v, str):
-        return NUM_ANY.findall(v)
-    if isinstance(v, list):
-        return [t for x in v for t in tokens_of_value(x)]
-    if isinstance(v, dict):
-        return [t for x in v.values() for t in tokens_of_value(x)]
-    return []
-
-
-# ======================================================================================
-# figure constants, evaluated independently of the converter (ast, no import)
-# ======================================================================================
-
-def figure_constants():
-    tree = ast.parse(read(os.path.join(REPO, "analysis", "figure_cost_shift.py")))
-    env = {}
-    for node in tree.body:
-        if isinstance(node, ast.Assign):
-            try:
-                val = eval(compile(ast.Expression(node.value), "<fig>", "eval"), {"range": range, "__builtins__": {}}, env)
-            except Exception:
-                continue
-            tgt = node.targets[0]
-            if isinstance(tgt, ast.Name):
-                env[tgt.id] = val
-            elif isinstance(tgt, ast.Tuple):
-                for t, v in zip(tgt.elts, val):
-                    if not isinstance(t, ast.Name):
-                        raise ValueError("figure_cost_shift.py: tuple assignment target is not a plain name")
-                    env[t.id] = v
-    return {k: env[k] for k in ("TYPES", "ATTACKERS", "COSTS", "COLORS", "GRID") if k in env}
-
-
-def declared_source_tokens(fig):
-    toks = set(tokens_of_value({k: v for k, v in fig.items() if k != "COLORS"}))
-    toks |= set(tokens_of_value(fig.get("GRID", [])))
-    with open(os.path.join(REPO, "analysis", "params.json"), encoding="utf-8") as fh:
-        toks |= set(tokens_of_value(json.load(fh)))
-    rdir = os.path.join(REPO, "measurement", "results")
-    for root, _d, files in os.walk(rdir):
-        for f in sorted(files):
-            try:
-                toks |= set(NUM_ANY.findall(read(os.path.join(root, f))))
-            except UnicodeDecodeError:
-                pass
-    return toks
-
-
-# ======================================================================================
-# main checks
-# ======================================================================================
-
 def parse_article():
     src = read(os.path.join(CONTENT, "_article.mdx"))
     m = re.match(r"^---\n(.*?)\n---\n", src, re.S)
@@ -764,9 +656,6 @@ def main():
     cit_matched = N_REFS - len(bad)
 
     # ================= 3. numbers =================
-    fig = figure_constants()
-    declared = declared_source_tokens(fig)
-    paper_all_tokens = set(prose_tokens(md_norm("\n".join(lines)), True))
     unsourced, missing_n = [], []
 
     # 3a. front matter vs paper preface
@@ -814,26 +703,12 @@ def main():
         if h2 not in {MD_ESCAPE.sub(r"\1", k) for k in p_sections}:
             err("numbers", f"web chapter '{h2}' has no paper.md section")
 
-    # 3c. embeds and their data
-    embed_src = declared | paper_all_tokens
-    emb_dir = os.path.join(CONTENT, "embeds")
-    n_embed = 0
-    if os.path.isdir(emb_dir):
-        for f in sorted(os.listdir(emb_dir)):
-            if f.endswith((".html", ".htm")):
-                n_embed += 1
-                allowed = set(EMBED_LAYOUT.get(f, {}))
-                for t in sorted(set(embed_html_tokens(read(os.path.join(emb_dir, f)), fig)) - embed_src - allowed):
-                    unsourced.append(f"embeds/{f}: hardcoded number {t!r} is in neither paper.md nor a declared source")
-    data_dir = os.path.join(CONTENT, "assets", "data")
-    for dname in sorted(declared_data):
-        if not os.path.isfile(os.path.join(data_dir, dname)):
-            err("numbers", f"an embed declares data file assets/data/{dname}, which is missing")
-    if os.path.isdir(data_dir):
-        for f in sorted(os.listdir(data_dir)):
-            if f.endswith(".json"):
-                n_embed += 1
-                check_data_json(os.path.join(data_dir, f), f, fig, embed_src, unsourced)
+    if declared_data:
+        err("structure", "unexpected embedded data")
+    for folder, suffix in (("embeds", ".html"), ("assets/data", ".json")):
+        path = os.path.join(CONTENT, folder)
+        if os.path.isdir(path) and any(f.endswith(suffix) for f in os.listdir(path)):
+            err("structure", f"unexpected files in {folder}")
 
     for u in unsourced:
         err("numbers", u)
@@ -883,148 +758,6 @@ def cmp_counts(label, p_cnt, w_cnt, unsourced, missing_n):
             unsourced.append(f"{label}: number {t!r} appears {w_cnt[t]}x on the web, {p_cnt[t]}x in paper.md")
         elif w_cnt[t] < p_cnt[t]:
             missing_n.append(f"{label}: number {t!r} appears {p_cnt[t]}x in paper.md, {w_cnt[t]}x on the web")
-
-
-# --------------------------------------------------------------------------------------
-# embeds
-# --------------------------------------------------------------------------------------
-
-class _Html(html.parser.HTMLParser):
-    TEXT_ATTRS = ("title", "alt", "aria-label", "aria-description", "content", "value", "placeholder")
-
-    def __init__(self):
-        super().__init__(convert_charrefs=True)
-        self.text, self.script, self.skip = [], [], 0
-        self.in_script = False
-
-    def handle_starttag(self, tag, attrs):
-        if tag == "style":
-            self.skip += 1
-        if tag == "script":
-            self.in_script = True
-        for k, v in attrs:
-            if v and (k in self.TEXT_ATTRS or k.startswith("data-")):
-                self.text.append(v)
-
-    def handle_endtag(self, tag):
-        if tag == "style":
-            self.skip -= 1
-        if tag == "script":
-            self.in_script = False
-
-    def handle_data(self, data):
-        if self.skip:
-            return          # <style>: CSS sizes are markup
-        (self.script if self.in_script else self.text).append(data)
-
-
-def js_tokens(code, fig):
-    """Numbers in embed script code: comments removed, identifiers (d3, x1), hex colours and the WCAG constants excluded."""
-    code = re.sub(r"/\*.*?\*/", "", code, flags=re.S)
-    code = re.sub(r"(?m)(^|\s)//.*$", r"\1", code)
-    toks = NUM.findall(re.sub(r"#[0-9A-Fa-f]{3,8}\b", "", code))
-    return [t for t in toks if t not in WCAG_CONSTANTS]
-
-
-def embed_html_tokens(src, fig):
-    p = _Html()
-    p.feed(src)
-    return NUM_TEXT.findall(" ".join(p.text)) + js_tokens(" ".join(p.script), fig)
-
-
-def check_data_json(path, name, fig, embed_src, unsourced):
-    with open(path, encoding="utf-8") as fh:
-        data = json.load(fh)
-    colors = set(fig.get("COLORS", []))
-    # the cost-shift data must equal the figure constants exactly
-    if name == "cost_shift.json":
-        for key, ck in (("types", "TYPES"), ("attackers", "ATTACKERS"), ("costs", "COSTS"), ("colors", "COLORS"), ("grid", "GRID")):
-            if data.get(key) != fig.get(ck):
-                unsourced.append(f"assets/data/{name}: '{key}' differs from analysis/figure_cost_shift.py:{ck}")
-    inputs = data.get("inputs", {})
-    for rel, digest in inputs.items():
-        full = os.path.join(REPO, rel)
-        if not os.path.exists(full) or hashlib.sha256(open(full, "rb").read()).hexdigest() != digest:
-            unsourced.append(f"assets/data/{name}: fingerprint of {rel} does not match the file")
-
-    plines = read(PAPER).split("\n")
-    embed_canon = {canon(t) for t in embed_src}
-
-    def check_locator(node, where):
-        """'paper.md:N' provenance: the line exists and holds the node's printed strings and quoted phrase."""
-        src = node.get("source")
-        m = re.match(r"^paper\.md:(\d+)(?:[\u2013-](\d+))?", src) if isinstance(src, str) else None
-        if not m:
-            return
-        a, b = int(m.group(1)), int(m.group(2) or m.group(1))
-        if not (1 <= a <= b <= len(plines)):
-            unsourced.append(f"assets/data/{name}: {where}.source points at paper.md line {a} outside the file")
-            return
-        line = "\n".join(plines[a - 1:b])
-        printed = [v for k, v in node.items() if isinstance(v, str) and (k == "text" or k.endswith("_text"))]
-        printed += [node[k] for k in ("base_form", "cost_per_success") if isinstance(node.get(k), str)]
-        printed += re.findall(r"\('([^']+)'\)", src)
-        for t in printed:
-            if t not in line:
-                unsourced.append(f"assets/data/{name}: {where} cites paper.md:{a} for {t!r}, which that line does not contain")
-
-        # A plotted number is checked against the amount parsed from its own cited cell, not
-        # against any occurrence in the cited line, the embed, or the shared declared-source set.
-        expected = {}
-        ratio = re.findall(r"\d+(?:[.,]\d+)?", str(node.get("variants_text", "")))
-        if len(ratio) >= 2:
-            expected["successes"], expected["runs"] = canon(ratio[0]), canon(ratio[1])
-        interval = re.findall(r"\d+(?:[.,]\d+)?", str(node.get("ci_text", "")))
-        if len(interval) >= 2:
-            expected["ci_low_pct"], expected["ci_high_pct"] = canon(interval[0]), canon(interval[1])
-        # a point cites one column of one table row: its printed text and its amount come from that cell alone
-        cell_src = str(node.get("text", ""))
-        col = re.search(r"\bcolumn (\d+)\b", src)
-        if col and line.lstrip().startswith("|") and "\n" not in line:
-            cells = [c.strip() for c in line.strip().strip("|").split("|")]
-            k = int(col.group(1))
-            if not 1 <= k <= len(cells):
-                unsourced.append(f"assets/data/{name}: {where} cites column {k} of a {len(cells)}-cell row ({src})")
-            else:
-                cell_src = cells[k - 1].replace("*", "").strip()
-                if isinstance(node.get("text"), str) and node["text"] != cell_src:
-                    unsourced.append(f"assets/data/{name}: {where}.text {node['text']!r} is not {cell_src!r}, the cell of its cited column ({src})")
-        money = re.findall(r"[$€]\s*(\d+(?:[.,]\d+)?)", cell_src)
-        if money:
-            expected["usd"] = canon(money[0])
-        first_cell = re.match(r"^\|\s*(\d+(?:[.,]\d+)?)\s*\|", line, re.M)
-        if first_cell:
-            expected["rate_limit"] = canon(first_cell.group(1))
-        for key, want in expected.items():
-            if key in node and isinstance(node[key], (int, float)) and not isinstance(node[key], bool):
-                if canon(json.dumps(node[key])) != want:
-                    unsourced.append(
-                        f"assets/data/{name}: {where}.{key} = {node[key]!r} is not {want!r} "
-                        f"parsed from its cited source cell ({src})")
-
-    def walk(v, where):
-        if isinstance(v, dict):
-            check_locator(v, where)
-            for k, x in v.items():
-                if where == "" and k == "inputs":
-                    continue          # SHA-256 fingerprints, re-verified above
-                if k == "source" and isinstance(x, str):
-                    x = re.sub(r"^paper\.md:\d+(?:[\u2013-]\d+)?", "paper.md", x)   # locator verified by check_locator
-                walk(x, f"{where}.{k}" if where else k)
-        elif isinstance(v, list):
-            for i, x in enumerate(v):
-                walk(x, f"{where}[{i}]")
-        elif isinstance(v, str) and v in colors:
-            return                    # a COLORS entry of analysis/figure_cost_shift.py
-        elif isinstance(v, (int, float)) and not isinstance(v, bool):
-            for t in tokens_of_value(v):
-                if t not in embed_src and canon(t) not in embed_canon:
-                    unsourced.append(f"assets/data/{name}: {where} carries number {t!r}, in neither paper.md nor a declared source")
-        else:
-            for t in tokens_of_value(v):
-                if t not in embed_src:
-                    unsourced.append(f"assets/data/{name}: {where} carries number {t!r}, in neither paper.md nor a declared source")
-    walk(data, "")
 
 
 # --------------------------------------------------------------------------------------

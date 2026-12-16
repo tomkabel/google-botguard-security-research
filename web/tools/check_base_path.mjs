@@ -1,7 +1,6 @@
 // Verifies the built site under its public base path, the way GitHub Pages serves it after the copy into the
 // site repo (see serve_mirror.mjs): loads the page in headless Chromium and fails on any console error, page
-// error, failed or 4xx/5xx request, request outside the base path or outside 127.0.0.1, embed that did not
-// render, missing or non-PDF paper.pdf, or missing canonical / social / Highwire / JSON-LD metadata.
+// error, failed or 4xx/5xx request, request outside the base path or outside 127.0.0.1, missing table or withdrawn chart, missing or non-PDF paper.pdf, or missing canonical / social / Highwire / JSON-LD metadata.
 //   node web/tools/check_base_path.mjs      (after make web)
 import { BASE, SITE, chromium, startMirror } from './serve_mirror.mjs';
 
@@ -25,20 +24,17 @@ try {
   const noSlash = await page.request.get(`${mirror.origin}${BASE}`, { maxRedirects: 0 });
   check(noSlash.status() === 301 && noSlash.headers().location === `${BASE}/`, `no-slash redirect: ${noSlash.status()} ${noSlash.headers().location}`);
 
-  // scroll through the page so lazy embeds mount, then wait for every embed
-  await page.evaluate(async () => {
-    for (let y = 0; y < document.body.scrollHeight; y += 700) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); }
-    window.scrollTo(0, 0);
-  });
-  const embeds = await page.evaluate(async () => {
-    await window.Embed.whenReady(20000);
-    return Array.from(document.querySelectorAll('.html-embed')).map((f) => {
-      const root = f.querySelector('[data-embed-status]');
-      return { id: f.id, status: root?.dataset.embedStatus ?? 'none', shapes: f.querySelectorAll('.html-embed__card *').length };
-    });
-  });
-  check(embeds.length === 3, `embeds found: ${embeds.length}`);
-  for (const e of embeds) check(e.status === 'ready' && e.shapes > 40, `embed ${e.id}: status ${e.status}, ${e.shapes} nodes`);
+  const tables = await page.locator('figure.paper-table').evaluateAll(nodes =>
+    nodes.map(node => [node.id, node.querySelectorAll('figcaption').length, node.querySelector('figcaption')?.textContent]));
+  check(tables.length === 3, 'expected three tables');
+  for (const [i, number] of ['3.1', '5.1', '6.1'].entries()) {
+    const [id, count, caption] = tables[i] ?? [];
+    check(id === 'tbl-' + number.replace('.', '-') && count === 1 && caption?.startsWith('Table ' + number + '.'),
+      'missing or incorrect table ' + number);
+    check(await page.locator('a[href="#' + id + '"]').count() > 0, 'missing table link ' + number);
+  }
+  check(await page.locator('.html-embed').count() === 0, 'withdrawn chart present');
+  check(!/fig-cost-shift|tier1-token-cost|pass-intervals|Table 5[.][2-7]/i.test(await page.content()), 'retired content in page');
 
   const meta = await page.evaluate(() => {
     const m = (sel) => Array.from(document.querySelectorAll(sel)).map((e) => e.getAttribute('content') ?? e.getAttribute('href'));
@@ -63,7 +59,7 @@ try {
   const ld = meta.jsonld[0] ?? {};
   check(ld['@type'] === 'ScholarlyArticle' && ld.author?.[0]?.name && ld.url === canon, `json-ld ${JSON.stringify(ld).slice(0, 160)}`);
   check(meta.header && meta.footer, `pdf link in header: ${meta.header}, footer: ${meta.footer}`);
-  check(meta.refs === 140, `references in footer: ${meta.refs}`);
+  check(meta.refs === 38, `references in footer: ${meta.refs}`);
 
   // every URL under the site's own paths must be fetched from the mirror: PDF, preview image, sitemap, robots
   const get = async (p) => page.request.get(`${mirror.origin}${p}`);
@@ -91,7 +87,6 @@ try {
 
   console.log(`base-path check: ${mirror.url}`);
   console.log(`  requests=${requests.length} (all under ${BASE}/ on 127.0.0.1: ${outside.length === 0}), console errors=${consoleErrors.length}, failed requests=${failed.length}, 4xx/5xx=${bad.length}`);
-  console.log(`  embeds: ${embeds.map((e) => `${e.id}=${e.status}`).join(', ')}`);
   console.log(`  paper.pdf: HTTP ${pdf.status()} ${pdf.headers()['content-type']} ${pdfBody.length} bytes; links: ${meta.pdfLinks.map((u) => new URL(u).pathname).join(', ')}`);
   console.log(`  canonical=${meta.canonical[0]} og:image=${meta.ogImage[0]} citation_pdf_url=${meta.cPdf[0]}`);
 } finally {

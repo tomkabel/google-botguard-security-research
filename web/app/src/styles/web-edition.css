@@ -265,34 +265,6 @@ header.meta .meta-cols--byline {
   }
 }
 
-/* Only the paper's own figure is numbered ("Figure 1"). The two interactive companions of Tables 5.3 and 5.6 are not figures
-   of the paper: their captions carry no figure number. */
-.content-grid > main figure.html-embed:not(#fig-cost-shift) {
-  counter-increment: none;
-}
-.content-grid > main figure.html-embed:not(#fig-cost-shift) > .html-embed__desc::before {
-  content: none;
-}
-
-/* Provenance of an embed, one collapsed "Data and code" disclosure per figure (the text stays in the DOM). */
-.html-embed details.cs-source {
-  margin: 12px 0 0;
-  color: var(--muted-color);
-  font-size: 12px;
-  line-height: 1.4;
-}
-.html-embed details.cs-source > summary {
-  display: inline-block;
-  cursor: pointer;
-  font-weight: 600;
-}
-.html-embed details.cs-source > p {
-  margin: 6px 0 0;
-}
-.html-embed details.cs-source code {
-  font-size: 11px;
-}
-
 /* Callouts: tighter padding. */
 .content-grid main .note {
   padding: 12px 16px;

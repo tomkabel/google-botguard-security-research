@@ -2,19 +2,15 @@
 """paper.md -> MDX for the web edition (public build). Python 3 stdlib only.
 
 Run (from anywhere):  python3 -I web/tools/paper_to_mdx.py
-Reads:   paper.md, web/tools/components.json, figures/cost_shift.svg, analysis/figure_cost_shift.py (via export_embed_data.py)
-Writes:  web/app/src/content/{_article.mdx,bibliography.bib,chapters/**}, web/app/src/content/assets/data/cost_shift.json,
-         web/app/public/assets/figures/cost_shift.svg
+Reads paper.md and components.json. Writes the web chapters, article and bibliography.
 Deterministic and idempotent: no timestamps, sorted traversal, files rewritten only when their bytes change,
 stale generated chapters removed. Never edit the generated files; change paper.md, components.json or this script.
 See docs/web-edition.md section 3.
 """
 import html
-import importlib.util
 import json
 import os
 import re
-import shutil
 import sys
 import unicodedata
 from typing import NoReturn
@@ -28,7 +24,7 @@ CONTENT = os.path.join(REPO, "web", "app", "src", "content")
 PUBLIC = os.path.join(REPO, "web", "app", "public")
 GEN_JSX = "{/* GENERATED from paper.md by web/tools/paper_to_mdx.py - do not edit */}"
 GEN_YAML = "# GENERATED from paper.md by web/tools/paper_to_mdx.py - do not edit"
-N_REFS_EXPECTED = 140
+N_REFS_EXPECTED = 38
 
 
 class ConvertError(Exception):
@@ -51,19 +47,6 @@ def write_if_changed(path, text):
             if fh.read() == data:
                 return False
     with open(path, "wb") as fh:
-        fh.write(data)
-    return True
-
-
-def copy_if_changed(src, dst):
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    with open(src, "rb") as fh:
-        data = fh.read()
-    if os.path.exists(dst):
-        with open(dst, "rb") as fh:
-            if fh.read() == data:
-                return False
-    with open(dst, "wb") as fh:
         fh.write(data)
     return True
 
@@ -366,7 +349,7 @@ SEC_RE = re.compile(
     r"(?P<kw>§|Sections?)(?P<sp>\s?)(?P<body>" + NUM +
     r"(?:(?:–|-)§?" + NUM + r"|, §?\d+\.\d+|, §\d+|, " + NUM + r"(?=[,;)]| and)| and §?" + NUM + r")*)")
 TBL_RE = re.compile(r"(?P<kw>Tables?)(?P<sp> )(?P<body>" + NUM + r"(?:(?:–)" + NUM + r"|, " + NUM + r")*)")
-APP_RE = re.compile(r"(?P<kw>Appendix|Appendices)(?P<sp> )(?P<body>[A-E](?:(?:–|, | and )[A-E])*)(?![A-Za-z])")
+APP_RE = re.compile(r"(?P<kw>Appendix|Appendices)(?P<sp> )(?P<body>[A-F](?:(?:–|, | and )[A-F])*)(?![A-Za-z])")
 
 
 class Ctx:
@@ -430,7 +413,7 @@ def link_tokens(body, lookup, ctx, kind):
         tid = lookup.get(tok)
         ctx.xrefs.append((kind, tok, bool(tid)))
         return f"[{tok}](#{tid})" if tid else tok
-    return re.sub(NUM if kind != "appendix" else r"[A-E]", repl, body)
+    return re.sub(NUM if kind != "appendix" else r"[A-F]", repl, body)
 
 
 def xref_to_md(text, ctx):
@@ -600,10 +583,10 @@ def chapter_plan(sections):
     plan = [
         ("front/01-introduction.mdx", find(num(1), "section 1")),
         ("front/02-background.mdx", find(num(2), "section 2")),
-        ("part-1/03-probabilistic-attestation.mdx", find(num(3), "section 3")),
+        ("part-1/03-client-evidence.mdx", find(num(3), "section 3")),
         ("part-2/04-operator-synthesis.mdx", find(num(4), "section 4")),
         ("part-2/05-cost-accounting.mdx", find(num(5), "section 5")),
-        ("part-2/06-attestation-centralization.mdx", find(num(6), "section 6")),
+        ("part-2/06-admission.mdx", find(num(6), "section 6")),
         ("closing/07-open-problems.mdx", find(num(7), "section 7")),
         ("closing/08-conclusion.mdx", find(num(8), "section 8")),
         ("back/99-references.mdx", find(lambda h: h == "References", "References")),
@@ -630,7 +613,7 @@ def register_targets(sections, plan, parsed, ctx):
         m = re.match(r"^(\d+)\. ", h2)
         if m:
             ctx.sec_ids[m.group(1)] = hid
-        m = re.match(r"^Appendix ([A-E]):", h2)
+        m = re.match(r"^Appendix ([A-F]):", h2)
         if m:
             ctx.app_ids[m.group(1)] = hid
         h3s = {}
@@ -659,7 +642,7 @@ def register_tables(sections, plan, parsed, ctx):
     """tbl-<N-M> for numbered captions, tbl-<section>-<k> otherwise. Also returns table ids in document order."""
     for path, idx in plan:
         h2, body = sections[idx]
-        sec_no = (re.match(r"^(\d+)\.", h2) or re.match(r"^Appendix ([A-E])", h2) or [None, "x"])[1]
+        sec_no = (re.match(r"^(\d+)\.", h2) or re.match(r"^Appendix ([A-F])", h2) or [None, "x"])[1]
         blocks = parsed[path]
         k = 0
         for bi, b in enumerate(blocks):
@@ -667,20 +650,16 @@ def register_tables(sections, plan, parsed, ctx):
                 continue
             k += 1
             cap = b["caption"]
-            lead = None
-            if cap is None and bi > 0 and blocks[bi - 1]["k"] == "p" and re.match(r"^\*\*Table \d+\.\d+", blocks[bi - 1]["text"]):
-                lead = blocks[bi - 1]["text"]
-            num = table_caption_number(cap or lead)
+            num = table_caption_number(cap)
+            if num != f"{sec_no}.{k}" or not re.search(rf"\bTable {re.escape(num)}\b", "\n".join(
+                    line for line in body if not line.startswith(("Table:", "|")))):
+                die(f"missing or incorrect caption or callout for table {sec_no}.{k}")
             b["id"] = f"tbl-{num.replace('.', '-')}" if num else f"tbl-{sec_no}-{k}"
             b["num"] = num
             if num:
                 if num in ctx.tbl_ids:
                     die(f"duplicate table number {num}")
                 ctx.tbl_ids[num] = b["id"]
-            if lead:
-                b["lead_block"] = bi - 1
-
-
 # --------------------------------------------------------------------------------------
 # chapter rendering
 # --------------------------------------------------------------------------------------
@@ -800,12 +779,6 @@ def render_chapter(path, sec, blocks, ctx, cfg, all_blocks, gloss_entries, refs,
         if k == "h3":
             out += ["### " + md(b["text"], links=False, gloss=False), ""]
         elif k == "p":
-            if b.get("consumed"):
-                continue
-            # Table 5.1: the bold lead-in is the caption of the table that follows
-            if bi + 1 < len(blocks) and blocks[bi + 1]["k"] == "table" and blocks[bi + 1].get("lead_block") == bi:
-                blocks[bi + 1]["lead_text"] = b["text"]
-                continue
             kind, c = wrap_anchor(b["text"], None)
             body_md = md(b["text"])
             # wrap_anchor returns a config entry exactly when kind is set; the guard is for the type checker
@@ -830,28 +803,7 @@ def render_chapter(path, sec, blocks, ctx, cfg, all_blocks, gloss_entries, refs,
             mark = ch * max(3, 1 + max([len(r) for l in b["lines"] for r in re.findall(r"^ {0,3}(" + re.escape(ch) + "+)", l)] or [0]))
             out += [mark + b["lang"]] + b["lines"] + [mark, ""]
         elif k == "img":
-            fig = cfg["figure"]
-            if not b["text"].startswith(fig["anchor"]):
-                die("unexpected image in paper.md")
-            m = re.match(r"^!\[(.*)\]\((.+?)\)(\{[^}]*\})?$", b["text"])
-            if not m:
-                die("cannot parse the figure line")
-            cap = m.group(1)
-            first, _, rest = cap.partition(". ")
-            title = first + "."
-            imports.add("HtmlEmbed")
-            desc_html = tree_to_html(inline_tree(rest), ctx)
-            alt = strip_md(cap)
-            # One caption, below the card: the bold first sentence, then the rest (HtmlEmbed's `caption` prop).
-            caption_html = "<strong>" + html.escape(title, quote=False) + "</strong> " + desc_html
-            out += [
-                f'<HtmlEmbed src={{{jstr(fig["embed"])}}} wide data={{{jstr(fig["data"])}}} id="fig-cost-shift"',
-                f'  caption={{{jstr(caption_html)}}} />',
-                "",
-                f'<noscript><img src={{import.meta.env.BASE_URL.replace(/\\/+$/, "") + {jstr("/assets/figures/" + fig["asset"])}}} alt={{{jstr(alt)}}} className="web-figure-fallback" /></noscript>',
-                "",
-            ]
-            stats["figure"] = True
+            die("unexpected image in paper.md")
         elif k == "table":
             out += render_table(b, ctx, md, imports, stats, cfg, all_blocks, side_after, tree_to_jsx)
         else:
@@ -906,23 +858,10 @@ def render_table(b, ctx, md, imports, stats, cfg, all_blocks, side_after, to_jsx
         head_row = row(header, False)
     md_table = [head_row, "| " + " | ".join(align) + " |"] + [row(r, True) for r in rows]
 
-    cap_text = b["caption"] if b["caption"] is not None else b.get("lead_text")
-    # The caption keeps paper.md's position in the document order (the parity gate compares citation order); web-edition.css
-    # shows every table caption above its table, whichever side paper.md puts it on.
-    cap_first = b["caption"] is None and b.get("lead_text") is not None
-    cap_jsx = None
-    if cap_text is not None:
-        ctx.own_table = b["num"]
-        cap_jsx = "<figcaption>" + to_jsx(inline_tree(cap_text), ctx) + "</figcaption>"
-        ctx.own_table = None
-
-    fig = [f'<figure className="paper-table" id="{b["id"]}">', ""]
-    if cap_first and cap_jsx:
-        fig += [cap_jsx, ""]
-    fig += md_table + [""]
-    if cap_jsx and not cap_first:
-        fig += [cap_jsx, ""]
-    fig += ["</figure>", ""]
+    ctx.own_table = b["num"]
+    caption = "<figcaption>" + to_jsx(inline_tree(b["caption"]), ctx) + "</figcaption>"
+    ctx.own_table = None
+    fig = [f'<figure className="paper-table" id="{b["id"]}">', "", *md_table, "", caption, "", "</figure>", ""]
     out = []
     if wide:
         imports.add("Wide")
@@ -941,19 +880,6 @@ def render_table(b, ctx, md, imports, stats, cfg, all_blocks, side_after, to_jsx
         imports.add("Sidenote")
         stats["sidenotes"].add(b["num"])
         out += ["<Sidenote>", "", md(m.group(1), gloss=False), "", "</Sidenote>", ""]
-    # Interactive companions of a table (components.json "table_embeds"): the table stays, the embed follows it.
-    for e in cfg.get("table_embeds", []):
-        if e["after_table"] != b["num"]:
-            continue
-        imports.add("HtmlEmbed")
-        stats["table_embeds"].add(b["num"])
-        # One caption below the card, like the paper's figure: the bold title, then the description.
-        cap_html = "<strong>" + html.escape(e["title"], quote=False) + "</strong> " + html.escape(e["desc"], quote=False)
-        out += [
-            f'<HtmlEmbed src={{{jstr(e["embed"])}}} data={{{jstr(e["data"])}}} id={{{jstr(e["id"])}}}',
-            f'  caption={{{jstr(cap_html)}}} />',
-            "",
-        ]
     return out
 
 
@@ -1069,7 +995,7 @@ def main():
         all_blocks += parsed[path]
     gloss_entries = make_glossary(cfg, all_blocks)
 
-    stats = {"notes": set(), "sidenotes": set(), "accordions": set(), "wide": [], "glossary": {}, "figure": False, "table_embeds": set(), "corners": set()}
+    stats = {"notes": set(), "sidenotes": set(), "accordions": set(), "wide": [], "glossary": {}, "corners": set()}
     outputs = {}
     counts = {}
     for path, idx in plan:
@@ -1088,11 +1014,6 @@ def main():
     for s in cfg["sidenotes"]:
         if s["after_table"] not in stats["sidenotes"]:
             die(f"sidenote table not found: {s['after_table']!r}")
-    for e in cfg.get("table_embeds", []):
-        if e["after_table"] not in stats["table_embeds"]:
-            die(f"table embed: table not found: {e['after_table']!r}")
-    if not stats["figure"]:
-        die("cost_shift figure not found in paper.md")
     unlinked = sorted({(k, t) for k, t, ok in ctx.xrefs if not ok})
 
     # ---- write
@@ -1114,16 +1035,14 @@ def main():
             os.rmdir(root)
     changed += write_if_changed(os.path.join(CONTENT, "_article.mdx"), make_article(fm, [p for p, _ in plan], cfg["publication"]))
     changed += write_if_changed(os.path.join(CONTENT, "bibliography.bib"), make_bib(refs))
-    changed += copy_if_changed(os.path.join(REPO, "figures", cfg["figure"]["asset"]),
-                               os.path.join(PUBLIC, "assets", "figures", cfg["figure"]["asset"]))
-
-    # embed data: import (do not copy) the figure constants
-    spec = importlib.util.spec_from_file_location("export_embed_data", os.path.join(HERE, "export_embed_data.py"))
-    if spec is None or spec.loader is None:
-        die("cannot load web/tools/export_embed_data.py as a module")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    mod.write_all()
+    # Remove generated files from a previous build of the September edition.
+    for name in ("cost_shift.json", "tier1_token_cost.json", "pass_intervals.json"):
+        path = os.path.join(CONTENT, "assets", "data", name)
+        if os.path.exists(path):
+            os.remove(path)
+    svg = os.path.join(PUBLIC, "assets", "figures", "cost_shift.svg")
+    if os.path.exists(svg):
+        os.remove(svg)
 
     # ---- report
     print("paper_to_mdx: chapters")

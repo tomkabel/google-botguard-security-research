@@ -1,3 +1,9 @@
+# December revision
+
+The converter now publishes the numbered tables from the manuscript directly. The old figure generator, interactive charts and data export were retired with their supporting claims. The title and preview changed. The public path and original edition date remain stable. [Build](BUILD.md) describes current checks. The notes below are historical, including all earlier counts and setup instructions.
+
+---
+
 # Web edition: analysis and decisions (phase 1)
 
 > **Status update, 2026-12-11.** The owner decided to publish this web edition now, fully public and under their

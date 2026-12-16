@@ -17,8 +17,6 @@ on:
       - paper.md
       - web/**
       - analysis/**
-      - figures/**
-      - measurement/results/**
       - ieee/**
       - Makefile
       - .github/workflows/web-publish.yml
@@ -29,8 +27,6 @@ on:
       - paper.md
       - web/**
       - analysis/**
-      - figures/**
-      - measurement/results/**
       - ieee/**
       - Makefile
       - .github/workflows/web-publish.yml
