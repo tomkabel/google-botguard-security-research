@@ -38,7 +38,7 @@ verification pass: exact to 0.06 % at h/d = 0.10 and 1.6 % at h/d = 0.25, always
 |---|---|---|---|---|
 | Balabit humans, raw corpus | 0.655 | 0.444 | 8.4× | 3.7 % of movements |
 | Balabit humans, paper's feature space | 0.827 | 0.280 | 5.3× | 0.22 % (held-out) |
-| `e_smooth.py` model, delivered | 0.912 | 0.190 | 3.56× | 9/52 |
+| `e_smooth.py` model, delivered | 0.982 | 0.084 | 1.58× | 6/55 |
 | **this generator, delivered** | **0.976** | **0.095** | **1.79×** | **1/25** |
 | this generator, *planned* (n = 200) | 0.984 | 0.078 | 1.47× | **18.5 % would breach if delivered as planned** |
 

@@ -26,11 +26,11 @@
  },
  "delivered": {
   "esmooth": {
-   "median_S": 0.9124983507654782,
-   "h_over_d": 0.18963028995906211,
-   "margin_x_rule_minimum": 3.5622689158422975,
-   "rule_flags": "9/52",
-   "clf_flags": "21/52"
+   "median_S": 0.9815675423608249,
+   "h_over_d": 0.08391646128152805,
+   "margin_x_rule_minimum": 1.5763990110187855,
+   "rule_flags": "6/55",
+   "clf_flags": "19/55"
   },
   "physio": {
    "median_S": 0.9763369657080058,

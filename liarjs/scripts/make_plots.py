@@ -124,6 +124,7 @@ def plot_heatmap():
 # ---------------------------------------------------------------- 3: trajectories
 def plot_trajectories():
     import kinematics as K
+    from bench_kinematics import trace_sessions
     bal = K.load_balabit(os.path.join(REPO, "measurement", "data", "Mouse-Dynamics-Challenge"))
     human = None
     for user in sorted(bal):                       # load_balabit -> {user: [segment, ...]}
@@ -139,14 +140,15 @@ def plot_trajectories():
         p = os.path.join(HERE, "traces", label + ".jsonl")
         if not os.path.exists(p):
             continue
-        ev = []
-        for line in open(p):
-            e = json.loads(line)
-            for d in e.get("disp", []):
-                k = "m" if "down" not in d else "d"          # a press closes a movement
-                ev.append((k, d["t"] / 1000.0, d["x"], d["y"]))
-        ev.sort(key=lambda r: r[1])
-        segs = [s for s in K.segments(ev)]
+        segs = []
+        for sess in trace_sessions(p):                       # one clock per page session
+            ev = []
+            for e in sess:
+                for d in e.get("disp", []):
+                    k = "m" if "down" not in d else "d"      # a press closes a movement
+                    ev.append((k, d["t"] / 1000.0, d["x"], d["y"]))
+            ev.sort(key=lambda r: r[1])
+            segs += K.segments(ev)
         if segs:
             traces[label] = [(q[1], q[2]) for q in segs[-1]["pts"]]
     panels = [("Balabit human (real)", human, "#2a7"),

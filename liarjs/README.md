@@ -51,6 +51,7 @@ python3 local_replica.py --port 8801 &  # loopback replica
 python3 scripts/emit_baselines.py --moves 25 --labels esmooth --rate 100
 python3 scripts/emit_baselines.py --moves 25 --labels physio  --rate 125
 python3 scripts/injection_fidelity.py --moves 6 --rate 125
+python3 scripts/injection_fidelity.py --label fid125 --reanalyze   # offline: recompute from the committed plan + trace
 python3 scripts/bench_kinematics.py --labels warp esmooth physio
 python3 scripts/make_plots.py
 ```
@@ -83,10 +84,12 @@ python3 scripts/make_plots.py
    Reproduced twice, independently: `npx liarjs@0.4.0 --offline` (published ruleset) and the live
    liarjs.dev scan.
 7. **The compositor, not the tool, sets the injection ceiling.** At 500 Hz of `XTestFakeMotionEvent`
-   the pointer delivered only **8–16 %** of the planned displacement (median endpoint error 505 px);
+   the pointer delivered only **8–16 %** of the planned displacement (median endpoint error 664 px, 505 px before the viewport-offset correction);
    at 125 Hz delivery is **1.00 coverage** with the trajectory shape preserved (planned straightness
-   0.877 → delivered 0.882). The remaining 122 px offset is constant and equals the browser UI height,
-   i.e. a coordinate-space difference, not a delivery error.
+   0.877 → delivered 0.882). The raw 122 px endpoint gap is a constant window-to-viewport
+   offset (36.5, 117.5 px), i.e. a coordinate-space difference: removed, the median endpoint error is
+   0.7 px. The runs did not record the viewport origin, so that offset is estimated from the movements'
+   start points (`scripts/injection_fidelity.py`); an exact figure needs a re-recording that logs it.
 8. **`/dev/uinput` is writable but inert here.** `/dev/uinput` carries an ACL granting `notroot` rw,
    the device node is created successfully, and the pointer does not move under KWin − recorded in
    `scripts/calibrate_injection.py`'s path; XTest/Xwayland is the working OS-level channel on this host.

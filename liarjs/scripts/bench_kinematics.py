@@ -33,20 +33,39 @@ def wilson(k, n, z=1.96):
     return p, max(0.0, c - h), min(1.0, c + h)
 
 
+def trace_sessions(path):
+    """Split a trace .jsonl into page sessions.
+
+    Each line is one telemetry flush (every 5 s, on pointerup/pointerout/pagehide), not one session; a
+    reload restarts performance.now(), so a new session starts where a flush's `t` goes backwards.
+    """
+    out, prev = [], None
+    for line in open(path):
+        e = json.loads(line)
+        if prev is None or e["t"] < prev:
+            out.append([])
+        prev = e["t"]
+        out[-1].append(e)
+    return out
+
+
 def trace_segments(path):
     """Browser trace -> {segments} in the shape measurement/kinematics.py consumes.
 
     Uses the *dispatched* pointermove stream (what a page listener sees), not getCoalescedEvents(),
-    because that is what measurement/testbed/server.py logged for the paper's own runs.
+    because that is what measurement/testbed/server.py logged for the paper's own runs. Each session is
+    segmented on its own clock, so movements never span a reload.
     """
-    groups = {}
-    for line in open(path):
-        e = json.loads(line)
-        for d in e.get("disp", []):
-            k = "m" if "down" not in d and "up" not in d else "d"
-            groups.setdefault("all", []).append((k, d["t"] / 1000.0, d["x"], d["y"]))
-    ev = sorted(groups.get("all", []), key=lambda r: r[1])
-    return K.segments(ev)
+    segs = []
+    for sess in trace_sessions(path):
+        ev = []
+        for e in sess:
+            for d in e.get("disp", []):
+                k = "m" if "down" not in d and "up" not in d else "d"
+                ev.append((k, d["t"] / 1000.0, d["x"], d["y"]))
+        ev.sort(key=lambda r: r[1])
+        segs += K.segments(ev)
+    return segs
 
 
 def perturb(f, kind, rng):
@@ -118,10 +137,10 @@ def main():
         print(f"{label:8s} movements={n:3d} rule-flagged={flag_rule:3d} clf-flagged={flag_clf:3d} "
               f"({flag_clf / n:.0%} [{lo:.0%},{hi:.0%}])  median straightness={med('straightness'):.3f} samples={med('samples'):.0f}")
     # ---- §7.3 Bot-Bench: false positives on degraded-control human movements -------------------
-    hum = model["_test_human"] + [f for f in model["_test_mj"]] * 0  # real human feature vectors
+    hum = model["_test_human"]  # real human feature vectors
     rng = random.Random(a.seed)
     for kind in ("tremor_dominant", "slow_steady", "dystonic"):
-        vals = hum + [perturb(f, kind, rng) for f in hum]
+        vals = [perturb(f, kind, rng) for f in hum]  # only the degraded movements are scored
         fs = [f for f in vals if f["samples"] > 1]
         flags = [K.is_bot(f, rule) or bool(K.score([f], clf)[0] >= clf["threshold"]) for f in fs]
         k, n = sum(flags), len(fs)

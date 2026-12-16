@@ -107,9 +107,14 @@ early under the CLI (`Chrome exited early (code 1)`) and was not used.
   9-feature logistic regression, refitted from the Balabit corpus (`auc 0.9985`, human FPR 0.22 % at
   90 % TPR).
 - Delivery fidelity: at 500 Hz the compositor delivered **8–16 %** of the planned displacement
-  (median endpoint error 505 px); at 125 Hz delivery is **1.00 coverage** with the trajectory shape
-  preserved (planned straightness 0.877 → delivered 0.882; the residual 122 px offset is the browser's
-  UI height, i.e. screen-vs-client coordinates). Any local kinematic result measured at 500 Hz would
+  (median endpoint error 664 px; 505 px before the offset correction below); at 125 Hz delivery is
+  **1.00 coverage** with the trajectory shape preserved (planned straightness 0.877 → delivered 0.882)
+  and a median endpoint error of **0.7 px**. The plans are in screen pixels and the page logs
+  clientX/Y, so the raw distance (122 px at 125 Hz) is mostly the window-to-viewport offset. The runs
+  did not record the viewport origin; the offset is *estimated* as the median of planned start minus
+  first delivered sample — (36.5, 117.5) px at 125 Hz, every movement within 2.1 px of it; (56.5,
+  157.5) px at 500 Hz, within 13.5 px — and the uncorrected value is kept as `endpoint_error_raw_px`.
+  A measured rather than estimated endpoint error needs a re-recording that logs the viewport origin. Any local kinematic result measured at 500 Hz would
   have been a measurement of KWin, not of the generator. Even at 125 Hz the surface received **41 of
   90** injected samples, so the timing structure observed downstream is partly the compositor's.
 
@@ -156,11 +161,11 @@ Verified after the fixes, offline, zero deductions, before the live run: `fx-fin
 |---|---|---|---|---|---|---|
 | Balabit humans, held out | 19,136 | 1,718 (9.0 %) | 43 (0.22 %) | – | 0.827 | 61 |
 | synthetic min-jerk, held out | 19,136 | 287 | 17,222 (90 %) | – | 0.882 | 61 |
-| `e_smooth.py` model (min-jerk + white jitter, 100 Hz) | 52 | 9 | 21 (40 %) | [28 %, 54 %] | 0.912 | 28 |
+| `e_smooth.py` model (min-jerk + white jitter, 100 Hz) | 55 | 6 | 19 (35 %) | [23 %, 48 %] | 0.982 | 29 |
 | **biometric generator (this work, 125 Hz)** | 25 | 1 | 2 (**8%**) | **[2%, 25%]** | 0.976 | 36 |
 | teleport warping | 2 | 0 | 0 | – | 0.580 | 62 |
 
-The generator cuts the classifier flag rate from 40 % to 8 % — and the surviving flags are the
+The generator cuts the classifier flag rate from 35 % to 8 % — and the surviving flags are the
 *straightness rule*, not the classifier (1/25 rule, 2/25 classifier). That is the honest boundary: physiological tremor and
 correlated drift buy realism in the frequency domain, but they do not reduce *geometric efficiency*,
 and the rule keys on exactly that. Median straightness 0.976 against the human median 0.827 says the
@@ -212,8 +217,9 @@ detectors sit near 0 % was **not** reached.
    close (a server-side network observer was configured for that evaluation; the adapter is `planned — not implemented`).
 6. **Assistive-technology false positives are unmeasured by the oracle.** Applying motor-degradation
    perturbations to *real* Balabit human feature vectors and asking the repo's detectors: tremor-dominant
-   **14.3 %** [14.0, 14.7], slow-and-steady **17.1 %** [16.7, 17.4], dystonic **4.8 %** [4.6, 5.0]
-   (n = 38,272 each). One in six slow, tremor-affected users is flagged as a bot by a rule the oracle
+   **19.5 %** [19.0, 20.1], slow-and-steady **25.0 %** [24.4, 25.6], dystonic **0.5 %** [0.4, 0.6]
+   (n = 19,136 perturbed held-out movements each). One in four slow-and-steady users, and one in five
+   tremor-dominant ones, is flagged as a bot by a rule the oracle
    exposes as proof-of-humanity.
 7. **`cf-bot` versus fingerprint reputation.** The board mixes measured coherence with community
    verdicts (Iphey, CreepJS, BrowserScan) from other tools on other days — the snapshot itself labels
@@ -345,9 +351,9 @@ the live artefact is the kept screenshot named above.
 > needed and why: the checks that cost me the first forty points were all false positives on honest
 > hardware. I also built the input layer to test the difference: a physiological pointer generator,
 > injected at the OS level, measured against a research paper's own kinematic detectors. The headline
-> number is 8 % flagged versus 40 % for the textbook min-jerk model it replaces — and the honest part
+> number is 8 % flagged versus 35 % for the textbook min-jerk model it replaces — and the honest part
 > is *why*: the classifier is beaten, the paper's straightness rule isn't, and the same rule flags
-> 14–17 % of real humans whose motor control is degraded. Both numbers, and the reproducer, are in the
+> 20–25 % of real humans whose motor control is degraded. Both numbers, and the reproducer, are in the
 > repository.
 
 **5. Conference talk / SoK preprint artifact.**
@@ -358,7 +364,7 @@ the live artefact is the kept screenshot named above.
 > **100/100, grade A+** once three settings changed and a hand moved the pointer — with the three
 > false-positive classes the first attempt paid for, and the accepted-value tables the oracle's own
 > messages disclose. And underneath it all: the same browser, same day, driven by an OS-level
-> physiological generator, scoring 8 % on a research-grade detector and 40 % for the textbook model.
+> physiological generator, scoring 8 % on a research-grade detector and 35 % for the textbook model.
 > The point is the axis, not the score: environment forgery and input provenance are different
 > problems, and the leaderboard measures both while labelling neither.
 
@@ -392,8 +398,8 @@ the live artefact is the kept screenshot named above.
 4. The same host scores 70 offline and 54 live because the two paths ship different rulesets — six
    published counts describe three real ones (28 / 40 / 52–57), and a scan's own result view adds a
    seventh.
-5. A physiological generator cuts the research classifier's flag rate from 40 % to 8 % (n = 25,
-   Wilson [2 %, 25 %]); the surviving flags are a straightness rule that also flags 14–17 % of real
+5. A physiological generator cuts the research classifier's flag rate from 35 % to 8 % (n = 25,
+   Wilson [2 %, 25 %]); the surviving flags are a straightness rule that also flags 20–25 % of real
    humans with degraded motor control.
 6. A provisioned honest Linux desktop plus a hand on the pointer scores **100/100, grade A+** — reached
    with a Vulkan backend flag, a V8 memory flag and a German locale, all three chosen because of a
