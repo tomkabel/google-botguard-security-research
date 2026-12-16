@@ -1,3 +1,25 @@
+# September 2026 pilot
+
+The [December protocol](review-protocol.md) separates historical discovery, model screening and human review. Join corpus.csv, pilot-labels.csv and the two adjudication files on id. The extra columns preserve abstract availability and both original coding votes in the same model order as below. Empty codes are outside the 195 pilot includes. All 444 remain pending human review. The rows marked no in the abstract column form the inaccessible queue. The original model decisions and stale citation annotations are unchanged.
+
+## Candidate identities
+
+The six annotated IDs and an additional title match are listed below. Author, year and title were checked against the named record. The S2-to-publication links are candidate joins where no shared persistent identifier could be independently retrieved. These are crosswalks to the historical bibliography only.
+
+| Record ID | Publication locator | Status |
+|---|---|---|
+| arXiv:2603.23559v2 | Chen et al., 2026, arXiv version 2 | Matched |
+| arXiv:2506.05982v6 | Wu et al., 2025, arXiv version 6 | Matched |
+| doi:10.1109/EuroSP.2016.37 | Sivakorn et al., 2016, Crossref | Matched |
+| s2:7b39d9c82f5bf7444d8bf87d949c24293d45fce2 | Sivakorn et al., 2016, Black Hat Asia white paper | Candidate, check study overlap with EuroS&P |
+| s2:a03986f4f3a8739d71b1d3269c1a2259fbaef89b | Motoyama et al., 2010, USENIX Security proceedings | Candidate, historical background in §2.1 |
+| s2:ce4aacbb954ee47308e0341265c8ff1765315b4a | Teoh et al., 2025, USENIX Security presentation/teoh | Candidate |
+| s2:b19c2aa855c247461d9caa48ea94b0b39d650001 | Thomas et al., 2015, WEIS, Semantic Scholar record | Unannotated title match, author and year confirmed |
+
+On 16 December the Semantic Scholar batch API returned HTTP 429. Crossref works metadata for the 33 missing DOI abstracts returned no abstract fields. The 77 S2-only items also remain unresolved. The local retrieval cache is separate from historical screening. The following report is the original model comparison. Its spend line estimates list-rate usage.
+
+---
+
 # Screening of the §3.1 rerun set
 
 - Records: 444; abstracts retrieved: 334

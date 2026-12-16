@@ -1,3 +1,6 @@
+"""Replay the September query into a separate export. No inferred citations."""
+from datetime import date
+from pathlib import Path
 import urllib.request, urllib.parse, json, xml.etree.ElementTree as ET, time, sys
 UA={'User-Agent':'sok-lit-search/1.0 (mailto:research@example.org)'}
 def get(u):
@@ -18,7 +21,7 @@ while True:
     for i in range(5):
         try: j=json.loads(get('https://api.semanticscholar.org/graph/v1/paper/search/bulk?'+urllib.parse.urlencode(p))); break
         except Exception as ex: print('s2 retry',ex,file=sys.stderr); time.sleep(5*(i+1))
-    else: break
+    else: raise SystemExit("incomplete Semantic Scholar result")
     stot=j.get('total')
     for d in j.get('data',[]):
         ids=d.get('externalIds') or {}
@@ -30,39 +33,9 @@ while True:
 print('s2',stot,len(out)-n0)
 
 
-# ---- dedupe, match against paper references, write docs/corpus.csv ----
-import re, csv, os
-RUN_DATE = '2026-09-23'
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-# Coding only for records matched to an already-cited reference; everything else is "not screened".
-CODE = {'30': ('attack (CAPTCHA/VLM)', 'VLM', 'benchmark/measurement'),
-        '64': ('attack (CAPTCHA/VLM)', 'VLM', 'benchmark'),
-        '76': ('attack (Type III/CAPTCHA)', 'pre-VLM', 'black-box study'),
-        '29': ('attack (CAPTCHA/VLM)', 'VLM', 'measurement'),
-        '19': ('attack (Type III/CAPTCHA)', 'pre-VLM', 'attack evaluation'),
-        '17': ('background (economics)', 'pre-VLM', 'market measurement'),
-        '63': ('background (economics)', 'pre-VLM', 'market measurement')}
-norm = lambda t: re.sub(r'\W', '', (t or '').lower())[:40]
-refs = open(os.path.join(ROOT, 'paper.md')).read().split('## References')[1]
-reft = {norm(m.group(2)): m.group(1) for m in re.finditer(r'\*\*\[(\d+)\]\*\*.*?"(.+?)"', refs)}
-rows = {}
-for o in out:
-    k = norm(o['title'])
-    if k in rows:
-        if o['source'] not in rows[k]['source']: rows[k]['source'] += '+' + o['source']
-        continue
-    rows[k] = dict(o)
-for k, r in rows.items():
-    n = reft.get(k)
-    r.update(run_date=RUN_DATE, stage='identified', decision='not screened', reason='', type='', era='', evidence_kind='')
-    if n:
-        r.update(stage='title/abstract', decision='include (already cited as [%s])' % n, reason='matches existing reference')
-        r['type'], r['era'], r['evidence_kind'] = CODE.get(n, ('', '', ''))
-cols = ['id', 'title', 'year', 'source', 'query', 'run_date', 'stage', 'decision', 'reason', 'type', 'era', 'evidence_kind']
-with open(os.path.join(ROOT, 'docs', 'corpus.csv'), 'w', newline='') as f:
-    w = csv.DictWriter(f, cols, extrasaction='ignore'); w.writeheader(); w.writerows(rows.values())
-matched = sum(r['decision'] != 'not screened' for r in rows.values())
-assert len(rows) <= len(out) and matched <= len(reft)
-# Reference numbers above follow paper.md; rerun after any renumbering and fail loudly if coding drifted.
-assert all(r['type'] for r in rows.values() if r['decision'] != 'not screened'), 'CODE keys out of sync with paper.md numbering'
-print('records', len(out), 'unique', len(rows), 'matched', matched)
+# Retain source records, including duplicates. Study-family decisions need human review.
+target = Path(__file__).resolve().parents[1] / "build" / f"search-{date.today()}.json"
+target.parent.mkdir(exist_ok=True)
+with target.open("x") as f:
+    json.dump(out, f, ensure_ascii=False, indent=2)
+print(target)

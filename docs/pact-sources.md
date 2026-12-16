@@ -1,3 +1,18 @@
+# PACT and MoLE comparison, 16 December 2026
+
+The identifiers in this table replace the numeric keys for current use. The original quotations, issue references and earlier paper numbers below are preserved as a dated account. No deployment finding follows from the draft status.
+
+| Document | Evidence and consequence |
+|---|---|
+| draft-jms-mole-architecture-00 §8, 6 July | “TODO: Discuss use of DAP / PPM / Prio” concerns Anchor feedback. |
+| draft-jms-mole-architecture-01 §8, 2 November, latest listed on Datatracker | “The exact information to be learned, as well as the mechanism to produce this information, is not defined yet.” Per-Anchor abuse rates appear in an open issue. |
+| Same draft §§7.1–7.3, 9.1–9.4 and 11 | Endorsement, issue, presentation and optional update are distinct. Eligibility is relative to the Moderator. Changing the acceptable set can leak information. |
+| draft-jms-mole-protocols-01 §§5.2, 5.2.3.2 and 7.1 | The public spend s and maximum top-up a bound the return t between zero and s + a. The replacement balance is c − s + t. Refusal and a zero return are different. |
+| draft-yun-privacypass-arc-02, introduction | Context-specific presentation limits provide a comparison with mutable credit. This draft expired in April 2026. |
+| Mozilla Hacks, PACT, 23 June | A site nominates one Moderator in this proposal. Its discussion of encrypted shares describes an aggregation option. No particular Prio deployment or required set of aggregators follows. |
+
+---
+
 # PACT claims: primary-source audit
 
 Scope: every sentence in `paper.md` that cites [40] (Gupta, krishnag.ceo) or [88] (Rudis, ai.rud.is), plus every PACT sentence without a citation. Sources were fetched on September 24, 2026 with the `firecrawl` CLI. A quote appears below only if it occurs in the fetched page text. Quotes from GitHub issues keep the authors' spelling.

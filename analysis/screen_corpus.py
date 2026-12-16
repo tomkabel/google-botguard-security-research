@@ -2,8 +2,8 @@
 
   python3 analysis/screen_corpus.py fetch        # abstracts -> analysis/cache/abstracts.json (Semantic Scholar batch API)
   python3 analysis/screen_corpus.py screen       # both screeners on every record -> analysis/cache/screen-<model>.json
-  python3 analysis/screen_corpus.py report       # Cohen's kappa, disagreements -> docs/screening.md
-  python3 analysis/screen_corpus.py apply        # merge screening + adjudication (docs/adjudication.csv) into docs/corpus.csv
+  python3 analysis/screen_corpus.py report       # Cohen's kappa, disagreements -> build/screening.md
+  python3 analysis/screen_corpus.py apply        # merge screening + adjudication (docs/adjudication.csv) into build/corpus.csv
   python3 analysis/screen_corpus.py code         # both models code the includes into the paper's taxonomy -> analysis/cache/coding.json
   python3 analysis/screen_corpus.py --selfcheck
 
@@ -11,6 +11,8 @@ Screeners are two models from different vendors on the Melious API (MELIOUS_API_
 blind to each other. Disagreements go to a third reader (docs/adjudication.csv). Records whose abstract could not be
 retrieved are screened on title alone and flagged.
 """
+from collections import Counter
+from pathlib import Path
 import csv, json, os, re, sys, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
@@ -184,7 +186,7 @@ def report():
              "| id | title | S1 | S2 |", "|---|---|---|---|"]
     lines += [f"| {r['id']} | {r['title'][:90]} | {s1[r['id']]['decision']}: {s1[r['id']]['reason']} | "
               f"{s2[r['id']]['decision']}: {s2[r['id']]['reason']} |" for r in dis]
-    open(os.path.join(ROOT, "docs", "screening.md"), "w").write("\n".join(lines) + "\n")
+    open(os.path.join(ROOT, "build", "screening.md"), "w").write("\n".join(lines) + "\n")
     print("\n".join(lines[:9]))
 
 
@@ -215,7 +217,7 @@ def apply():
             x, y = (cj[m].get(r["id"], {}).get("code") for m in SCREENERS)
             r["type"] = (x if x == y else cadj.get(r["id"], "unresolved")) if r["decision"].startswith("include") else ""
     cols = list(rows[0].keys())
-    with open(CORPUS, "w", newline="") as f:
+    with open(os.path.join(ROOT, "build", "corpus.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, cols)
         w.writeheader()
         w.writerows(rows)
@@ -277,6 +279,49 @@ def code():
     print("disagreements:", [(r["id"], x, y) for r, x, y in zip(inc, a, b) if x != y][:60])
 
 
+def audit():
+    docs = Path(ROOT, "docs")
+    rows = load_corpus()
+    with (docs / "pilot-labels.csv").open() as f:
+        labels = list(csv.DictReader(f))
+    assert {r["id"] for r in rows} == {r["id"] for r in labels}
+    assert len({r["id"] for r in rows}) == len(rows) == len(labels) == 444
+    assert Counter(r["abstract"] for r in labels) == {"yes": 334, "no": 110}
+    inc = [r for r in rows if r["decision"].startswith("include")]
+    assert len(inc) == 195 and sum(r["decision"] == "exclude" for r in rows) == 249
+    assert Counter(r["type"] for r in inc) == dict(CAPTCHA=162, I=3, II=8, III=8, IV=3, V=2, ECON=7, OTHER=2)
+    for pool, prefix, name, key, n, agreement in [
+        (rows, "screener", "adjudication", "decision", 46, 0.79),
+        (labels, "code", "coding-adjudication", "code", 14, 0.76),
+    ]:
+        votes = {r["id"]: (r[prefix+"1"], r[prefix+"2"]) for r in pool if r[prefix+"1"]}
+        with (docs / (name + ".csv")).open() as f:
+            decisions = list(csv.DictReader(f))
+        resolved = {r["id"]: r[key] for r in decisions}
+        assert len(decisions) == len(resolved) == n
+        assert set(resolved) == {i for i, (a, b) in votes.items() if a != b}
+        assert round(kappa(*map(list, zip(*votes.values()))), 2) == agreement
+        expected = {r["id"]: r["decision"].split()[0] if key == "decision" else r["type"]
+                    for r in (rows if key == "decision" else inc)}
+        assert expected == {i: resolved.get(i, a) for i, (a, b) in votes.items()}
+    text = Path(ROOT, "paper.md").read_text().split("### 3.1 ")[1].split("### 3.2 ")[0]
+    for phrase in ("444 records", "334 had cached abstracts", "110 had titles alone", "398 decisions",
+                   "κ = 0.79", "46 differences", "195 includes", "249 exclusions", "14 disputes", "κ = 0.76",
+                   "162 records to CAPTCHA, 3 to Type I, 8 to II, 8 to III, 3 to IV, 2 to V, 7 to economics and 2 to other"):
+        assert phrase in text, phrase
+    print("pilot OK: 444 records, 195 includes, 46 screening and 14 coding disputes reconciled")
+
+
+def blind():
+    """Export a local reading pool without model labels, reasons or citation history."""
+    cache = json.loads(Path(CACHE, "abstracts.json").read_text())
+    with Path(ROOT, "build", "blind.jsonl").open("w") as f:
+        for row in load_corpus():
+            item = {key: row[key] for key in ("id", "title", "year")}
+            item["abstract"] = cache[row["id"]]["abstract"]
+            print(json.dumps(item, ensure_ascii=False), file=f)
+
+
 def selfcheck():
     assert abs(kappa(["i", "i", "e", "e"], ["i", "e", "e", "e"]) - 0.5) < 1e-9
     assert kappa(["i", "e"], ["i", "e"]) == 1.0
@@ -288,4 +333,5 @@ def selfcheck():
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "--selfcheck"
-    {"fetch": fetch, "screen": screen, "report": report, "apply": apply, "code": code, "--selfcheck": selfcheck}[cmd]()
+    Path(ROOT, "build").mkdir(exist_ok=True)
+    {"audit": audit, "blind": blind, "fetch": fetch, "screen": screen, "report": report, "apply": apply, "code": code, "--selfcheck": selfcheck}[cmd]()
