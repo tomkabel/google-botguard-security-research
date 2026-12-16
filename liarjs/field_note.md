@@ -43,8 +43,10 @@ ceiling**, so nothing automated can pass it by construction; only the challenge 
 The top grade cannot be reached with JavaScript. `computeVerdict()` pushes `driver-unverified`
 unconditionally (`verdict.ts:805-811`), and the only function that clears it, `applyDriverVerdict`,
 has **no call site outside the package's own tests** — `grep -rn applyDriverVerdict` over the mirror
-finds `test/verdict.test.ts` and the export line only. So `npx liarjs` prints
-"Unverified · driver unchecked" however clean the browser is, on every run, by construction.
+finds `test/verdict.test.ts` and the export line only. So a CLI built from mirror head prints
+"Unverified · driver unchecked" however clean the browser is, on every run, by construction. The
+published `liarjs@0.4.0` is different: it ships no driver checks at all, so `driver-unverified` never
+appears in its output (`baseline.json`: 70 from −16, −8 `voice-locale`, −6) and its offline ceiling is 100.
 
 The three driver items, and what they are worth:
 
@@ -306,7 +308,7 @@ the live artefact is the kept screenshot named above.
 
 **1. `github.com/liarjsdev/liarjs` issue — counts, and a CLI that cannot finish a run.**
 
-> **Rule counts disagree across six published surfaces (and the CLI can't clear `driver-unverified`)**
+> **Rule counts disagree across six published surfaces (and the mirror-head CLI can't clear `driver-unverified`)**
 >
 > Reading a real install: `liarjs@0.4.0` → `@liarjs/checks@0.4.0` contains **52** check ids in
 > `packages/checks/src/verdict.ts`; the default branch contains 57 `add()` ids plus 3 driver-challenge
@@ -317,10 +319,11 @@ the live artefact is the kept screenshot named above.
 > scan's own result view reports **40 checks, 0 flags**. Eight
 > ids printed on that page — `canvas-roundtrip`, `webgl-readback`, `webgpu-arch`, `font-metric-clone`,
 > `audio-lie`, `cpu-perf-tier`, `heap-platform`, `uach-ua-string` — appear in **no** published version.
-> Also: `applyDriverVerdict` is exported but never called from `packages/cli`, so a CLI run can never
-> clear the −8 and never print a final label; worth stating explicitly in the CLI README next to
-> "A CLI run therefore always prints `Unverified · driver unchecked`" (which we can confirm, and which
-> costs a CI gate 8 points it cannot earn). Reproducer and per-version counts: happy to attach.
+> Also, at mirror head: `applyDriverVerdict` is exported but never called from `packages/cli`, so a CLI
+> built from it can never clear the −8 and never print a final label (the published `liarjs@0.4.0` has no
+> driver checks, so it neither deducts nor clears the −8); worth stating explicitly in the CLI README next to
+> "A CLI run therefore always prints `Unverified · driver unchecked`" (true of mirror head, where it
+> costs a CI gate 8 points it cannot earn; our `liarjs@0.4.0 --offline` run printed no such label). Reproducer and per-version counts: happy to attach.
 
 **2. `r/webscraping` / anti-detect engineering forums — the false positive.**
 
@@ -395,8 +398,9 @@ the live artefact is the kept screenshot named above.
 1. Every published score on the 2026-08 board reconstructs exactly as `100 − Σ deductions`; no row was
    scored with the behavioural challenge taken, every row carries the same −8, and rank 1 sits exactly
    on the provisional ceiling.
-2. The packaged CLI cannot clear `driver-unverified` — `applyDriverVerdict` has no call site outside the
-   package's tests — so the top grade is unreachable from the command line by construction.
+2. At mirror head the CLI cannot clear `driver-unverified` — `applyDriverVerdict` has no call site outside
+   the package's tests — so the top grade is unreachable from that command line by construction. The
+   published `liarjs@0.4.0` has no driver checks at all; its offline ceiling is 100.
 3. On real Intel/Mesa hardware this browser loses 16 points to `gl-ext-formfactor` for honestly
    reporting its compressed-texture extensions, and 8 more to `heap-os` for a Linux heap ceiling the
    check attributes to macOS; on real NVIDIA hardware the same −16 fires live while the packaged CLI
