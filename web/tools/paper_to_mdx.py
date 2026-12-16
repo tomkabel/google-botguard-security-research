@@ -1046,6 +1046,9 @@ def main():
     svg = os.path.join(PUBLIC, "assets", "figures", "cost_shift.svg")
     if os.path.exists(svg):
         os.remove(svg)
+    # The template's public/data symlink points here; with no embeds it stays empty, but Vite's
+    # public-dir copy fails on a dangling link, so the directory must exist in a fresh checkout.
+    os.makedirs(os.path.join(CONTENT, "assets", "data"), exist_ok=True)
 
     # ---- report
     print("paper_to_mdx: chapters")
